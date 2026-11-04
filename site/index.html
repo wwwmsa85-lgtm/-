@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#17153a">
+  <title>Сказочный дом — аудиосказки для детей на ночь</title>
+  <meta name="description" content="«Сказочный дом» — аудиосказки для детей перед сном. Включите сказку, поставьте таймер сна — и малыш спокойно уснёт.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Шапка -->
+  <header class="header">
+    <div class="container header__inner">
+      <a class="logo" href="./">
+        <svg class="logo__mark" viewBox="0 0 40 40" aria-hidden="true">
+          <path d="M6 19 20 7l14 12" fill="none" stroke="#f5b04a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M10 17v15a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V17" fill="#f1efff"/>
+          <rect x="16.5" y="21" width="7" height="7" rx="1.5" fill="#f5b04a"/>
+          <path d="M20 21v7M16.5 24.5h7" stroke="#f1efff" stroke-width="1.2"/>
+          <path d="M33 3.5a4.5 4.5 0 1 0 3.5 7.3A3.6 3.6 0 0 1 33 3.5z" fill="#f5b04a"/>
+        </svg>
+        <span class="logo__text">Сказочный <span>дом</span></span>
+      </a>
+      <button class="icon-btn" id="headerTimer" aria-label="Таймер сна">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>
+        <span class="label" id="headerTimerLabel">Таймер сна</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Приветствие -->
+    <section class="hero">
+      <h1>Аудиосказки на ночь</h1>
+      <p>Включите сказку, поставьте таймер сна — и малыш уснёт под добрую историю. Сказки играют одна за другой, а в конце звук плавно затихнет.</p>
+      <div class="hero__actions">
+        <button class="btn btn--main" id="playAll">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>
+          Слушать подряд
+        </button>
+        <button class="btn btn--ghost" id="resume" hidden></button>
+      </div>
+    </section>
+
+    <!-- Подборки -->
+    <nav class="chips" id="chips" aria-label="Подборки"></nav>
+
+    <div class="list-head">
+      <h2 id="listTitle">Все сказки</h2>
+      <span class="muted" id="listInfo"></span>
+    </div>
+    <section class="stories" id="stories"></section>
+
+    <section class="about">
+      <h2>Как это работает</h2>
+      <p>Нажмите «Слушать подряд» — сказки будут играть одна за другой. В плеере можно поставить <b>таймер сна</b>: через 15, 30 или 60 минут (или после текущей сказки) звук мягко затихнет и выключится.</p>
+      <p>Режим <b>«Тёмный экран»</b> гасит экран, чтобы свет телефона или планшета не мешал ребёнку засыпать. Сказка продолжит играть.</p>
+    </section>
+
+    <footer class="footer">© <span id="year"></span> «Сказочный дом» — аудиосказки для детей</footer>
+  </main>
+
+  <!-- Нижняя панель плеера -->
+  <div class="player" id="player" aria-label="Плеер">
+    <div class="player__progress"><div id="miniProgress"></div></div>
+    <div class="container player__inner">
+      <button class="player__info" id="openNow" aria-label="Открыть плеер">
+        <div class="player__cover" id="miniCover"></div>
+        <div style="min-width:0">
+          <div class="player__title" id="miniTitle"></div>
+          <div class="player__sub" id="miniSub"></div>
+        </div>
+      </button>
+      <div class="player__controls">
+        <span class="timer-badge hide-sm" id="miniTimer"></span>
+        <button class="ctrl hide-sm" data-act="prev" aria-label="Предыдущая"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+        <button class="ctrl ctrl--big" data-act="toggle" aria-label="Пауза / играть"><svg class="i-play" width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg><svg class="i-pause" width="26" height="26" viewBox="0 0 24 24" fill="currentColor" style="display:none"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
+        <button class="ctrl" data-act="next" aria-label="Следующая"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Полноэкранный плеер -->
+  <div class="now" id="now" role="dialog" aria-modal="true" aria-label="Сейчас играет">
+    <div class="now__inner">
+      <div class="now__top">
+        <button class="icon-btn" id="closeNow" aria-label="Свернуть">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+          <span class="label">Свернуть</span>
+        </button>
+        <button class="icon-btn" id="blackoutBtn">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>
+          Тёмный экран
+        </button>
+      </div>
+
+      <div class="now__cover" id="nowCover"></div>
+      <h2 class="now__title" id="nowTitle"></h2>
+      <p class="now__sub" id="nowSub"></p>
+
+      <input class="seek" id="seek" type="range" min="0" max="1000" value="0" aria-label="Перемотка">
+      <div class="times"><span id="tCur">0:00</span><span id="tDur">0:00</span></div>
+
+      <div class="now__controls">
+        <button class="ctrl" data-act="prev" aria-label="Предыдущая"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+        <button class="ctrl" data-act="back" aria-label="Назад 15 секунд"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><text x="12" y="15.5" font-size="7" fill="currentColor" stroke="none" text-anchor="middle" font-family="Nunito" font-weight="800">15</text></svg></button>
+        <button class="ctrl ctrl--big ctrl--xl" data-act="toggle" aria-label="Пауза / играть"><svg class="i-play" width="38" height="38" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg><svg class="i-pause" width="38" height="38" viewBox="0 0 24 24" fill="currentColor" style="display:none"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
+        <button class="ctrl" data-act="fwd" aria-label="Вперёд 15 секунд"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/><text x="12" y="15.5" font-size="7" fill="currentColor" stroke="none" text-anchor="middle" font-family="Nunito" font-weight="800">15</text></svg></button>
+        <button class="ctrl" data-act="next" aria-label="Следующая"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+      </div>
+
+      <div class="opts">
+        <h3>Таймер сна <span id="timerLeft"></span></h3>
+        <div class="opts__row" id="timerOpts"></div>
+        <div class="note">В конце звук плавно затихнет за полминуты.</div>
+      </div>
+
+      <div class="opts">
+        <label class="switch">
+          <span><b>Играть подряд</b><small>После сказки сразу начнётся следующая</small></span>
+          <input type="checkbox" id="autoNext" checked>
+        </label>
+      </div>
+
+      <div class="opts">
+        <label class="switch">
+          <span><b>Текст сказки</b><small>Чтобы читать вместе с ребёнком</small></span>
+          <input type="checkbox" id="showText">
+        </label>
+        <div class="now__text" id="nowText" hidden></div>
+      </div>
+      <div class="note" id="ttsNote" hidden>Сейчас звучит временная озвучка компьютерным голосом — скоро её заменит живой голос.</div>
+    </div>
+  </div>
+
+  <!-- Тёмный экран -->
+  <div class="blackout" id="blackout" aria-hidden="true">
+    <div class="moon">🌙</div>
+    <div>Коснитесь экрана, чтобы вернуться</div>
+  </div>
+
+  <audio id="audio" preload="metadata"></audio>
+
+  <script src="js/data.js"></script>
+  <script src="audio/manifest.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

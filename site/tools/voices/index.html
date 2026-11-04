@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Выбор голоса — Сказочный дом</title>
+  <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/style.css">
+  <style>
+    body { padding-bottom: 40px; }
+    .wrap { max-width: 860px; margin: 0 auto; padding: 24px 20px; }
+    h1 { font-family: "Comfortaa", sans-serif; font-size: 30px; margin: 0 0 8px; }
+    h2 { margin: 34px 0 12px; font-size: 22px; }
+    .muted { color: var(--muted); }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 16px 18px; margin-bottom: 12px; }
+    .card h3 { margin: 0 0 4px; font-size: 18px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .card p { margin: 4px 0 10px; color: var(--muted); font-size: 15px; }
+    .card audio { width: 100%; height: 40px; }
+    .tag { font-size: 12px; font-weight: 800; padding: 2px 10px; border-radius: 99px; background: rgba(255,255,255,.08); color: var(--muted); }
+    .tag--top { background: var(--amber); color: var(--amber-ink); }
+    table { width: 100%; border-collapse: collapse; font-size: 15px; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { color: var(--muted); font-weight: 700; }
+    a.link { color: var(--amber); font-weight: 700; }
+    .sample { background: var(--bg-2); border-radius: 14px; padding: 12px 14px; font-size: 15px; color: #d9d6f3; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Выбор голоса для сказок</h1>
+  <p class="muted">Слушайте с ребёнком или в наушниках, тихо, как перед сном. Голос должен быть мягким, неторопливым и без «роботских» интонаций.</p>
+  <div class="sample">Текст для сравнения: «Жили-были дед да баба. И была у них курочка Ряба. Снесла курочка яичко — да не простое, а золотое. Спи, мой маленький, сладко-сладко. А сказка тихонько пойдёт дальше.»</div>
+
+  <h2>1. Можно послушать прямо здесь</h2>
+  <p class="muted">Нейросетевой голос Microsoft «Светлана», сделан бесплатно для сравнения. Для настоящего сайта нужна платная лицензия Microsoft Azure.</p>
+
+  <div class="card"><h3>Светлана — обычная</h3><p>Как звучит без настроек: бодрая, «дикторская».</p><audio controls preload="none" src="svetlana-standard.mp3"></audio></div>
+  <div class="card"><h3>Светлана — мягкая <span class="tag">помедленнее и ниже</span></h3><p>Чуть медленнее и спокойнее.</p><audio controls preload="none" src="svetlana-soft.mp3"></audio></div>
+  <div class="card"><h3>Светлана — сонная <span class="tag">для засыпания</span></h3><p>Медленно, тихо, ниже тоном.</p><audio controls preload="none" src="svetlana-sleepy.mp3"></audio></div>
+  <div class="card"><h3>Светлана — звонкая</h3><p>Выше и светлее, ближе к «детскому» тону.</p><audio controls preload="none" src="svetlana-bright.mp3"></audio></div>
+  <div class="card"><h3>Для сравнения: Irina (временная озвучка сейчас)</h3><p>Старый голос Windows, чтобы услышать разницу.</p><audio controls preload="none" src="../../audio/kurochka-ryaba.wav"></audio></div>
+
+  <h2>2. Зарубежные сервисы — послушать на их сайтах</h2>
+  <p class="muted">Вставьте текст выше в демо сервиса и выберите женский голос. Цены — по данным на ноябрь 2026, перед оплатой сверьте на официальной странице.</p>
+
+  <div class="card">
+    <h3>ElevenLabs <span class="tag tag--top">лучшее качество</span></h3>
+    <p>Самые живые и тёплые голоса, большая библиотека, есть голоса «сказочниц». Тариф Starter (около $6/мес) — с коммерческой лицензией. Модель Multilingual v2/v3 хорошо говорит по-русски.</p>
+    <a class="link" href="https://elevenlabs.io/text-to-speech/russian" target="_blank" rel="noopener">Послушать на elevenlabs.io →</a>
+  </div>
+  <div class="card">
+    <h3>MiniMax Audio <span class="tag">хорошо и дешевле</span></h3>
+    <p>В каталоге есть мягкий женский голос «Gentle Storyteller» — как раз для сказок. Оплата за символы или подписка.</p>
+    <a class="link" href="https://www.minimax.io/audio/text-to-speech/russian" target="_blank" rel="noopener">Послушать на minimax.io →</a>
+  </div>
+  <div class="card">
+    <h3>OpenAI (gpt-4o-mini-tts) <span class="tag">самый дешёвый</span></h3>
+    <p>Голосу можно словами задать манеру: «говори мягко и медленно, как мама перед сном». По-русски может звучать с лёгким акцентом — обязательно послушайте.</p>
+    <a class="link" href="https://www.openai.fm" target="_blank" rel="noopener">Попробовать на openai.fm →</a>
+  </div>
+  <div class="card">
+    <h3>Google (Chirp 3 HD / Gemini TTS)</h3>
+    <p>Хорошее качество, 1 млн символов в месяц бесплатно на Chirp 3 HD. Нужен аккаунт Google Cloud, сложнее в настройке.</p>
+    <a class="link" href="https://cloud.google.com/text-to-speech" target="_blank" rel="noopener">Страница сервиса →</a>
+  </div>
+
+  <h2>3. Сколько это стоит для «Сказочного дома»</h2>
+  <table>
+    <tr><th>Объём</th><th>Символов</th><th>ElevenLabs API<br>($0,10 / 1000 симв.)</th><th>MiniMax HD<br>($100 / 1 млн)</th></tr>
+    <tr><td>Наши 8 сказок</td><td>≈ 7 200</td><td>≈ $0,7</td><td>≈ $0,7</td></tr>
+    <tr><td>50 коротких сказок</td><td>≈ 50 000</td><td>≈ $5</td><td>≈ $5</td></tr>
+    <tr><td>100 сказок средней длины</td><td>≈ 500 000</td><td>≈ $50</td><td>≈ $50</td></tr>
+  </table>
+  <p class="muted">Сказка озвучивается один раз и дальше просто хранится на сайте — сколько бы детей её ни слушали, платить повторно не нужно.</p>
+</div>
+</body>
+</html>

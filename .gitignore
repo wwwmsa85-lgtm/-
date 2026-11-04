@@ -1,0 +1,6 @@
+# Временная озвучка голосом Windows — большие файлы, пересоздаются скриптом site/tools/make-audio.ps1
+site/audio/*.wav
+# Ключи сервисов озвучки
+.env
+site/tools/.env
+__pycache__/
