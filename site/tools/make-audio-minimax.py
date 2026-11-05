@@ -119,6 +119,7 @@ def synthesize(key, text, opts):
     base = resp.get("base_resp") or {}
     if base.get("status_code") != 0:
         hints = {1004: "ключ не подошёл — проверьте MINIMAX_API_KEY в tools/.env",
+                 1008: "на балансе MiniMax нет денег — пополните баланс на platform.minimax.io",
                  1002: "слишком частые запросы — подождите минуту", 1039: "лимит запросов — подождите минуту",
                  2013: "неверные параметры (возможно, голос или модель недоступны)"}
         code = base.get("status_code")
