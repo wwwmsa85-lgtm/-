@@ -91,6 +91,12 @@ STRESS = load_stress()
 def apply_stress(text):
     if not STRESS:
         return text
+    # сначала сочетания с дефисом или пробелом («ку-ка-ре-ку») — заменяются как есть, без учёта регистра
+    for key, repl in STRESS.items():
+        if re.search(r"[-\s]", key):
+            text = re.sub(re.escape(key),
+                          lambda m: repl[0].upper() + repl[1:] if m.group(0)[0].isupper() else repl,
+                          text, flags=re.IGNORECASE)
 
     def fix(m):
         word = m.group(0)
