@@ -164,6 +164,7 @@ const STORIES = [
   {
     "id": "zayushkina-izbushka",
     "title": "Заюшкина избушка",
+    "tts_title": "За́юшкина избушка",
     "author": "Русская народная сказка",
     "emoji": "🐰",
     "bg": "bg-5",
