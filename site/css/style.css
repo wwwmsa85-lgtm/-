@@ -191,7 +191,7 @@ svg { display: block; }
 .switch small { display: block; color: var(--muted); font-weight: 400; }
 
 .now__text { text-align: left; color: #d9d6f3; font-size: 18px; line-height: 1.75; }
-.now__text p { margin: 0 0 1em; }
+.now__text p { margin: 0 0 1em; white-space: pre-line; } /* pre-line — стихи показываются по строчкам */
 .note { color: var(--muted); font-size: 13px; margin-top: 8px; }
 
 /* ===== Режим «тёмный экран» ===== */

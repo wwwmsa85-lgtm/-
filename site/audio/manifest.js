@@ -69,5 +69,10 @@ const AUDIO = {
     "file": "audio/gusi-lebedi.mp3",
     "seconds": 138,
     "narrator": "minimax"
+  },
+  "skazka-o-rybake-i-rybke": {
+    "file": "audio/skazka-o-rybake-i-rybke.mp3",
+    "seconds": 533,
+    "narrator": "minimax"
   }
 };
