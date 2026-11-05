@@ -72,7 +72,7 @@ const AUDIO = {
   },
   "skazka-o-rybake-i-rybke": {
     "file": "audio/skazka-o-rybake-i-rybke.mp3",
-    "seconds": 533,
+    "seconds": 543,
     "narrator": "minimax"
   }
 };
