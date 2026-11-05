@@ -21,9 +21,15 @@ powershell -ExecutionPolicy Bypass -File tools\make-audio.ps1 -Force   # пер�
   (получаются файлы ~10 сек тишины). Если файлы подозрительно маленькие — проверь это.
 - Запускай в фоне: на 8 сказок уходит около минуты.
 
-## Финальный голос: нейросеть (в планах)
+## Финальный голос: MiniMax (скрипт готов)
 Выбран сервис — **MiniMax**, через API с оплатой по факту (platform.minimax.io), см. `site/ЗАМЕТКИ.md`. Коннектор не нужен.
-Когда у пользователя будут подписка, голос и API-ключ:
+Голос: **Gentle Storyteller**, `Russian_Gentle_Storyteller_v3` (взят из Voice Library сайта, поле uniq_id;
+в официальном списке system voice id его нет — если API ответит 2013, проверить код через Get Voice API).
+Скрипт: `tools/make-audio-minimax.py` — `--dry-run` (цена), `--trial <id>` (проба в tools/voices/trial/),
+`--only a,b`, `--force`, настройки `--voice --speed --pitch --emotion --model`.
+В манифест пишет `narrator: "minimax"` и длительность. Не запускать после этого make-audio.ps1 —
+он перезапишет манифест (у mp3 пропадёт длительность).
+Как устроено (для правок скрипта):
 - Ключ хранить в `site/tools/.env` (`MINIMAX_API_KEY=...`, при необходимости `MINIMAX_GROUP_ID=...` — сверить с актуальной документацией API), файл в `.gitignore`.
   НЕ просить присылать ключ в чат, НЕ коммитить, НЕ печатать в вывод.
 - Написать `tools/make-audio-minimax.py`: читает STORIES из `js/data.js` (тот же regex, что в ps1),
