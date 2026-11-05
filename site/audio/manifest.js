@@ -39,5 +39,35 @@ const AUDIO = {
     "file": "audio/zhuravl-i-caplya.mp3",
     "seconds": 76,
     "narrator": "minimax"
+  },
+  "rukavichka": {
+    "file": "audio/rukavichka.mp3",
+    "seconds": 121,
+    "narrator": "minimax"
+  },
+  "petushok-i-bobovoe-zernyshko": {
+    "file": "audio/petushok-i-bobovoe-zernyshko.mp3",
+    "seconds": 88,
+    "narrator": "minimax"
+  },
+  "tri-medvedya": {
+    "file": "audio/tri-medvedya.mp3",
+    "seconds": 130,
+    "narrator": "minimax"
+  },
+  "vershki-i-koreshki": {
+    "file": "audio/vershki-i-koreshki.mp3",
+    "seconds": 83,
+    "narrator": "minimax"
+  },
+  "kasha-iz-topora": {
+    "file": "audio/kasha-iz-topora.mp3",
+    "seconds": 109,
+    "narrator": "minimax"
+  },
+  "gusi-lebedi": {
+    "file": "audio/gusi-lebedi.mp3",
+    "seconds": 138,
+    "narrator": "minimax"
   }
 };
