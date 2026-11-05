@@ -32,7 +32,7 @@ const AUDIO = {
   },
   "zayushkina-izbushka": {
     "file": "audio/zayushkina-izbushka.mp3",
-    "seconds": 97,
+    "seconds": 99,
     "narrator": "minimax"
   },
   "zhuravl-i-caplya": {
