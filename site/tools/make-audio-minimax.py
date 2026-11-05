@@ -30,6 +30,9 @@ DEFAULTS = {
     "speed": 0.9,       # чуть медленнее обычного — для засыпания
     "pitch": 0,
     "emotion": "calm",
+    "vol": 1.0,         # громкость записи (0..10], 1.0 — обычная
+    "soft": 0,          # мягкость голоса -100..100 (voice_modify.intensity): больше — мягче, меньше — твёрже
+    "label": "",        # подпись для пробного файла
 }
 
 
@@ -102,9 +105,11 @@ def synthesize(key, text, opts):
         "stream": False,
         "language_boost": "Russian",
         "output_format": "hex",
-        "voice_setting": {"voice_id": opts.voice, "speed": opts.speed, "vol": 1.0, "pitch": opts.pitch},
+        "voice_setting": {"voice_id": opts.voice, "speed": opts.speed, "vol": opts.vol, "pitch": opts.pitch},
         "audio_setting": {"sample_rate": 32000, "bitrate": 64000, "format": "mp3", "channel": 1},
     }
+    if opts.soft:
+        body["voice_modify"] = {"intensity": opts.soft}
     if opts.emotion and opts.emotion != "auto":
         body["voice_setting"]["emotion"] = opts.emotion
     req = urllib.request.Request(
@@ -183,7 +188,7 @@ def main():
         if opts.trial:
             out_dir = os.path.join(ROOT, "tools", "voices", "trial")
             os.makedirs(out_dir, exist_ok=True)
-            name = f"{sid}--{opts.voice}--speed{opts.speed}.mp3"
+            name = f"{sid}--{opts.label}.mp3" if opts.label else f"{sid}--{opts.voice}--speed{opts.speed}.mp3"
             open(os.path.join(out_dir, name), "wb").write(audio)
             print(f"Пробная запись: tools/voices/trial/{name} ({seconds:.0f} сек)")
         else:
