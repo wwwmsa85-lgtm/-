@@ -2,7 +2,7 @@
 const AUDIO = {
   "kolobok": {
     "file": "audio/kolobok.mp3",
-    "seconds": 117,
+    "seconds": 113,
     "narrator": "minimax"
   },
   "repka": {
@@ -32,7 +32,7 @@ const AUDIO = {
   },
   "zayushkina-izbushka": {
     "file": "audio/zayushkina-izbushka.mp3",
-    "seconds": 99,
+    "seconds": 101,
     "narrator": "minimax"
   },
   "zhuravl-i-caplya": {

@@ -76,15 +76,42 @@ def save_manifest(data):
     open(manifest_path(), "w", encoding="utf-8").write(text)
 
 
+def load_stress():
+    """Словарь ударений tools/udareniya.json: слово -> слово со знаком ударения."""
+    path = os.path.join(ROOT, "tools", "udareniya.json")
+    if not os.path.exists(path):
+        return {}
+    data = json.load(open(path, encoding="utf-8"))
+    return {k.lower(): v for k, v in data.items() if not k.startswith("_")}
+
+
+STRESS = load_stress()
+
+
+def apply_stress(text):
+    if not STRESS:
+        return text
+
+    def fix(m):
+        word = m.group(0)
+        repl = STRESS.get(word.lower())
+        if not repl:
+            return word
+        return repl[0].upper() + repl[1:] if word[0].isupper() else repl
+
+    # слово целиком; уже размеченные ударением (U+0301) не трогаем
+    return re.sub(r"(?<![\ẃ])[А-Яа-яЁё]+(?![\ẃ])", fix, text)
+
+
 def chunks_for(story):
     """Текст для озвучки, разбитый на куски < MAX_CHARS. Между абзацами — паузы <#x#>."""
     # tts_title — необязательное поле в data.js: как произносить название, если голос читает его неправильно
     spoken_title = story.get("tts_title", story["title"])
-    parts = [f"{spoken_title}.", "<#0.8#>", f"{story['author']}.", "<#1.5#>"]
+    parts = [apply_stress(f"{spoken_title}."), "<#0.8#>", apply_stress(f"{story['author']}."), "<#1.5#>"]
     for i, p in enumerate(story["text"]):
         if i:
             parts.append("<#1.0#>")
-        parts.append(p)
+        parts.append(apply_stress(p))
     chunks, cur = [], ""
     for part in parts:
         if len(cur) + len(part) + 1 > MAX_CHARS and cur:
