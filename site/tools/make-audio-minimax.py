@@ -78,7 +78,9 @@ def save_manifest(data):
 
 def chunks_for(story):
     """Текст для озвучки, разбитый на куски < MAX_CHARS. Между абзацами — паузы <#x#>."""
-    parts = [f"{story['title']}.", "<#0.8#>", f"{story['author']}.", "<#1.5#>"]
+    # tts_title — необязательное поле в data.js: как произносить название, если голос читает его неправильно
+    spoken_title = story.get("tts_title", story["title"])
+    parts = [f"{spoken_title}.", "<#0.8#>", f"{story['author']}.", "<#1.5#>"]
     for i, p in enumerate(story["text"]):
         if i:
             parts.append("<#1.0#>")
