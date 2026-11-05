@@ -23,7 +23,7 @@ powershell -ExecutionPolicy Bypass -File tools\make-audio.ps1 -Force   # пер�
 
 ## Финальный голос: MiniMax (скрипт готов)
 Выбран сервис — **MiniMax**, через API с оплатой по факту (platform.minimax.io), см. `site/ЗАМЕТКИ.md`. Коннектор не нужен.
-Голос: **Gentle Storyteller**, `Russian_Gentle_Storyteller_v3` (взят из Voice Library сайта, поле uniq_id;
+Голос: **Gentle Storyteller** (скорость 0.9, громкость 1.0, emotion auto — выбрано 5 ноября; все 8 сказок озвучены), `Russian_Gentle_Storyteller_v3` (взят из Voice Library сайта, поле uniq_id;
 в официальном списке system voice id его нет — если API ответит 2013, проверить код через Get Voice API).
 Скрипт: `tools/make-audio-minimax.py` — `--dry-run` (цена), `--trial <id>` (проба в tools/voices/trial/),
 `--only a,b`, `--force`, настройки `--voice --speed --pitch --emotion --model`.
@@ -42,6 +42,7 @@ powershell -ExecutionPolicy Bypass -File tools\make-audio.ps1 -Force   # пер�
 - После перехода на mp3 удалить временные .wav.
 
 ## Проверка
+- После новой озвучки увеличить `?v=` у `audio/manifest.js` в `index.html` — иначе браузеры покажут старый список.
 - Размеры файлов адекватные (≈ 40–60 КБ на секунду для wav 22 кГц; mp3 ~16 КБ/сек).
 - `seconds` в манифесте правдоподобны (короткая сказка ~1 мин, средняя 2–3).
 - Навык `preview-site`: сказка играет, длительность в карточке верная.
