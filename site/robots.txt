@@ -1,0 +1,3 @@
+User-agent: *
+Disallow: /tools/
+Sitemap: https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/sitemap.xml

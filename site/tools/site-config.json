@@ -1,4 +1,8 @@
 {
   "_что_это": "Адрес сайта для поисковиков. Впишите, когда купите домен, например https://xn--....xn--p1ai (для .рф — в виде punycode) или https://skazochny-dom.ru, и запустите python tools/build-pages.py",
-  "base_url": ""
+  "base_url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai",
+  "main_domain": "сказочный-домик.рф",
+  "extra_domains": [
+    "skazochni-domik.ru"
+  ]
 }

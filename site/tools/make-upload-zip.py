@@ -13,7 +13,7 @@ import zipfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT_DIR = os.path.join(os.path.dirname(ROOT), "для-загрузки")
 INCLUDE_DIRS = ["css", "js", "audio", "icons", "skazka"]
-INCLUDE_FILES = ["index.html", "manifest.webmanifest", "sw.js", "robots.txt", "sitemap.xml"]
+INCLUDE_FILES = ["index.html", "manifest.webmanifest", "sw.js", "robots.txt", "sitemap.xml", ".htaccess"]
 SKIP_EXT = {".wav", ".py", ".ps1", ".md", ".log"}
 
 

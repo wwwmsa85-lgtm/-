@@ -1,0 +1,31 @@
+# «Сказочный домик» — настройки сервера (Apache на хостинге Timeweb)
+
+# Типы файлов
+AddType application/manifest+json .webmanifest
+AddType audio/mpeg .mp3
+AddDefaultCharset utf-8
+
+# Все дополнительные адреса (skazochni-domik.ru, www.) — на основной https://сказочный-домик.рф
+# Переход с http на https включается в панели Timeweb (раздел SSL → «Перенаправлять на HTTPS»),
+# поэтому здесь его нет — так не будет зацикливания.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTP_HOST} !^xn----7sbnkhdegqgke4a2gxc\.xn--p1ai$ [NC]
+  RewriteRule ^(.*)$ https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/$1 [R=301,L]
+</IfModule>
+
+# Кэширование: сказки и картинки надолго, страницы — всегда свежие
+<IfModule mod_headers.c>
+  <FilesMatch "\.(mp3|png|webmanifest)$">
+    Header set Cache-Control "public, max-age=2592000"
+  </FilesMatch>
+  <FilesMatch "\.(css|js)$">
+    Header set Cache-Control "public, max-age=604800"
+  </FilesMatch>
+  <FilesMatch "\.(html|xml|txt)$|^sw\.js$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>
+
+# Не показывать список файлов в папках
+Options -Indexes
