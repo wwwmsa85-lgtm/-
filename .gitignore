@@ -4,3 +4,6 @@ site/audio/*.wav
 .env
 site/tools/.env
 __pycache__/
+
+# Архив для загрузки на хостинг (собирается заново скриптом site/tools/make-upload-zip.py)
+для-загрузки/
