@@ -1,16 +1,22 @@
 <!DOCTYPE html>
-<!-- При изменении css/js/manifest увеличьте ?v= у файлов ниже, чтобы браузеры загрузили свежие версии. -->
+<!-- Номера ?v= меняет скрипт tools/bump-version.py (после любых правок css/js/данных/озвучки). -->
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#17153a">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/favicon.png" type="image/png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Сказочный дом">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>Сказочный дом — аудиосказки для детей на ночь</title>
   <meta name="description" content="«Сказочный дом» — аудиосказки для детей перед сном. Включите сказку, поставьте таймер сна — и малыш спокойно уснёт.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=10">
+  <link rel="stylesheet" href="css/style.css?v=12">
 </head>
 <body>
   <!-- Шапка -->
@@ -26,10 +32,16 @@
         </svg>
         <span class="logo__text">Сказочный <span>дом</span></span>
       </a>
+      <div class="header__actions">
+      <button class="icon-btn" id="installBtn" hidden aria-label="Установить на телефон">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M12 7v7m-3-3 3 3 3-3"/></svg>
+        <span class="label">Установить</span>
+      </button>
       <button class="icon-btn" id="headerTimer" aria-label="Таймер сна">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>
         <span class="label" id="headerTimerLabel">Таймер сна</span>
       </button>
+      </div>
     </div>
   </header>
 
@@ -48,6 +60,10 @@
     </section>
 
     <!-- Подборки -->
+    <div class="search">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="search" type="search" placeholder="Найти сказку по названию…" aria-label="Поиск сказки" autocomplete="off">
+    </div>
     <nav class="chips" id="chips" aria-label="Подборки"></nav>
 
     <div class="list-head">
@@ -60,7 +76,33 @@
       <h2>Как это работает</h2>
       <p>Нажмите «Слушать подряд» — сказки будут играть одна за другой. В плеере можно поставить <b>таймер сна</b>: через 15, 30 или 60 минут (или после текущей сказки) звук мягко затихнет и выключится.</p>
       <p>Режим <b>«Тёмный экран»</b> гасит экран, чтобы свет телефона или планшета не мешал ребёнку засыпать. Сказка продолжит играть.</p>
+      <p><b>Без интернета:</b> в плеере нажмите «Скачать» — сказка будет играть даже в дороге или на даче. Можно скачать всё сразу (примерно 1 МБ на минуту сказки).</p>
+      <p><button class="btn btn--ghost btn--sm" id="dlAll" hidden></button></p>
+      <p><b>Как приложение:</b> нажмите «Установить» вверху страницы — на телефоне появится значок «Сказочного дома».</p>
     </section>
+
+    <nav class="all-tales" aria-label="Все сказки">
+      <h2>Все сказки</h2>
+      <!-- TALES-LIST:START (генерирует tools/build-pages.py) -->
+      <ul>
+        <li><a href="skazka/kolobok.html">Колобок</a></li>
+        <li><a href="skazka/repka.html">Репка</a></li>
+        <li><a href="skazka/teremok.html">Теремок</a></li>
+        <li><a href="skazka/kurochka-ryaba.html">Курочка Ряба</a></li>
+        <li><a href="skazka/masha-i-medved.html">Маша и медведь</a></li>
+        <li><a href="skazka/lisa-i-zhuravl.html">Лиса и журавль</a></li>
+        <li><a href="skazka/zayushkina-izbushka.html">Заюшкина избушка</a></li>
+        <li><a href="skazka/zhuravl-i-caplya.html">Журавль и цапля</a></li>
+        <li><a href="skazka/rukavichka.html">Рукавичка</a></li>
+        <li><a href="skazka/petushok-i-bobovoe-zernyshko.html">Петушок и бобовое зёрнышко</a></li>
+        <li><a href="skazka/tri-medvedya.html">Три медведя</a></li>
+        <li><a href="skazka/vershki-i-koreshki.html">Вершки и корешки</a></li>
+        <li><a href="skazka/kasha-iz-topora.html">Каша из топора</a></li>
+        <li><a href="skazka/gusi-lebedi.html">Гуси-лебеди</a></li>
+        <li><a href="skazka/skazka-o-rybake-i-rybke.html">Сказка о рыбаке и рыбке</a></li>
+      </ul>
+      <!-- TALES-LIST:END -->
+    </nav>
 
     <footer class="footer">© <span id="year"></span> «Сказочный дом» — аудиосказки для детей</footer>
   </main>
@@ -102,6 +144,12 @@
       <div class="now__cover" id="nowCover"></div>
       <h2 class="now__title" id="nowTitle"></h2>
       <p class="now__sub" id="nowSub"></p>
+      <div class="now__actions">
+        <button class="pill" id="favBtn" data-act="fav" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.5-9.2C1.1 8.4 3.3 5 6.8 5c2 0 3.4 1.1 4.2 2.4C11.8 6.1 13.2 5 15.2 5c3.5 0 5.7 3.4 4.3 6.8C19.5 16.4 12 21 12 21z"/></svg><span id="favLabel">В любимые</span></button>
+        <button class="pill" id="dlBtn" data-act="download"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-4-4 4 4 4-4M5 20h14"/></svg><span id="dlLabel">Скачать</span></button>
+        <button class="pill" data-act="share"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>Поделиться</button>
+        <a class="pill" id="pageLink" href="#"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5C6 4 9 4 12 6c3-2 6-2 8-.5V19c-2-1.5-5-1.5-8 .5-3-2-6-2-8-.5z"/></svg>Страница сказки</a>
+      </div>
 
       <input class="seek" id="seek" type="range" min="0" max="1000" value="0" aria-label="Перемотка">
       <div class="times"><span id="tCur">0:00</span><span id="tDur">0:00</span></div>
@@ -144,10 +192,24 @@
     <div>Коснитесь экрана, чтобы вернуться</div>
   </div>
 
+  <!-- Подсказка для iPhone -->
+  <div class="sheet" id="iosHint" hidden role="dialog" aria-label="Как установить на iPhone">
+    <div class="sheet__box">
+      <h3>Установить на iPhone или iPad</h3>
+      <ol>
+        <li>Нажмите кнопку <b>«Поделиться»</b> внизу экрана Safari (квадрат со стрелкой вверх).</li>
+        <li>Выберите <b>«На экран „Домой“»</b>.</li>
+        <li>Нажмите <b>«Добавить»</b> — значок «Сказочного дома» появится рядом с другими приложениями.</li>
+      </ol>
+      <button class="btn btn--main btn--sm" id="iosHintClose">Понятно</button>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
   <audio id="audio" preload="metadata"></audio>
 
-  <script src="js/data.js?v=10"></script>
-  <script src="audio/manifest.js?v=10"></script>
-  <script src="js/app.js?v=10"></script>
+  <script src="js/data.js?v=12"></script>
+  <script src="audio/manifest.js?v=12"></script>
+  <script src="js/app.js?v=12"></script>
 </body>
 </html>

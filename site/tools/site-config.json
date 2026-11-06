@@ -1,0 +1,4 @@
+{
+  "_что_это": "Адрес сайта для поисковиков. Впишите, когда купите домен, например https://xn--....xn--p1ai (для .рф — в виде punycode) или https://skazochny-dom.ru, и запустите python tools/build-pages.py",
+  "base_url": ""
+}

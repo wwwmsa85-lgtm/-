@@ -7,6 +7,7 @@
     get: (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } },
     set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
   };
+  const AUDIO_CACHE = "skazki-audio";   // то же имя — в sw.js
 
   // Только сказки, у которых есть аудиофайл
   const stories = STORIES.filter(s => AUDIO_DATA[s.id]);
@@ -14,43 +15,65 @@
 
   const state = {
     tag: "all",
+    query: "",
     queue: [],        // id сказок в порядке воспроизведения
     index: -1,
     timer: null,      // { mode: "minutes"|"end", until: ms }
     fading: false,
+    favs: store.get("favs", []).filter(id => byId[id]),
+    offline: new Set(),   // id скачанных сказок
   };
 
   /* ---------- утилиты ---------- */
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const fmt = sec => { sec = Math.max(0, Math.floor(sec || 0)); return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`; };
   const minutesWord = m => { const n = m % 100, d = m % 10; return (n > 10 && n < 20) ? "минут" : d === 1 ? "минута" : (d >= 2 && d <= 4) ? "минуты" : "минут"; };
+  const talesWord = n => { const m = n % 100, d = n % 10; return (m > 10 && m < 20) ? "сказок" : d === 1 ? "сказка" : (d >= 2 && d <= 4) ? "сказки" : "сказок"; };
   const durLabel = s => { const sec = AUDIO_DATA[s.id].seconds; return sec ? `${Math.max(1, Math.round(sec / 60))} мин` : ""; };
+  const norm = s => String(s).toLowerCase().replace(/ё/g, "е").replace(/[^\p{L}\p{N}\s]/gu, " ").replace(/\s+/g, " ").trim();
   const current = () => byId[state.queue[state.index]];
+  const audioUrl = id => new URL(AUDIO_DATA[id].file, location.href).href;
+  const pageUrl = id => new URL(`skazka/${id}.html`, location.href).href;
+  const isFav = id => state.favs.includes(id);
+
+  const heartSvg = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.5-9.2C1.1 8.4 3.3 5 6.8 5c2 0 3.4 1.1 4.2 2.4C11.8 6.1 13.2 5 15.2 5c3.5 0 5.7 3.4 4.3 6.8C19.5 16.4 12 21 12 21z"/></svg>';
 
   /* ---------- каталог ---------- */
-  function filtered() {
-    return stories.filter(s => state.tag === "all" || s.tags.includes(state.tag));
+  function filtered(ignoreQuery) {
+    const q = norm(state.query);
+    return stories.filter(s =>
+      (state.tag === "all" || (state.tag === "fav" ? isFav(s.id) : s.tags.includes(state.tag))) &&
+      (ignoreQuery || !q || norm(s.title + " " + s.author).includes(q))
+    );
+  }
+
+  function collections() {
+    const list = COLLECTIONS.filter(c => c.id === "all" || stories.some(s => s.tags.includes(c.id)));
+    if (state.favs.length) list.splice(1, 0, { id: "fav", title: "Любимые", emoji: "❤️" });
+    return list;
   }
 
   function renderChips() {
-    $("chips").innerHTML = COLLECTIONS
-      .filter(c => c.id === "all" || stories.some(s => s.tags.includes(c.id)))
-      .map(c => `<button class="chip ${c.id === state.tag ? "is-active" : ""}" data-tag="${c.id}">${c.emoji} ${esc(c.title)}</button>`)
+    if (state.tag === "fav" && !state.favs.length) state.tag = "all";
+    $("chips").innerHTML = collections()
+      .map(c => `<button class="chip ${c.id === state.tag ? "is-active" : ""}" data-tag="${c.id}">${c.emoji} ${esc(c.title)}${c.id === "fav" ? ` <small>${state.favs.length}</small>` : ""}</button>`)
       .join("");
   }
 
   function renderStories() {
     const list = filtered();
-    const col = COLLECTIONS.find(c => c.id === state.tag);
-    $("listTitle").textContent = col ? col.title : "Все сказки";
+    const col = collections().find(c => c.id === state.tag);
+    $("listTitle").textContent = state.query ? `Поиск: «${state.query}»` : (col ? col.title : "Все сказки");
     const total = list.reduce((a, s) => a + (AUDIO_DATA[s.id].seconds || 0), 0);
     const mins = Math.round(total / 60);
-    $("listInfo").textContent = `${list.length} ${list.length === 1 ? "сказка" : list.length < 5 ? "сказки" : "сказок"} · ${mins} ${minutesWord(mins)}`;
+    $("listInfo").textContent = list.length ? `${list.length} ${talesWord(list.length)} · ${mins} ${minutesWord(mins)}` : "";
 
     const cur = current();
-    $("stories").innerHTML = list.map(s => `
-      <button class="story ${cur && cur.id === s.id ? "is-current" : ""} ${cur && cur.id === s.id && !audio.paused ? "is-playing" : ""}" data-id="${s.id}">
+    $("stories").innerHTML = list.length ? list.map(s => `
+      <div class="story ${cur && cur.id === s.id ? "is-current" : ""} ${cur && cur.id === s.id && !audio.paused ? "is-playing" : ""}"
+           data-id="${s.id}" role="button" tabindex="0" aria-label="Слушать: ${esc(s.title)}">
         <div class="story__img ${s.bg}">${s.emoji}
+          <button class="fav ${isFav(s.id) ? "is-on" : ""}" data-fav="${s.id}" aria-label="${isFav(s.id) ? "Убрать из любимых" : "В любимые"}" aria-pressed="${isFav(s.id)}">${heartSvg}</button>
           <span class="story__play">
             <svg class="ico-play" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>
             <span class="eq"><i></i><i></i><i></i></span>
@@ -58,9 +81,13 @@
         </div>
         <div class="story__body">
           <div class="story__title">${esc(s.title)}</div>
-          <div class="story__meta">${durLabel(s)}</div>
+          <div class="story__meta">${durLabel(s)}${state.offline.has(s.id) ? ' · <span class="offline-mark" title="Скачано — играет без интернета">⬇ скачано</span>' : ""}</div>
         </div>
-      </button>`).join("");
+      </div>`).join("")
+      : `<div class="empty">${state.query
+          ? `Сказки «${esc(state.query)}» пока нет. Попробуйте другое название 🙂`
+          : "Здесь пока пусто. Нажмите ♡ на сказке, чтобы добавить её в любимые."}</div>`;
+    $("playAll").disabled = !list.length;
   }
 
   $("chips").addEventListener("click", e => {
@@ -69,16 +96,37 @@
     renderChips(); renderStories();
   });
 
-  $("stories").addEventListener("click", e => {
-    const card = e.target.closest(".story"); if (!card) return;
+  /* ---------- поиск ---------- */
+  const $search = $("search");
+  $search.addEventListener("input", () => { state.query = $search.value.trim(); renderStories(); });
+  $search.addEventListener("keydown", e => { if (e.key === "Escape") { $search.value = ""; state.query = ""; renderStories(); } });
+
+  /* ---------- избранное ---------- */
+  function toggleFav(id) {
+    state.favs = isFav(id) ? state.favs.filter(x => x !== id) : [...state.favs, id];
+    store.set("favs", state.favs);
+    renderChips(); renderStories(); renderNow();
+  }
+
+  function playCard(card) {
     const cur = current();
     if (cur && cur.id === card.dataset.id) { audio.paused ? audio.play() : audio.pause(); return; }
     const ids = filtered().map(s => s.id);
     startQueue(ids, ids.indexOf(card.dataset.id));
+  }
+
+  $("stories").addEventListener("click", e => {
+    const fav = e.target.closest("[data-fav]");
+    if (fav) { e.stopPropagation(); toggleFav(fav.dataset.fav); return; }
+    const card = e.target.closest(".story"); if (card) playCard(card);
+  });
+  $("stories").addEventListener("keydown", e => {
+    if ((e.key === "Enter" || e.key === " ") && e.target.classList.contains("story")) { e.preventDefault(); playCard(e.target); }
   });
 
   $("playAll").addEventListener("click", () => {
-    startQueue(filtered().map(s => s.id), 0);
+    const ids = filtered().map(s => s.id); if (!ids.length) return;
+    startQueue(ids, 0);
     openNow();
   });
 
@@ -150,6 +198,9 @@
     if (act === "prev") prev();
     if (act === "back") audio.currentTime = Math.max(0, audio.currentTime - 15);
     if (act === "fwd") audio.currentTime = Math.min(audio.duration || 0, audio.currentTime + 15);
+    if (act === "fav" && current()) toggleFav(current().id);
+    if (act === "download" && current()) downloadTale(current().id);
+    if (act === "share" && current()) shareTale(current());
   });
 
   /* ---------- экран «Сейчас играет» ---------- */
@@ -163,16 +214,27 @@
     $("miniSub").textContent = left > 0 && $("autoNext").checked ? `дальше: ${byId[state.queue[state.index + 1]].title}` : s.author;
     $("nowText").innerHTML = s.text.map(p => `<p>${esc(p)}</p>`).join("");
     $("ttsNote").hidden = AUDIO_DATA[s.id].narrator !== "tts";
+    $("favBtn").classList.toggle("is-on", isFav(s.id));
+    $("favBtn").setAttribute("aria-pressed", isFav(s.id));
+    $("favLabel").textContent = isFav(s.id) ? "В любимых" : "В любимые";
+    const off = state.offline.has(s.id);
+    $("dlBtn").classList.toggle("is-on", off);
+    $("dlLabel").textContent = off ? "Скачано" : "Скачать";
+    $("dlBtn").hidden = !("caches" in window);
+    $("pageLink").href = `skazka/${s.id}.html`;
     document.title = `${s.title} — Сказочный дом`;
   }
 
   function openNow() { $("now").classList.add("is-open"); document.body.style.overflow = "hidden"; }
-  function closeNow() { $("now").classList.remove("is-open"); document.body.style.overflow = ""; }
+  function closeNow() {
+    $("now").classList.remove("is-open"); document.body.style.overflow = "";
+    if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+  }
   $("openNow").addEventListener("click", openNow);
   $("closeNow").addEventListener("click", closeNow);
   document.addEventListener("keydown", e => {
-    if (e.key === "Escape") { if ($("blackout").classList.contains("is-on")) blackout(false); else closeNow(); }
-    if (e.code === "Space" && current() && !/INPUT|BUTTON/.test(e.target.tagName)) { e.preventDefault(); audio.paused ? audio.play() : audio.pause(); }
+    if (e.key === "Escape" && e.target !== $search) { if ($("blackout").classList.contains("is-on")) blackout(false); else closeNow(); }
+    if (e.code === "Space" && current() && !/INPUT|BUTTON/.test(e.target.tagName) && !e.target.classList.contains("story")) { e.preventDefault(); audio.paused ? audio.play() : audio.pause(); }
   });
 
   $("showText").addEventListener("change", () => { $("nowText").hidden = !$("showText").checked; store.set("showText", $("showText").checked); });
@@ -181,6 +243,58 @@
 
   $("autoNext").checked = store.get("autoNext", true);
   $("autoNext").addEventListener("change", () => { store.set("autoNext", $("autoNext").checked); renderNow(); });
+
+  /* ---------- поделиться ---------- */
+  function toast(msg) {
+    const t = $("toast"); t.textContent = msg; t.classList.add("is-on");
+    clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("is-on"), 2500);
+  }
+  async function shareTale(s) {
+    const url = pageUrl(s.id);
+    try {
+      if (navigator.share) { await navigator.share({ title: s.title, text: `Аудиосказка «${s.title}» — Сказочный дом`, url }); return; }
+      await navigator.clipboard.writeText(url); toast("Ссылка скопирована");
+    } catch (e) { if (e && e.name !== "AbortError") toast(url); }
+  }
+
+  /* ---------- без интернета: скачать сказки ---------- */
+  async function refreshOffline() {
+    if (!("caches" in window)) return;
+    try {
+      const c = await caches.open(AUDIO_CACHE);
+      const keys = (await c.keys()).map(r => r.url.split("?")[0]);
+      state.offline = new Set(stories.filter(s => keys.includes(audioUrl(s.id).split("?")[0])).map(s => s.id));
+    } catch {}
+    renderStories(); renderNow(); renderDownloadAll();
+  }
+  async function downloadTale(id) {
+    if (state.offline.has(id)) { toast("Эта сказка уже скачана — играет без интернета"); return; }
+    try {
+      $("dlLabel").textContent = "Скачиваю…";
+      const c = await caches.open(AUDIO_CACHE);
+      await c.add(audioUrl(id));
+      await refreshOffline(); toast("Готово! Сказка будет играть без интернета");
+    } catch { $("dlLabel").textContent = "Скачать"; toast("Не получилось скачать. Проверьте интернет"); }
+  }
+  function renderDownloadAll() {
+    const btn = $("dlAll"); if (!btn) return;
+    if (!("caches" in window)) { btn.hidden = true; return; }
+    const left = stories.filter(s => !state.offline.has(s.id)).length;
+    btn.hidden = false;
+    btn.disabled = !left;
+    btn.textContent = left ? `⬇ Скачать все сказки (${left})` : "✓ Все сказки скачаны";
+  }
+  $("dlAll") && $("dlAll").addEventListener("click", async () => {
+    const btn = $("dlAll"); btn.disabled = true;
+    const c = await caches.open(AUDIO_CACHE);
+    let done = 0; const list = stories.filter(s => !state.offline.has(s.id));
+    for (const s of list) {
+      btn.textContent = `Скачиваю… ${done}/${list.length}`;
+      try { await c.add(audioUrl(s.id)); } catch {}
+      done++;
+    }
+    await refreshOffline(); toast("Сказки скачаны — можно слушать без интернета");
+  });
 
   /* ---------- таймер сна ---------- */
   const TIMER_OPTS = [
@@ -242,7 +356,7 @@
   setInterval(tickTimer, 1000);
 
   $("headerTimer").addEventListener("click", () => {
-    if (!current()) startQueue(filtered().map(s => s.id), 0, 0, false);
+    if (!current()) startQueue(filtered(true).map(s => s.id), 0, 0, false);
     openNow();
     $("timerOpts").scrollIntoView({ behavior: "smooth", block: "center" });
   });
@@ -256,7 +370,10 @@
   function updateMediaSession() {
     if (!("mediaSession" in navigator) || !current()) return;
     const s = current();
-    navigator.mediaSession.metadata = new MediaMetadata({ title: s.title, artist: "Сказочный дом", album: s.author });
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: s.title, artist: "Сказочный дом", album: s.author,
+      artwork: [{ src: new URL("icons/icon-512.png", location.href).href, sizes: "512x512", type: "image/png" }],
+    });
   }
   if ("mediaSession" in navigator) {
     const ms = navigator.mediaSession;
@@ -284,7 +401,35 @@
     $("resume").hidden = true;
   });
 
+  /* ---------- ссылка на сказку: index.html#id ---------- */
+  function openFromHash() {
+    const id = decodeURIComponent(location.hash.slice(1));
+    if (!byId[id]) return;
+    const ids = stories.map(s => s.id);
+    if (!current() || current().id !== id) startQueue(ids, ids.indexOf(id), 0, false);
+    openNow();
+  }
+  window.addEventListener("hashchange", openFromHash);
+
+  /* ---------- установка на телефон (приложение) ---------- */
+  let installEvent = null;
+  const standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvent = e; $("installBtn").hidden = false; });
+  window.addEventListener("appinstalled", () => { $("installBtn").hidden = true; toast("Готово! «Сказочный дом» на экране телефона"); });
+  if (!standalone && isIOS) $("installBtn").hidden = false;   // на iPhone — показываем подсказку
+  $("installBtn").addEventListener("click", async () => {
+    if (installEvent) { installEvent.prompt(); await installEvent.userChoice; installEvent = null; $("installBtn").hidden = true; return; }
+    $("iosHint").hidden = false;
+  });
+  $("iosHintClose").addEventListener("click", () => { $("iosHint").hidden = true; });
+
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  }
+
   /* ---------- старт ---------- */
   $("year").textContent = new Date().getFullYear();
-  renderChips(); renderStories(); renderTimerOpts(); updateResume();
+  renderChips(); renderStories(); renderTimerOpts(); updateResume(); refreshOffline();
+  openFromHash();
 })();

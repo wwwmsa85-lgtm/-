@@ -1,0 +1,171 @@
+"""Собирает отдельные страницы сказок для «Сказочного дома».
+
+Создаёт:
+  skazka/<id>.html      — страница каждой озвученной сказки (текст, кнопка «Слушать», похожие сказки)
+  index.html            — список «Все сказки» между метками TALES-LIST (ссылки для Яндекса и Google)
+  sitemap.xml, robots.txt — если в tools/site-config.json указан адрес сайта (base_url)
+
+Запуск из папки site:  python tools/build-pages.py
+Запускать после добавления сказок или озвучки.
+"""
+import html
+import json
+import os
+import re
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def read(path):
+    return open(os.path.join(ROOT, path), encoding="utf-8").read()
+
+
+def write(path, text):
+    full = os.path.join(ROOT, path)
+    os.makedirs(os.path.dirname(full), exist_ok=True)
+    open(full, "w", encoding="utf-8", newline="\n").write(text)
+
+
+def load_js_json(path, var, end=None):
+    src = read(path)
+    pat = rf"const {var} = (\[.*?\]|\{{.*?\}});" + (rf"\s*{re.escape(end)}" if end else r"\s*(?:\n|$)")
+    m = re.search(pat, src, re.S)
+    if not m:
+        raise SystemExit(f"Не нашёл {var} в {path}")
+    return json.loads(m.group(1))
+
+
+def main():
+    stories = load_js_json("js/data.js", "STORIES", "// END STORIES")
+    collections = {c["id"]: c for c in load_js_json("js/data.js", "COLLECTIONS")}
+    audio = load_js_json("audio/manifest.js", "AUDIO")
+    config_path = os.path.join(ROOT, "tools", "site-config.json")
+    config = json.load(open(config_path, encoding="utf-8")) if os.path.exists(config_path) else {}
+    base = (config.get("base_url") or "").rstrip("/")
+
+    index_src = read("index.html")
+    ver = (re.search(r"style\.css\?v=(\d+)", index_src) or [None, "1"])[1]
+    tales = [s for s in stories if s["id"] in audio]
+    esc = lambda s: html.escape(str(s), quote=True)
+
+    def minutes(sid):
+        sec = audio[sid].get("seconds") or 0
+        return max(1, round(sec / 60)) if sec else None
+
+    for i, s in enumerate(tales):
+        sid = s["id"]
+        mins = minutes(sid)
+        plain = " ".join(s["text"]).replace("\n", " ")
+        desc = f"Аудиосказка «{s['title']}» ({s['author'].lower() if s['author'].startswith(('Русская', 'Украинская')) else s['author']}) — слушать онлайн бесплатно" \
+               + (f", {mins} мин" if mins else "") + ". " + plain[:120].rsplit(" ", 1)[0] + "…"
+        tags = "".join(f'<span class="chip">{collections[t]["emoji"]} {esc(collections[t]["title"])}</span>'
+                       for t in s["tags"] if t in collections)
+        text = "".join(f"<p>{esc(p)}</p>" for p in s["text"])
+        # похожие: с общими подборками, иначе соседние
+        others = [o for o in tales if o["id"] != sid and set(o["tags"]) & set(s["tags"])][:3]
+        if len(others) < 3:
+            others += [o for o in tales if o["id"] != sid and o not in others][: 3 - len(others)]
+        more = "".join(f'''
+        <a class="story" href="{o['id']}.html">
+          <div class="story__img {o['bg']}">{o['emoji']}</div>
+          <div class="story__body"><div class="story__title">{esc(o['title'])}</div>
+          <div class="story__meta">{minutes(o['id']) or ''} мин</div></div>
+        </a>''' for o in others)
+        canonical = f'<link rel="canonical" href="{base}/skazka/{sid}.html">\n  ' if base else ""
+        og_url = f'<meta property="og:url" content="{base}/skazka/{sid}.html">\n  ' if base else ""
+        og_img = f'<meta property="og:image" content="{base}/icons/icon-512.png">\n  ' if base else ""
+        ld = {
+            "@context": "https://schema.org", "@type": "AudioObject",
+            "name": s["title"], "description": desc, "inLanguage": "ru",
+            "contentUrl": (f"{base}/" if base else "../") + audio[sid]["file"],
+            "encodingFormat": "audio/mpeg",
+            "duration": f"PT{audio[sid].get('seconds', 0)}S",
+            "author": {"@type": "Organization" if s["author"].startswith(("Русская", "Украинская")) else "Person", "name": s["author"]},
+            "audience": {"@type": "PeopleAudience", "suggestedMaxAge": 7},
+        }
+        page = f"""<!DOCTYPE html>
+<!-- Эта страница создана автоматически скриптом tools/build-pages.py — правьте js/data.js, а не этот файл. -->
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#17153a">
+  <title>{esc(s['title'])} — слушать аудиосказку онлайн | Сказочный дом</title>
+  <meta name="description" content="{esc(desc)}">
+  {canonical}<meta property="og:type" content="article">
+  <meta property="og:title" content="{esc(s['title'])} — аудиосказка | Сказочный дом">
+  <meta property="og:description" content="{esc(desc)}">
+  {og_url}{og_img}<link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" href="../icons/favicon.png" type="image/png">
+  <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css?v={ver}">
+  <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
+</head>
+<body style="padding-bottom: 20px">
+  <header class="header">
+    <div class="container header__inner">
+      <a class="logo" href="../">
+        <svg class="logo__mark" viewBox="0 0 40 40" aria-hidden="true">
+          <path d="M6 19 20 7l14 12" fill="none" stroke="#f5b04a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M10 17v15a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V17" fill="#f1efff"/>
+          <rect x="16.5" y="21" width="7" height="7" rx="1.5" fill="#f5b04a"/>
+          <path d="M20 21v7M16.5 24.5h7" stroke="#f1efff" stroke-width="1.2"/>
+          <path d="M33 3.5a4.5 4.5 0 1 0 3.5 7.3A3.6 3.6 0 0 1 33 3.5z" fill="#f5b04a"/>
+        </svg>
+        <span class="logo__text">Сказочный <span>дом</span></span>
+      </a>
+    </div>
+  </header>
+  <main class="container">
+    <article class="tale">
+      <nav class="crumbs"><a href="../">Все сказки</a> / {esc(s['title'])}</nav>
+      <div class="tale__cover {s['bg']}">{s['emoji']}</div>
+      <h1>{esc(s['title'])}</h1>
+      <p class="tale__meta">{esc(s['author'])}{f' · {mins} мин' if mins else ''} · аудиосказка</p>
+      <div class="tale__listen">
+        <a class="btn btn--main" href="../#{sid}">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>
+          Слушать сказку
+        </a>
+      </div>
+      <div class="tale__tags">{tags}</div>
+      <div class="tale__text">{text}</div>
+      <section class="tale__more">
+        <h2>Послушайте ещё</h2>
+        <div class="stories">{more}
+        </div>
+      </section>
+    </article>
+    <footer class="footer">© «Сказочный дом» — аудиосказки для детей на ночь</footer>
+  </main>
+</body>
+</html>
+"""
+        write(f"skazka/{sid}.html", page)
+
+    # список всех сказок на главной
+    items = "\n".join(f'        <li><a href="skazka/{s["id"]}.html">{esc(s["title"])}</a></li>' for s in tales)
+    block = f"<!-- TALES-LIST:START (генерирует tools/build-pages.py) -->\n      <ul>\n{items}\n      </ul>\n      <!-- TALES-LIST:END -->"
+    new_index, n = re.subn(r"<!-- TALES-LIST:START.*?<!-- TALES-LIST:END -->", block, index_src, flags=re.S)
+    if n != 1:
+        raise SystemExit("В index.html не нашёл метки TALES-LIST")
+    write("index.html", new_index)
+
+    # удалить страницы сказок, которых больше нет
+    for f in os.listdir(os.path.join(ROOT, "skazka")):
+        if f.endswith(".html") and f[:-5] not in audio:
+            os.remove(os.path.join(ROOT, "skazka", f))
+
+    if base:
+        urls = [f"{base}/"] + [f"{base}/skazka/{s['id']}.html" for s in tales]
+        write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+              + "".join(f"  <url><loc>{u}</loc></url>\n" for u in urls) + "</urlset>\n")
+        write("robots.txt", f"User-agent: *\nDisallow: /tools/\nSitemap: {base}/sitemap.xml\n")
+    print(f"Страниц сказок: {len(tales)}; sitemap: {'да' if base else 'нет (не указан base_url в tools/site-config.json)'}")
+
+
+if __name__ == "__main__":
+    main()

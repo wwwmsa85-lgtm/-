@@ -219,3 +219,97 @@ svg { display: block; }
   .icon-btn .label { display: none; }
   .logo__text { font-size: 20px; }
 }
+
+/* ===== Шапка: кнопки справа ===== */
+.header__actions { display: flex; gap: 8px; align-items: center; }
+
+/* ===== Поиск ===== */
+.search {
+  display: flex; align-items: center; gap: 10px;
+  height: 50px; padding: 0 16px; margin: 0 0 14px;
+  background: var(--card); border: 1px solid var(--line); border-radius: 99px; color: var(--muted);
+}
+.search:focus-within { border-color: var(--amber); color: var(--ink); }
+.search input { flex: 1; min-width: 0; height: 100%; border: 0; background: none; outline: none; color: var(--ink); font: inherit; font-size: 17px; }
+.search input::placeholder { color: var(--muted); }
+.search input::-webkit-search-cancel-button { filter: invert(1) opacity(.6); }
+.chip small { opacity: .7; font-weight: 800; margin-left: 2px; }
+
+/* ===== Карточка: избранное ===== */
+.story:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+.fav {
+  position: absolute; top: 10px; left: 10px;
+  width: 40px; height: 40px; border-radius: 50%; border: 0; cursor: pointer;
+  display: grid; place-items: center;
+  background: rgba(17,15,44,.45); color: #fff;
+}
+.fav svg { fill: none; stroke: currentColor; stroke-width: 2; }
+.fav.is-on { color: #ff6b8a; background: rgba(255,255,255,.9); }
+.fav.is-on svg { fill: currentColor; }
+.fav:hover { transform: scale(1.08); }
+.offline-mark { color: var(--amber); }
+.empty { grid-column: 1 / -1; text-align: center; color: var(--muted); padding: 40px 20px; background: var(--bg-2); border-radius: var(--radius); }
+.btn:disabled { opacity: .5; cursor: default; }
+.btn--sm { height: 44px; padding: 0 18px; font-size: 15px; }
+
+/* ===== Плеер: кнопки действий ===== */
+.now__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: -8px 0 22px; }
+.pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 40px; padding: 0 14px; border-radius: 99px; cursor: pointer;
+  background: rgba(255,255,255,.06); border: 1px solid var(--line); color: var(--ink);
+  font-weight: 700; font-size: 14px;
+}
+.pill:hover { background: rgba(255,255,255,.12); }
+.pill svg { flex: 0 0 auto; }
+#favBtn svg { fill: none; stroke: currentColor; stroke-width: 2; }
+#favBtn.is-on { color: #ff6b8a; }
+#favBtn.is-on svg { fill: currentColor; }
+#dlBtn.is-on { color: var(--amber); }
+
+/* ===== Всплывающее сообщение ===== */
+.toast {
+  position: fixed; left: 50%; bottom: calc(var(--player-h) + 16px); z-index: 60;
+  transform: translate(-50%, 20px); opacity: 0; pointer-events: none;
+  background: var(--ink); color: var(--bg); font-weight: 700;
+  padding: 12px 18px; border-radius: 14px; transition: all .2s ease; max-width: 90vw; text-align: center;
+}
+.toast.is-on { opacity: 1; transform: translate(-50%, 0); }
+
+/* ===== Подсказка установки (iPhone) ===== */
+.sheet { position: fixed; inset: 0; z-index: 55; background: rgba(0,0,0,.55); display: flex; align-items: flex-end; justify-content: center; padding: 16px; }
+.sheet[hidden] { display: none !important; }
+.sheet__box { background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px 22px; max-width: 460px; width: 100%; }
+.sheet__box h3 { margin: 0 0 10px; }
+.sheet__box ol { margin: 0 0 16px; padding-left: 20px; color: var(--muted); }
+.sheet__box li { margin-bottom: 6px; }
+
+/* ===== Список всех сказок (для поиска Яндекса/Google) ===== */
+.all-tales { margin-top: 28px; }
+.all-tales h2 { font-size: 20px; margin: 0 0 12px; }
+.all-tales ul { list-style: none; padding: 0; margin: 0; columns: 2 220px; column-gap: 24px; }
+.all-tales li { margin: 0 0 8px; break-inside: avoid; }
+.all-tales a { color: var(--muted); }
+.all-tales a:hover { color: var(--amber); }
+
+/* ===== Страница отдельной сказки ===== */
+.tale { max-width: 720px; margin: 0 auto; padding: 10px 0 40px; }
+.crumbs { color: var(--muted); font-size: 14px; margin: 6px 0 18px; }
+.crumbs a { color: var(--amber); font-weight: 700; }
+.tale__cover { width: min(240px, 60vw); aspect-ratio: 1; margin: 0 auto 18px; border-radius: 28px; display: grid; place-items: center; font-size: 104px; box-shadow: 0 16px 50px rgba(0,0,0,.4); }
+.tale h1 { font-family: "Comfortaa", sans-serif; text-align: center; font-size: 30px; margin: 0 0 6px; }
+.tale__meta { text-align: center; color: var(--muted); margin: 0 0 20px; }
+.tale__listen { display: flex; justify-content: center; margin: 0 0 24px; }
+.tale__tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0 0 26px; }
+.tale__tags .chip { height: 36px; font-size: 14px; cursor: default; }
+.tale__text { font-size: 18px; line-height: 1.75; color: #d9d6f3; background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px 24px; }
+.tale__text p { margin: 0 0 1em; white-space: pre-line; }
+.tale__more { margin-top: 30px; }
+.tale__more h2 { font-size: 20px; }
+.tale__more .stories { margin-top: 12px; }
+.tale__more a.story { display: block; color: inherit; }
+@media (max-width: 640px) {
+  .header__actions .icon-btn { padding: 0 11px; }
+  .tale h1 { font-size: 24px; }
+  .tale__text { font-size: 17px; padding: 18px; }
+}
