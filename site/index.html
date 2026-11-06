@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=15">
+  <link rel="stylesheet" href="css/style.css?v=16">
 </head>
 <body>
   <!-- Шапка -->
@@ -148,16 +148,59 @@
       </div>
     </div>
 
-    <!-- Личный кабинет (скоро) -->
+    <!-- Личный кабинет -->
     <div class="view" id="view-login" hidden>
       <section class="page-head">
         <h1>Личный кабинет</h1>
-        <p class="muted">Скоро можно будет зарегистрироваться по почте и паролю — тогда любимые сказки и история будут сохраняться в аккаунте и открываться на любом устройстве.</p>
+        <p class="muted">Войдите, чтобы любимые сказки и история сохранялись в аккаунте и открывались на любом телефоне, планшете или компьютере.</p>
       </section>
-      <div class="soon-card">
+
+      <div class="auth-card" id="authForms">
+        <div class="auth-tabs" role="tablist">
+          <button class="auth-tab is-active" data-authtab="login" role="tab">Вход</button>
+          <button class="auth-tab" data-authtab="register" role="tab">Регистрация</button>
+        </div>
+        <form id="loginForm" class="auth-form" autocomplete="on">
+          <label>Почта<input type="email" name="email" required autocomplete="email" inputmode="email"></label>
+          <label>Пароль<input type="password" name="password" required autocomplete="current-password" minlength="8"></label>
+          <button class="btn btn--main" type="submit">Войти</button>
+        </form>
+        <form id="regForm" class="auth-form" autocomplete="on" hidden>
+          <label>Почта<input type="email" name="email" required autocomplete="email" inputmode="email"></label>
+          <label>Пароль <small>не короче 8 символов</small><input type="password" name="password" required autocomplete="new-password" minlength="8"></label>
+          <label class="auth-check"><input type="checkbox" name="consent" required>
+            <span>Я согласен(на) на обработку персональных данных по <a href="politika.html" target="_blank">политике конфиденциальности</a></span></label>
+          <button class="btn btn--main" type="submit">Зарегистрироваться</button>
+        </form>
+        <p class="auth-msg" id="authMsg" role="alert"></p>
+        <p class="note">Забыли пароль? Восстановление по почте скоро появится.</p>
+      </div>
+
+      <div class="auth-card" id="accountBox" hidden>
         <div class="soon-card__icon">🏡</div>
-        <h2>Регистрация скоро откроется</h2>
-        <p>А пока всё, что вы отмечаете, хранится на этом устройстве — ничего не потеряется.</p>
+        <h2>Здравствуйте!</h2>
+        <p class="muted">Вы вошли как <b id="accEmail"></b></p>
+        <p class="muted" id="syncStatus">Мои сказки сохраняются в аккаунте.</p>
+        <p class="muted">Подписка: <b id="accSub">нет</b></p>
+        <div class="hero__actions">
+          <a class="btn btn--ghost btn--sm" href="#/my">❤️ Мои сказки</a>
+          <button class="btn btn--ghost btn--sm" id="logoutBtn">Выйти</button>
+        </div>
+        <details class="danger">
+          <summary>Удалить аккаунт</summary>
+          <p class="muted">Аккаунт и сохранённые в нём «Мои сказки» удалятся навсегда. На этом устройстве сказки останутся.</p>
+          <form id="deleteForm" class="auth-form">
+            <label>Пароль для подтверждения<input type="password" name="password" required autocomplete="current-password"></label>
+            <button class="btn btn--ghost btn--sm" type="submit">Удалить аккаунт навсегда</button>
+          </form>
+          <p class="auth-msg" id="deleteMsg" role="alert"></p>
+        </details>
+      </div>
+
+      <div class="auth-card" id="authOffline" hidden>
+        <div class="soon-card__icon">🌙</div>
+        <h2>Кабинет сейчас недоступен</h2>
+        <p class="muted">Проверьте интернет и попробуйте позже. Сказки и «Мои сказки» на этом устройстве работают как обычно.</p>
       </div>
     </div>
 
@@ -265,8 +308,8 @@
 
   <audio id="audio" preload="metadata"></audio>
 
-  <script src="js/data.js?v=15"></script>
-  <script src="audio/manifest.js?v=15"></script>
-  <script src="js/app.js?v=15"></script>
+  <script src="js/data.js?v=16"></script>
+  <script src="audio/manifest.js?v=16"></script>
+  <script src="js/app.js?v=16"></script>
 </body>
 </html>

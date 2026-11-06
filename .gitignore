@@ -10,3 +10,8 @@ __pycache__/
 
 # PHP для локальной проверки личного кабинета (скачивает site/tools/get-php.py)
 .php82/
+
+# Личный кабинет: пароль базы и локальная база — не в git
+site/api/_inc/config.local.php
+site/api/data/*.sqlite
+site/api/data/*.sqlite-*

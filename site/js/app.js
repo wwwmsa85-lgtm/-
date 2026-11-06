@@ -140,6 +140,7 @@
   function toggleFav(id) {
     state.favs = isFav(id) ? state.favs.filter(x => x !== id) : [...state.favs, id];
     store.set("favs", state.favs);
+    scheduleSync();
     renderChips(); renderStories(); renderNow();
   }
 
@@ -195,6 +196,7 @@
     state.history = [s.id, ...state.history.filter(x => x !== s.id)].slice(0, 20);
     store.set("history", state.history);
     renderMy();
+    scheduleSync();
   }
 
   const next = () => { if (state.index < state.queue.length - 1) load(state.index + 1); };
@@ -230,6 +232,7 @@
       store.set("last", { id: current().id, time: audio.currentTime, queue: state.queue });
       state.progress[current().id] = Math.floor(audio.currentTime);
       store.set("progress", state.progress);
+      scheduleSync(10000);
     }
   });
 
@@ -492,8 +495,122 @@
     navigator.serviceWorker.register("sw.js").catch(() => {});
   }
 
+
+  /* ---------- личный кабинет ---------- */
+  const API = "api/index.php?a=";
+  const auth = { user: null, available: null };
+  async function api(action, data) {
+    const opt = data === undefined
+      ? { credentials: "same-origin", cache: "no-store" }
+      : { method: "POST", credentials: "same-origin", cache: "no-store",
+          headers: { "Content-Type": "application/json", "X-Skazki": "1" }, body: JSON.stringify(data) };
+    const res = await fetch(API + action, opt);
+    let j = null;
+    try { j = await res.json(); } catch { /* не JSON — кабинета нет */ }
+    if (!j) { const e = new Error("unavailable"); e.unavailable = true; throw e; }
+    if (!res.ok) throw new Error(j.error || "Ошибка соединения");
+    return j;
+  }
+
+  let syncTimer = null;
+  function scheduleSync(delay = 1500) {
+    if (!auth.user) return;
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(pushLibrary, delay);
+  }
+  async function pushLibrary() {
+    if (!auth.user) return;
+    try {
+      await api("library", { favs: state.favs, history: state.history, progress: state.progress });
+      $("syncStatus").textContent = "Мои сказки сохранены в аккаунте ✓";
+    } catch { $("syncStatus").textContent = "Не удалось сохранить в аккаунт — попробуем позже."; }
+  }
+  // объединяем то, что на устройстве, с тем, что в аккаунте
+  async function pullAndMerge() {
+    const r = await api("library");
+    const srv = r.library || { favs: [], history: [], progress: {} };
+    const ok = id => byId[id];
+    state.favs = [...(srv.favs || []), ...state.favs].filter((id, i, a) => ok(id) && a.indexOf(id) === i);
+    state.history = [...state.history, ...(srv.history || [])].filter((id, i, a) => ok(id) && a.indexOf(id) === i).slice(0, 20);
+    const pr = { ...(srv.progress || {}) };
+    for (const [id, sec] of Object.entries(state.progress)) pr[id] = Math.max(pr[id] || 0, sec);
+    state.progress = pr;
+    store.set("favs", state.favs); store.set("history", state.history); store.set("progress", state.progress);
+    renderChips(); renderStories();
+    await pushLibrary();
+  }
+
+  function renderAuth() {
+    const logged = !!auth.user;
+    $("authOffline").hidden = auth.available !== false;
+    $("authForms").hidden = auth.available === false || logged;
+    $("accountBox").hidden = !logged;
+    $("accLabel").textContent = logged ? "Кабинет" : "Войти";
+    if (logged) {
+      $("accEmail").textContent = auth.user.email;
+      $("accSub").textContent = auth.user.subscription
+        ? `активна до ${new Date(auth.user.sub_until * 1000).toLocaleDateString("ru-RU")}` : "нет";
+    }
+  }
+  function authMsg(id, text, ok) { const el = $(id); el.textContent = text; el.classList.toggle("is-ok", !!ok); }
+
+  document.querySelectorAll("[data-authtab]").forEach(b => b.addEventListener("click", () => {
+    document.querySelectorAll("[data-authtab]").forEach(x => x.classList.toggle("is-active", x === b));
+    $("loginForm").hidden = b.dataset.authtab !== "login";
+    $("regForm").hidden = b.dataset.authtab !== "register";
+    authMsg("authMsg", "");
+  }));
+
+  async function submitAuth(form, action) {
+    const f = new FormData(form);
+    const btn = form.querySelector("button[type=submit]");
+    const data = { email: f.get("email"), password: f.get("password") };
+    if (action === "register") data.consent = f.get("consent") === "on";
+    btn.disabled = true; authMsg("authMsg", "Подождите…");
+    try {
+      const r = await api(action, data);
+      auth.user = r.user; form.reset(); authMsg("authMsg", "");
+      renderAuth();
+      await pullAndMerge();
+      toast(action === "register" ? "Готово! Аккаунт создан" : "Вы вошли в кабинет");
+    } catch (e) {
+      authMsg("authMsg", e.unavailable ? "Кабинет сейчас недоступен. Попробуйте позже." : e.message);
+    } finally { btn.disabled = false; }
+  }
+  $("loginForm").addEventListener("submit", e => { e.preventDefault(); submitAuth(e.target, "login"); });
+  $("regForm").addEventListener("submit", e => { e.preventDefault(); submitAuth(e.target, "register"); });
+
+  $("logoutBtn").addEventListener("click", async () => {
+    clearTimeout(syncTimer);
+    try { await pushLibrary(); await api("logout", {}); } catch {}
+    auth.user = null; renderAuth(); toast("Вы вышли из кабинета");
+  });
+  $("deleteForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const pass = new FormData(e.target).get("password");
+    if (!confirm("Удалить аккаунт навсегда? Это нельзя отменить.")) return;
+    try {
+      await api("delete_account", { password: pass });
+      auth.user = null; e.target.reset(); renderAuth(); location.hash = "#/";
+      toast("Аккаунт удалён");
+    } catch (err) { authMsg("deleteMsg", err.message); }
+  });
+
+  async function initAuth() {
+    try {
+      const r = await api("me");
+      auth.available = true; auth.user = r.user;
+      renderAuth();
+      if (auth.user) await pullAndMerge();
+    } catch (e) {
+      auth.available = e.unavailable ? false : true;
+      renderAuth();
+    }
+  }
+
   /* ---------- старт ---------- */
   $("year").textContent = new Date().getFullYear();
   renderChips(); renderStories(); renderTimerOpts(); updateResume(); refreshOffline();
   route();
+  initAuth();
 })();

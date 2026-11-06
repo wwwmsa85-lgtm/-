@@ -24,6 +24,12 @@ description: Запустить и проверить сайт «Сказочн�
 
 Страница сравнения голосов: http://localhost:8080/tools/voices/
 
+## Кабинет (PHP) локально
+- `preview_start` с именем `skazochny-dom-php` → http://localhost:8091 (PHP 8.2 из scratchpad; если пропал —
+  `python tools/get-php.py`, затем поправить путь в `.claude/launch.json`). Python-сервер :8080 без PHP — там
+  кабинет показывает «недоступен», это нормально.
+- Тестовые аккаунты — только выдуманные (`…@example.com`); после проверки удалить `site/api/data/skazki.sqlite`.
+
 ## Что ещё есть на сайте (с 6 ноября)
 - Поиск (`#search`), избранное (сердечко `[data-fav]`, подборка «Любимые», хранится в localStorage `favs`).
 - Страницы сказок `skazka/<id>.html` (собирает `tools/build-pages.py`), кнопка «Слушать» ведёт на `../#<id>` —

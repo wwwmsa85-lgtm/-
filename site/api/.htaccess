@@ -1,0 +1,6 @@
+# API личного кабинета: не кэшировать, не показывать список файлов
+Options -Indexes
+<IfModule mod_headers.c>
+  Header set Cache-Control "no-store"
+  Header set X-Content-Type-Options "nosniff"
+</IfModule>

@@ -2,12 +2,12 @@
    Страницы и файлы сайта: сначала из сети, без сети — из сохранённой копии.
    Сказки (mp3): только те, что пользователь нажал «Скачать», — из кэша skazki-audio.
    Версию меняет скрипт tools/bump-version.py — руками не трогать. */
-const SHELL_VERSION = "shell-v15";
+const SHELL_VERSION = "shell-v16";
 const AUDIO_CACHE = "skazki-audio";
 const FONT_CACHE = "fonts-v1";
 const SHELL = [
   "./", "index.html", "manifest.webmanifest",
-  "css/style.css?v=15", "js/data.js?v=15", "audio/manifest.js?v=15", "js/app.js?v=15",
+  "css/style.css?v=16", "js/data.js?v=16", "audio/manifest.js?v=16", "js/app.js?v=16",
   "icons/icon-192.png", "icons/icon-512.png", "icons/favicon.png",
 ];
 
@@ -29,6 +29,7 @@ self.addEventListener("fetch", e => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
 
+  if (url.origin === location.origin && url.pathname.includes("/api/")) return;   // кабинет — всегда из сети, не сохраняем
   if (url.origin === location.origin && url.pathname.endsWith(".mp3")) {
     e.respondWith(audioResponse(req));
     return;

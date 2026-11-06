@@ -12,9 +12,11 @@ import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT_DIR = os.path.join(os.path.dirname(ROOT), "для-загрузки")
-INCLUDE_DIRS = ["css", "js", "audio", "icons", "skazka"]
-INCLUDE_FILES = ["index.html", "manifest.webmanifest", "sw.js", "robots.txt", "sitemap.xml", ".htaccess"]
-SKIP_EXT = {".wav", ".py", ".ps1", ".md", ".log"}
+INCLUDE_DIRS = ["css", "js", "audio", "icons", "skazka", "api"]
+INCLUDE_FILES = ["index.html", "politika.html", "manifest.webmanifest", "sw.js", "robots.txt", "sitemap.xml", ".htaccess"]
+SKIP_EXT = {".wav", ".py", ".ps1", ".md", ".log", ".sqlite"}
+# Никогда не выкладывать: пароль базы и локальную тестовую базу
+SKIP_NAMES = {"config.local.php"}
 
 
 def main():
@@ -30,7 +32,7 @@ def main():
         for d in INCLUDE_DIRS:
             for root, _, files in os.walk(os.path.join(ROOT, d)):
                 for f in files:
-                    if os.path.splitext(f)[1].lower() in SKIP_EXT:
+                    if os.path.splitext(f)[1].lower() in SKIP_EXT or f in SKIP_NAMES or "sqlite" in f:
                         continue
                     p = os.path.join(root, f)
                     arc = os.path.relpath(p, ROOT).replace(os.sep, "/")
