@@ -22,6 +22,9 @@
     fading: false,
     favs: store.get("favs", []).filter(id => byId[id]),
     offline: new Set(),   // id скачанных сказок
+    history: store.get("history", []).filter(id => byId[id]),   // недавно слушали, новые первыми
+    progress: store.get("progress", {}),                         // где остановились: id -> секунды
+    view: "home",
   };
 
   /* ---------- утилиты ---------- */
@@ -60,16 +63,9 @@
       .join("");
   }
 
-  function renderStories() {
-    const list = filtered();
-    const col = collections().find(c => c.id === state.tag);
-    $("listTitle").textContent = state.query ? `Поиск: «${state.query}»` : (col ? col.title : "Все сказки");
-    const total = list.reduce((a, s) => a + (AUDIO_DATA[s.id].seconds || 0), 0);
-    const mins = Math.round(total / 60);
-    $("listInfo").textContent = list.length ? `${list.length} ${talesWord(list.length)} · ${mins} ${minutesWord(mins)}` : "";
-
+  function cardHtml(s, extra = "") {
     const cur = current();
-    $("stories").innerHTML = list.length ? list.map(s => `
+    return `
       <div class="story ${cur && cur.id === s.id ? "is-current" : ""} ${cur && cur.id === s.id && !audio.paused ? "is-playing" : ""}"
            data-id="${s.id}" role="button" tabindex="0" aria-label="Слушать: ${esc(s.title)}">
         <div class="story__img ${s.bg}">${s.emoji}
@@ -81,13 +77,52 @@
         </div>
         <div class="story__body">
           <div class="story__title">${esc(s.title)}</div>
-          <div class="story__meta">${durLabel(s)}${state.offline.has(s.id) ? ' · <span class="offline-mark" title="Скачано — играет без интернета">⬇ скачано</span>' : ""}</div>
+          <div class="story__meta">${durLabel(s)}${extra}${state.offline.has(s.id) ? ' · <span class="offline-mark" title="Скачано — играет без интернета">⬇ скачано</span>' : ""}</div>
         </div>
-      </div>`).join("")
+      </div>`;
+  }
+
+  function renderStories() {
+    const list = filtered();
+    const col = collections().find(c => c.id === state.tag);
+    $("listTitle").textContent = state.query ? `Поиск: «${state.query}»` : (col ? col.title : "Все сказки");
+    const total = list.reduce((a, s) => a + (AUDIO_DATA[s.id].seconds || 0), 0);
+    const mins = Math.round(total / 60);
+    $("listInfo").textContent = list.length ? `${list.length} ${talesWord(list.length)} · ${mins} ${minutesWord(mins)}` : "";
+
+    const cur = current();
+    $("stories").innerHTML = list.length ? list.map(s => cardHtml(s)).join("")
       : `<div class="empty">${state.query
           ? `Сказки «${esc(state.query)}» пока нет. Попробуйте другое название 🙂`
           : "Здесь пока пусто. Нажмите ♡ на сказке, чтобы добавить её в любимые."}</div>`;
     $("playAll").disabled = !list.length;
+    renderMy();
+  }
+
+  /* ---------- «Мои сказки» ---------- */
+  const GRIDS = {
+    favGrid: () => state.favs.map(id => byId[id]).filter(Boolean),
+    recentGrid: () => state.history.map(id => byId[id]).filter(Boolean),
+    dlGrid: () => stories.filter(s => state.offline.has(s.id)),
+  };
+  const EMPTY = {
+    favGrid: "Нажмите ♡ на любой сказке — она появится здесь.",
+    recentGrid: "Здесь появятся сказки, которые вы слушали.",
+    dlGrid: "В плеере нажмите «Скачать» — сказка будет играть без интернета и появится здесь.",
+  };
+  function renderMy() {
+    for (const [gid, get] of Object.entries(GRIDS)) {
+      const el = $(gid); if (!el) continue;
+      const list = get();
+      el.innerHTML = list.length
+        ? list.map(s => {
+            const at = gid === "recentGrid" && state.progress[s.id] > 5 ? ` · остановились на ${fmt(state.progress[s.id])}` : "";
+            return cardHtml(s, at);
+          }).join("")
+        : `<div class="empty">${EMPTY[gid]}</div>`;
+      const btn = document.querySelector(`[data-playgrid="${gid}"]`);
+      if (btn) btn.hidden = !list.length;
+    }
   }
 
   $("chips").addEventListener("click", e => {
@@ -110,19 +145,28 @@
 
   function playCard(card) {
     const cur = current();
-    if (cur && cur.id === card.dataset.id) { audio.paused ? audio.play() : audio.pause(); return; }
-    const ids = filtered().map(s => s.id);
-    startQueue(ids, ids.indexOf(card.dataset.id));
+    const id = card.dataset.id;
+    if (cur && cur.id === id) { audio.paused ? audio.play() : audio.pause(); return; }
+    const ids = [...card.parentElement.querySelectorAll(".story")].map(c => c.dataset.id);
+    const from = card.parentElement.id === "recentGrid" ? (state.progress[id] || 0) : 0;   // недавние — с места остановки
+    startQueue(ids, ids.indexOf(id), from > 5 ? from : 0);
   }
 
-  $("stories").addEventListener("click", e => {
-    const fav = e.target.closest("[data-fav]");
-    if (fav) { e.stopPropagation(); toggleFav(fav.dataset.fav); return; }
-    const card = e.target.closest(".story"); if (card) playCard(card);
+  ["stories", ...Object.keys(GRIDS)].forEach(gid => {
+    const el = $(gid); if (!el) return;
+    el.addEventListener("click", e => {
+      const fav = e.target.closest("[data-fav]");
+      if (fav) { e.stopPropagation(); toggleFav(fav.dataset.fav); return; }
+      const card = e.target.closest(".story"); if (card) playCard(card);
+    });
+    el.addEventListener("keydown", e => {
+      if ((e.key === "Enter" || e.key === " ") && e.target.classList.contains("story")) { e.preventDefault(); playCard(e.target); }
+    });
   });
-  $("stories").addEventListener("keydown", e => {
-    if ((e.key === "Enter" || e.key === " ") && e.target.classList.contains("story")) { e.preventDefault(); playCard(e.target); }
-  });
+  document.querySelectorAll("[data-playgrid]").forEach(b => b.addEventListener("click", () => {
+    const ids = GRIDS[b.dataset.playgrid]().map(s => s.id); if (!ids.length) return;
+    startQueue(ids, 0); openNow();
+  }));
 
   $("playAll").addEventListener("click", () => {
     const ids = filtered().map(s => s.id); if (!ids.length) return;
@@ -148,12 +192,16 @@
     $("player").classList.add("is-visible");
     $("resume").hidden = true;
     store.set("last", { id: s.id, time, queue: state.queue });
+    state.history = [s.id, ...state.history.filter(x => x !== s.id)].slice(0, 20);
+    store.set("history", state.history);
+    renderMy();
   }
 
   const next = () => { if (state.index < state.queue.length - 1) load(state.index + 1); };
   const prev = () => { if (audio.currentTime > 5 || state.index === 0) audio.currentTime = 0; else load(state.index - 1); };
 
   audio.addEventListener("ended", () => {
+    if (current()) { delete state.progress[current().id]; store.set("progress", state.progress); renderMy(); }
     if (state.timer && state.timer.mode === "end") { setTimer(null); return; }
     if ($("autoNext").checked && state.index < state.queue.length - 1) {
       setTimeout(next, 2000); // короткая пауза между сказками
@@ -180,6 +228,8 @@
     if (Date.now() - lastSave > 5000 && current()) {
       lastSave = Date.now();
       store.set("last", { id: current().id, time: audio.currentTime, queue: state.queue });
+      state.progress[current().id] = Math.floor(audio.currentTime);
+      store.set("progress", state.progress);
     }
   });
 
@@ -228,7 +278,7 @@
   function openNow() { $("now").classList.add("is-open"); document.body.style.overflow = "hidden"; }
   function closeNow() {
     $("now").classList.remove("is-open"); document.body.style.overflow = "";
-    if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+    if (byId[decodeURIComponent(location.hash.slice(1))]) history.replaceState(null, "", location.pathname + location.search);
   }
   $("openNow").addEventListener("click", openNow);
   $("closeNow").addEventListener("click", closeNow);
@@ -409,7 +459,21 @@
     if (!current() || current().id !== id) startQueue(ids, ids.indexOf(id), 0, false);
     openNow();
   }
-  window.addEventListener("hashchange", openFromHash);
+  /* ---------- разделы: #/ главная, #/my, #/sub, #/login ---------- */
+  const VIEWS = { "": "home", "#/": "home", "#/my": "my", "#/sub": "sub", "#/login": "login" };
+  function route() {
+    const h = location.hash;
+    if (h in VIEWS || !byId[decodeURIComponent(h.slice(1))]) {
+      state.view = VIEWS[h] || "home";
+      document.querySelectorAll(".view").forEach(v => { v.hidden = v.id !== `view-${state.view}`; });
+      document.querySelectorAll(".side-link").forEach(a => a.classList.toggle("is-active", a.dataset.view === state.view));
+      if (state.view === "my") renderMy();
+      window.scrollTo(0, 0);
+    } else {
+      openFromHash();
+    }
+  }
+  window.addEventListener("hashchange", route);
 
   /* ---------- установка на телефон (приложение) ---------- */
   let installEvent = null;
@@ -431,5 +495,5 @@
   /* ---------- старт ---------- */
   $("year").textContent = new Date().getFullYear();
   renderChips(); renderStories(); renderTimerOpts(); updateResume(); refreshOffline();
-  openFromHash();
+  route();
 })();
