@@ -1,4 +1,4 @@
-/* ===== Сказочный дом — логика страницы и плеера ===== */
+/* ===== Сказочный домик — логика страницы и плеера ===== */
 (function () {
   const $ = id => document.getElementById(id);
   const audio = $("audio");
@@ -222,7 +222,7 @@
     $("dlLabel").textContent = off ? "Скачано" : "Скачать";
     $("dlBtn").hidden = !("caches" in window);
     $("pageLink").href = `skazka/${s.id}.html`;
-    document.title = `${s.title} — Сказочный дом`;
+    document.title = `${s.title} — Сказочный домик`;
   }
 
   function openNow() { $("now").classList.add("is-open"); document.body.style.overflow = "hidden"; }
@@ -252,7 +252,7 @@
   async function shareTale(s) {
     const url = pageUrl(s.id);
     try {
-      if (navigator.share) { await navigator.share({ title: s.title, text: `Аудиосказка «${s.title}» — Сказочный дом`, url }); return; }
+      if (navigator.share) { await navigator.share({ title: s.title, text: `Аудиосказка «${s.title}» — Сказочный домик`, url }); return; }
       await navigator.clipboard.writeText(url); toast("Ссылка скопирована");
     } catch (e) { if (e && e.name !== "AbortError") toast(url); }
   }
@@ -371,7 +371,7 @@
     if (!("mediaSession" in navigator) || !current()) return;
     const s = current();
     navigator.mediaSession.metadata = new MediaMetadata({
-      title: s.title, artist: "Сказочный дом", album: s.author,
+      title: s.title, artist: "Сказочный домик", album: s.author,
       artwork: [{ src: new URL("icons/icon-512.png", location.href).href, sizes: "512x512", type: "image/png" }],
     });
   }
@@ -416,7 +416,7 @@
   const standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
   const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvent = e; $("installBtn").hidden = false; });
-  window.addEventListener("appinstalled", () => { $("installBtn").hidden = true; toast("Готово! «Сказочный дом» на экране телефона"); });
+  window.addEventListener("appinstalled", () => { $("installBtn").hidden = true; toast("Готово! «Сказочный домик» на экране телефона"); });
   if (!standalone && isIOS) $("installBtn").hidden = false;   // на iPhone — показываем подсказку
   $("installBtn").addEventListener("click", async () => {
     if (installEvent) { installEvent.prompt(); await installEvent.userChoice; installEvent = null; $("installBtn").hidden = true; return; }

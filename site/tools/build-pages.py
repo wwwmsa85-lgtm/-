@@ -1,4 +1,4 @@
-"""Собирает отдельные страницы сказок для «Сказочного дома».
+"""Собирает отдельные страницы сказок для «Сказочного домика».
 
 Создаёт:
   skazka/<id>.html      — страница каждой озвученной сказки (текст, кнопка «Слушать», похожие сказки)
@@ -90,10 +90,10 @@ def main():
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#17153a">
-  <title>{esc(s['title'])} — слушать аудиосказку онлайн | Сказочный дом</title>
+  <title>{esc(s['title'])} — слушать аудиосказку онлайн | Сказочный домик</title>
   <meta name="description" content="{esc(desc)}">
   {canonical}<meta property="og:type" content="article">
-  <meta property="og:title" content="{esc(s['title'])} — аудиосказка | Сказочный дом">
+  <meta property="og:title" content="{esc(s['title'])} — аудиосказка | Сказочный домик">
   <meta property="og:description" content="{esc(desc)}">
   {og_url}{og_img}<link rel="manifest" href="../manifest.webmanifest">
   <link rel="icon" href="../icons/favicon.png" type="image/png">
@@ -115,7 +115,7 @@ def main():
           <path d="M20 21v7M16.5 24.5h7" stroke="#f1efff" stroke-width="1.2"/>
           <path d="M33 3.5a4.5 4.5 0 1 0 3.5 7.3A3.6 3.6 0 0 1 33 3.5z" fill="#f5b04a"/>
         </svg>
-        <span class="logo__text">Сказочный <span>дом</span></span>
+        <span class="logo__text">Сказочный <span>домик</span></span>
       </a>
     </div>
   </header>
@@ -139,7 +139,7 @@ def main():
         </div>
       </section>
     </article>
-    <footer class="footer">© «Сказочный дом» — аудиосказки для детей на ночь</footer>
+    <footer class="footer">© «Сказочный домик» — аудиосказки для детей на ночь</footer>
   </main>
 </body>
 </html>
