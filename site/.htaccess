@@ -10,6 +10,9 @@ AddDefaultCharset utf-8
 # поэтому здесь его нет — так не будет зацикливания.
 <IfModule mod_rewrite.c>
   RewriteEngine On
+  # Файлы подтверждения Яндекс Вебмастера и Google открываются на ЛЮБОМ адресе без перенаправления
+  RewriteCond %{REQUEST_URI} !^/yandex_[a-z0-9]+\.html$ [NC]
+  RewriteCond %{REQUEST_URI} !^/google[a-z0-9]+\.html$ [NC]
   RewriteCond %{HTTP_HOST} !^xn----7sbnkhdegqgke4a2gxc\.xn--p1ai$ [NC]
   RewriteRule ^(.*)$ https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/$1 [R=301,L]
 </IfModule>
