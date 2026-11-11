@@ -43,6 +43,8 @@ def main():
     config = json.load(open(config_path, encoding="utf-8")) if os.path.exists(config_path) else {}
     base = (config.get("base_url") or "").rstrip("/")
 
+    metrika_path = os.path.join(ROOT, "tools", "metrika.html")   # счётчик Яндекс Метрики
+    metrika = open(metrika_path, encoding="utf-8").read().rstrip("\n") if os.path.exists(metrika_path) else ""
     index_src = read("index.html")
     ver = (re.search(r"style\.css\?v=(\d+)", index_src) or [None, "1"])[1]
     tales = [s for s in stories if s["id"] in audio]
@@ -105,6 +107,7 @@ def main():
   <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
 </head>
 <body style="padding-bottom: 20px">
+{metrika}
   <header class="header">
     <div class="container header__inner">
       <a class="logo" href="../">
