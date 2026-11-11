@@ -2,12 +2,12 @@
    Страницы и файлы сайта: сначала из сети, без сети — из сохранённой копии.
    Сказки (mp3): только те, что пользователь нажал «Скачать», — из кэша skazki-audio.
    Версию меняет скрипт tools/bump-version.py — руками не трогать. */
-const SHELL_VERSION = "shell-v16";
+const SHELL_VERSION = "shell-v17";
 const AUDIO_CACHE = "skazki-audio";
 const FONT_CACHE = "fonts-v1";
 const SHELL = [
   "./", "index.html", "manifest.webmanifest",
-  "css/style.css?v=16", "js/data.js?v=16", "audio/manifest.js?v=16", "js/app.js?v=16",
+  "css/style.css?v=17", "js/data.js?v=17", "audio/manifest.js?v=17", "js/app.js?v=17",
   "icons/icon-192.png", "icons/icon-512.png", "icons/favicon.png",
 ];
 
