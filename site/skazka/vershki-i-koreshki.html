@@ -38,6 +38,28 @@
   </script>
   <noscript><div><img src="https://mc.yandex.ru/watch/114192297" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
   <!-- /Yandex.Metrika counter -->
+  <!-- Уведомление о cookie: показывается один раз, после «Понятно» больше не появляется -->
+  <script>
+    (function () {
+      var KEY = "skazki_cookie_ok";
+      try { if (localStorage.getItem(KEY)) return; } catch (e) {}
+      if (/politika\.html$/.test(location.pathname)) return;
+      document.addEventListener("DOMContentLoaded", function () {
+        var box = document.createElement("div");
+        box.className = "cookie";
+        box.setAttribute("role", "region");
+        box.setAttribute("aria-label", "Уведомление о cookie");
+        box.innerHTML = '<p class="cookie__text">Мы используем cookie и Яндекс Метрику, чтобы понимать, какие сказки слушают, и делать сайт лучше. ' +
+          '<a href="/politika.html">Подробнее</a></p><button type="button" class="cookie__btn">Понятно</button>';
+        box.querySelector("button").addEventListener("click", function () {
+          try { localStorage.setItem(KEY, "1"); } catch (e) {}
+          box.remove();
+        });
+        document.body.appendChild(box);
+      });
+    })();
+  </script>
+  <!-- /metrika-cookie -->
   <header class="header">
     <div class="container header__inner">
       <a class="logo" href="../">

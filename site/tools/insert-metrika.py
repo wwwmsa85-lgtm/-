@@ -1,11 +1,13 @@
-"""Вставляет (или обновляет) счётчик Яндекс Метрики из tools/metrika.html сразу после <body>
+"""Вставляет (или обновляет) счётчик Яндекс Метрики и уведомление о cookie из tools/metrika.html сразу после <body>
 в index.html и politika.html. Страницы сказок получают счётчик через tools/build-pages.py."""
 import re
 from pathlib import Path
 
 SITE = Path(__file__).resolve().parent.parent
 SNIPPET = (SITE / "tools" / "metrika.html").read_text(encoding="utf-8").rstrip("\n")
-BLOCK = re.compile(r"\n?[ \t]*<!-- Yandex\.Metrika counter.*?<!-- /Yandex\.Metrika counter -->", re.S)
+# Блок = счётчик + уведомление о cookie (до метки «/metrika-cookie»), чтобы повторный запуск не дублировал код
+BLOCK = re.compile(r"\n?[ \t]*<!-- Yandex\.Metrika counter.*?<!-- /Yandex\.Metrika counter -->"
+                   r"(?:\s*<!-- Уведомление о cookie.*?</script>)?(?:\s*<!-- /metrika-cookie -->)?", re.S)
 
 
 def apply(text: str) -> str:
