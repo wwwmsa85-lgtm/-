@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#17153a">
+  <title>Админка — Сказочный домик</title>
+  <link rel="icon" href="../icons/favicon.png" type="image/png">
+  <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="admin.css?v=1">
+</head>
+<body>
+  <header class="top">
+    <div class="top__in">
+      <a class="brand" href="./">
+        <svg viewBox="0 0 40 40" width="30" height="30" aria-hidden="true">
+          <path d="M6 19 20 7l14 12" fill="none" stroke="#f5b04a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M10 17v15a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V17" fill="#f1efff"/>
+          <rect x="16.5" y="21" width="7" height="7" rx="1.5" fill="#f5b04a"/>
+          <path d="M33 3.5a4.5 4.5 0 1 0 3.5 7.3A3.6 3.6 0 0 1 33 3.5z" fill="#f5b04a"/>
+        </svg>
+        <span>Сказочный домик <b>· админка</b></span>
+      </a>
+      <div class="top__right" id="topRight" hidden>
+        <a class="link" href="../" target="_blank" rel="noopener">Открыть сайт ↗</a>
+        <span class="muted" id="who"></span>
+        <button class="btn btn--ghost btn--sm" id="logoutBtn" type="button">Выйти</button>
+      </div>
+    </div>
+    <nav class="tabs" id="tabs" hidden>
+      <button type="button" data-tab="tales" class="is-on">📚 Сказки</button>
+      <button type="button" data-tab="cols">🗂 Подборки</button>
+      <button type="button" data-tab="stress">🔤 Ударения</button>
+      <button type="button" data-tab="users">👤 Пользователи</button>
+      <button type="button" data-tab="stats">📈 Статистика</button>
+      <button type="button" data-tab="site">⚙️ Сайт</button>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <!-- Вход -->
+    <section id="loginView" class="card login" hidden>
+      <h1>Вход в админку</h1>
+      <p class="muted">Войдите аккаунтом администратора — той же почтой и паролем, что на сайте.</p>
+      <form id="loginForm" autocomplete="on">
+        <label class="fld"><span>Почта</span><input type="email" name="email" required autocomplete="username"></label>
+        <label class="fld"><span>Пароль</span><input type="password" name="password" required autocomplete="current-password"></label>
+        <button class="btn" type="submit">Войти</button>
+        <p class="err" id="loginErr" hidden></p>
+      </form>
+    </section>
+
+    <section id="denyView" class="card login" hidden>
+      <h1>Нет доступа</h1>
+      <p>Вы вошли как <b id="denyWho"></b>, но у этого аккаунта нет прав администратора.</p>
+      <p class="muted">Права даются в файле <code>api/_inc/config.local.php</code> на хостинге (строка <code>admin_emails</code>).</p>
+      <button class="btn btn--ghost" id="denyLogout" type="button">Выйти и войти другим аккаунтом</button>
+    </section>
+
+    <section id="setupView" class="card login" hidden>
+      <h1>Админка пока не работает</h1>
+      <p id="setupMsg"></p>
+    </section>
+
+    <!-- Сказки -->
+    <section class="tab" id="tab-tales" hidden>
+      <div class="bar">
+        <h1>Сказки <small class="muted" id="talesCount"></small></h1>
+        <div class="bar__r">
+          <input class="search" id="talesSearch" type="search" placeholder="Найти сказку…">
+          <button class="btn" id="newTaleBtn" type="button">＋ Новая сказка</button>
+        </div>
+      </div>
+      <p class="hint">Порядок в списке — порядок на сайте. Стрелками ↑ ↓ можно передвинуть сказку выше или ниже.</p>
+      <div id="talesList" class="list"></div>
+    </section>
+
+    <!-- Подборки -->
+    <section class="tab" id="tab-cols" hidden>
+      <div class="bar"><h1>Подборки</h1><div class="bar__r"><button class="btn btn--ghost" id="addColBtn" type="button">＋ Подборка</button><button class="btn" id="saveColsBtn" type="button">Сохранить подборки</button></div></div>
+      <p class="hint">Подборки — кнопки над каталогом на главной («На ночь», «Для малышей» …). Сказку в подборку добавляют в карточке сказки. «Все сказки» есть всегда.</p>
+      <div id="colsList" class="list"></div>
+    </section>
+
+    <!-- Ударения -->
+    <section class="tab" id="tab-stress" hidden>
+      <div class="bar"><h1>Ударения</h1></div>
+      <div class="card">
+        <p>Если голос MiniMax ставит неправильное ударение, добавьте слово сюда. Словарь используется при каждой новой озвучке.
+          <b>Уже озвученные сказки нужно переозвучить</b> — список сказок со словом появится в строке.</p>
+        <form id="stressForm" class="stress-form">
+          <label class="fld"><span>Слово (как в тексте)</span><input name="word" required placeholder="лиса"></label>
+          <label class="fld"><span>Ударная гласная — БОЛЬШОЙ буквой</span><input name="stressed" required placeholder="лисА"></label>
+          <button class="btn" type="submit">Добавить</button>
+        </form>
+        <p class="hint">Можно и сочетание слов: «дорогою ценою» → «дорогОю ценОю».</p>
+      </div>
+      <div id="stressList" class="list"></div>
+    </section>
+
+    <!-- Пользователи -->
+    <section class="tab" id="tab-users" hidden>
+      <div class="bar"><h1>Пользователи <small class="muted" id="usersCount"></small></h1></div>
+      <div id="usersList" class="list"></div>
+    </section>
+
+    <!-- Статистика -->
+    <section class="tab" id="tab-stats" hidden>
+      <div class="bar"><h1>Статистика</h1>
+        <div class="bar__r"><a class="btn btn--ghost" id="metrikaLink" href="https://metrika.yandex.ru/" target="_blank" rel="noopener">Яндекс Метрика ↗</a>
+        <a class="btn btn--ghost" href="https://webmaster.yandex.ru/" target="_blank" rel="noopener">Вебмастер ↗</a></div></div>
+      <div class="kpis" id="kpis"></div>
+      <div class="card"><h2>Включения сказок за 30 дней</h2><div class="chart" id="chart"></div>
+        <p class="hint">Считается каждое включение сказки на сайте. Данных о слушателях не собираем.</p></div>
+      <div class="card"><h2>Популярные сказки</h2><div id="topList"></div></div>
+    </section>
+
+    <!-- Сайт -->
+    <section class="tab" id="tab-site" hidden>
+      <div class="bar"><h1>Сайт</h1></div>
+      <div class="card"><h2>Состояние</h2><ul class="status" id="statusList"></ul></div>
+      <div class="card">
+        <h2>Страницы сайта</h2>
+        <p>Страницы сказок, карта сайта и список на главной пересобираются сами после каждого сохранения.
+          Нажмите, если обновляли сайт архивом или что-то выглядит устаревшим.</p>
+        <button class="btn" id="rebuildBtn" type="button">Пересобрать страницы</button>
+      </div>
+      <div class="card">
+        <h2>Резервная копия</h2>
+        <p>Все сказки, подборки и ударения одним файлом (без mp3 и картинок). Сохраняйте после больших изменений.
+          Кроме того, при каждом сохранении хостинг сам хранит 40 последних копий.</p>
+        <div class="row">
+          <a class="btn" href="../api/admin.php?a=backup">⬇ Скачать копию</a>
+          <label class="btn btn--ghost">⬆ Восстановить из копии<input type="file" id="restoreFile" accept=".json,application/json" hidden></label>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Карточка сказки -->
+  <div class="modal" id="editor" hidden>
+    <div class="modal__box" role="dialog" aria-modal="true" aria-labelledby="edTitle">
+      <div class="modal__head">
+        <h2 id="edTitle">Сказка</h2>
+        <button class="icon-btn" type="button" data-close aria-label="Закрыть">✕</button>
+      </div>
+      <form id="taleForm" class="modal__body" novalidate>
+        <div class="grid2">
+          <div>
+            <label class="fld"><span>Название</span><input name="title" required maxlength="150"></label>
+            <label class="fld"><span>Адрес страницы (латиницей)</span>
+              <div class="addr"><small class="muted">/skazka/</small><input name="id" required pattern="[a-z0-9][a-z0-9-]*" maxlength="79"><small class="muted">.html</small></div>
+              <small class="muted" id="idNote">Подставляется из названия. Потом менять нельзя.</small></label>
+            <label class="fld"><span>Автор</span><input name="author" required maxlength="150" list="authors"></label>
+            <datalist id="authors"><option>Русская народная сказка</option><option>Александр Пушкин</option><option>Лев Толстой</option><option>Константин Ушинский</option><option>Сказка «Сказочного домика»</option></datalist>
+            <label class="fld"><span>Как произносить название (если голос читает неверно)</span><input name="tts_title" maxlength="200" placeholder="например: За́юшкина избушка"></label>
+            <label class="switch"><input type="checkbox" name="visible"><span>Показывать на сайте</span></label>
+          </div>
+          <div>
+            <div class="fld"><span>Обложка</span>
+              <div class="cover-ed">
+                <div class="cover" id="edCover"></div>
+                <div class="cover-ed__btns">
+                  <label class="btn btn--ghost btn--sm">Загрузить картинку<input type="file" id="coverFile" accept="image/jpeg,image/png,image/webp" hidden></label>
+                  <button class="btn btn--ghost btn--sm" type="button" id="coverRemove">Убрать картинку</button>
+                  <small class="muted">Квадратная, JPG/PNG/WEBP до 4 МБ. Без картинки — значок на цветном фоне.</small>
+                </div>
+              </div>
+            </div>
+            <label class="fld"><span>Значок</span><input name="emoji" maxlength="8" class="emoji-in"></label>
+            <div class="emoji-pick" id="emojiPick"></div>
+            <div class="fld"><span>Цвет фона</span><div class="swatches" id="bgPick"></div></div>
+          </div>
+        </div>
+        <div class="fld"><span>Подборки</span><div class="chips" id="tagPick"></div></div>
+        <label class="fld"><span>Текст сказки <small class="muted" id="textCount"></small></span>
+          <textarea name="text" rows="14" required placeholder="Абзацы разделяйте пустой строкой."></textarea>
+          <small class="muted">Абзацы разделяйте пустой строкой. Перенос строки внутри абзаца (для стихов) сохраняется.</small></label>
+
+        <div class="fld"><span>Озвучка</span>
+          <div class="voice" id="voiceBox"></div>
+        </div>
+      </form>
+      <div class="modal__foot">
+        <button class="btn btn--danger btn--ghost" type="button" id="deleteTale">Удалить сказку</button>
+        <span class="grow"></span>
+        <button class="btn btn--ghost" type="button" data-close>Отмена</button>
+        <button class="btn" type="button" id="saveTale">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Подтверждение -->
+  <div class="modal" id="confirm" hidden>
+    <div class="modal__box modal__box--sm" role="alertdialog" aria-modal="true" aria-labelledby="cfTitle">
+      <div class="modal__body"><h2 id="cfTitle"></h2><p id="cfText"></p></div>
+      <div class="modal__foot"><span class="grow"></span>
+        <button class="btn btn--ghost" type="button" id="cfNo">Отмена</button>
+        <button class="btn" type="button" id="cfYes">Да</button></div>
+    </div>
+  </div>
+
+  <div class="busy" id="busy" hidden><div class="busy__box"><div class="spinner"></div><p id="busyText">Минутку…</p></div></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="admin.js?v=1"></script>
+</body>
+</html>

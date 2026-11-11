@@ -15,3 +15,8 @@ __pycache__/
 site/api/_inc/config.local.php
 site/api/data/*.sqlite
 site/api/data/*.sqlite-*
+
+# Админка: сказки и резервные копии живут на хостинге (api/data/), локальные пробы — не в git
+site/api/data/*.json
+site/api/data/content.lock
+site/api/data/backups/

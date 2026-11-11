@@ -12,6 +12,16 @@ $cfg = [
     'auth_days'       => 30,        // сколько дней помнить вход
     'consent_version' => '2026-11-06',
     'cookie_secure'   => null,      // null — автоматически (https → да)
+    'base_url'        => 'https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai',   // адрес сайта (для sitemap и ссылок)
+    // Админка (/admin/): почты аккаунтов с правами администратора. Заполняется в config.local.php.
+    'admin_emails'    => [],
+    // Озвучка из админки. Ключ MiniMax — только в config.local.php на хостинге.
+    'minimax' => [
+        'key'   => '',
+        'voice' => 'Russian_Gentle_Storyteller_v3',
+        'model' => 'speech-2.8-hd',
+        'speed' => 0.9,
+    ],
 ];
 
 $local = __DIR__ . '/config.local.php';

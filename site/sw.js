@@ -29,7 +29,7 @@ self.addEventListener("fetch", e => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
 
-  if (url.origin === location.origin && url.pathname.includes("/api/")) return;   // кабинет — всегда из сети, не сохраняем
+  if (url.origin === location.origin && (url.pathname.includes("/api/") || url.pathname.includes("/admin/"))) return;   // кабинет и админка — всегда из сети
   if (url.origin === location.origin && url.pathname.endsWith(".mp3")) {
     e.respondWith(audioResponse(req));
     return;

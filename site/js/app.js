@@ -63,12 +63,15 @@
       .join("");
   }
 
+  // своя картинка-обложка (загружается в админке), иначе значок на цветном фоне
+  const coverStyle = s => s.cover ? ` style="background-image:url('${esc(s.cover)}')"` : "";
+
   function cardHtml(s, extra = "") {
     const cur = current();
     return `
       <div class="story ${cur && cur.id === s.id ? "is-current" : ""} ${cur && cur.id === s.id && !audio.paused ? "is-playing" : ""}"
            data-id="${s.id}" role="button" tabindex="0" aria-label="Слушать: ${esc(s.title)}">
-        <div class="story__img ${s.bg}">${s.emoji}
+        <div class="story__img ${s.bg}${s.cover ? " has-cover" : ""}"${coverStyle(s)}>${s.cover ? "" : s.emoji}
           <button class="fav ${isFav(s.id) ? "is-on" : ""}" data-fav="${s.id}" aria-label="${isFav(s.id) ? "Убрать из любимых" : "В любимые"}" aria-pressed="${isFav(s.id)}">${heartSvg}</button>
           <span class="story__play">
             <svg class="ico-play" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>
@@ -176,6 +179,14 @@
   });
 
   /* ---------- воспроизведение ---------- */
+  // Статистика для админки: сколько раз включали сказку (без данных о слушателе)
+  audio.addEventListener("play", () => {
+    const id = state.uncounted; if (!id) return;
+    state.uncounted = null;
+    fetch("api/index.php?a=play", { method: "POST", keepalive: true, credentials: "same-origin",
+      headers: { "Content-Type": "application/json", "X-Skazki": "1" }, body: JSON.stringify({ id }) }).catch(() => {});
+  });
+
   function startQueue(ids, index, time = 0, autoplay = true) {
     state.queue = ids;
     load(index, time, autoplay);
@@ -186,6 +197,7 @@
     state.index = index;
     const s = current();
     audio.src = AUDIO_DATA[s.id].file;
+    state.uncounted = s.id;   // посчитаем включение, когда запись действительно заиграет
     if (!state.fading) audio.volume = 1;
     if (time) audio.addEventListener("loadedmetadata", () => { audio.currentTime = time; }, { once: true });
     if (autoplay) audio.play().catch(() => {});
@@ -259,7 +271,11 @@
   /* ---------- экран «Сейчас играет» ---------- */
   function renderNow() {
     const s = current(); if (!s) return;
-    for (const id of ["miniCover", "nowCover"]) { $(id).className = id === "miniCover" ? `player__cover ${s.bg}` : `now__cover ${s.bg}`; $(id).textContent = s.emoji; }
+    for (const id of ["miniCover", "nowCover"]) {
+      $(id).className = (id === "miniCover" ? `player__cover ${s.bg}` : `now__cover ${s.bg}`) + (s.cover ? " has-cover" : "");
+      $(id).style.backgroundImage = s.cover ? `url('${s.cover}')` : "";
+      $(id).textContent = s.cover ? "" : s.emoji;
+    }
     $("miniTitle").textContent = s.title;
     $("nowTitle").textContent = s.title;
     $("nowSub").textContent = s.author;

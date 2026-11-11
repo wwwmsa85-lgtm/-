@@ -1,0 +1,6 @@
+# Админка: не показывать в поиске и не кэшировать
+Options -Indexes
+<IfModule mod_headers.c>
+  Header set X-Robots-Tag "noindex, nofollow"
+  Header set Cache-Control "no-cache"
+</IfModule>

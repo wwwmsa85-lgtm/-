@@ -1,3 +1,5 @@
 User-agent: *
 Disallow: /tools/
+Disallow: /admin/
+Disallow: /api/
 Sitemap: https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/sitemap.xml

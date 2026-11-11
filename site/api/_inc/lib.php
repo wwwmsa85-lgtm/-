@@ -59,6 +59,13 @@ function migrate(PDO $pdo, string $drv): void {
         " . ($my ? ', INDEX (k, ts)' : '') . "
     $end");
     if (!$my) $pdo->exec('CREATE INDEX IF NOT EXISTS attempts_k ON attempts (k, ts)');
+    // Сколько раз включали каждую сказку (по дням, без данных о слушателях)
+    $pdo->exec("CREATE TABLE IF NOT EXISTS plays (
+        tale VARCHAR(80) NOT NULL,
+        day INT NOT NULL,
+        n INT NOT NULL DEFAULT 0,
+        PRIMARY KEY (tale, day)
+    $end");
 }
 
 /* ---------- ответы ---------- */
@@ -145,7 +152,15 @@ function logout_user(): void {
     set_auth_cookie('', time() - 3600);
 }
 
+function is_admin(?array $u): bool {
+    if (!$u) return false;
+    $list = array_map('norm_email', (array)(cfg()['admin_emails'] ?? []));
+    return in_array(norm_email($u['email']), $list, true);
+}
+
 function public_user(array $u): array {
     $sub = isset($u['sub_until']) && $u['sub_until'] > time();
-    return ['email' => $u['email'], 'subscription' => $sub, 'sub_until' => $sub ? (int)$u['sub_until'] : null];
+    $r = ['email' => $u['email'], 'subscription' => $sub, 'sub_until' => $sub ? (int)$u['sub_until'] : null];
+    if (is_admin($u)) $r['admin'] = true;
+    return $r;
 }

@@ -129,6 +129,7 @@ svg { display: block; }
 .bg-4 { background: linear-gradient(135deg, #f5a3b3, #c4607d); }
 .bg-5 { background: linear-gradient(135deg, #b8a3f5, #6d55c9); }
 .bg-6 { background: linear-gradient(135deg, #ffe08a, #f0a845); }
+.has-cover { background-size: cover !important; background-position: center !important; }
 
 .about { margin-top: 40px; padding: 24px; border-radius: var(--radius); background: var(--bg-2); border: 1px solid var(--line); color: var(--muted); }
 .about h2 { color: var(--ink); margin: 0 0 8px; font-size: 20px; }

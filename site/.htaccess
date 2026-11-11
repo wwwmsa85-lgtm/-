@@ -25,7 +25,7 @@ AddDefaultCharset utf-8
   <FilesMatch "\.(css|js)$">
     Header set Cache-Control "public, max-age=604800"
   </FilesMatch>
-  <FilesMatch "\.(html|xml|txt)$|^sw\.js$">
+  <FilesMatch "\.(html|xml|txt)$|^sw\.js$|^data\.js$|^manifest\.js$">
     Header set Cache-Control "no-cache"
   </FilesMatch>
 </IfModule>

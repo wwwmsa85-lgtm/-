@@ -1,0 +1,377 @@
+<?php
+// Админка «Сказочного домика» — API. Доступ только для аккаунтов из admin_emails (config.local.php).
+// Адреса: api/admin.php?a=state | save_story | delete_story | reorder | upload_audio | remove_audio | voice |
+//         upload_cover | remove_cover | save_collections | save_stress | rebuild | users | delete_user | backup | restore
+declare(strict_types=1);
+ini_set('display_errors', '0');   // предупреждения — в журнал хостинга, а не в ответ
+require __DIR__ . '/_inc/lib.php';
+require __DIR__ . '/_inc/content.php';
+
+function need_admin(): array {
+    $u = current_user();
+    if (!$u) fail('Нужно войти', 401);
+    if (!is_admin($u)) fail('У этого аккаунта нет прав администратора', 403);
+    return $u;
+}
+
+function clean_story(array $b, array $c, bool $isNew): array {
+    $s = [];
+    $s['id'] = (string)($b['id'] ?? '');
+    if (!preg_match(ID_RE, $s['id'])) throw new UserError('Адрес сказки: только латинские буквы, цифры и дефис');
+    foreach (['title' => 'Название', 'author' => 'Автор'] as $k => $label) {
+        $s[$k] = trim((string)($b[$k] ?? ''));
+        if ($s[$k] === '' || mb_strlen($s[$k]) > 150) throw new UserError("$label: заполните (до 150 символов)");
+    }
+    $s['emoji'] = trim((string)($b['emoji'] ?? '')) ?: '📖';
+    if (mb_strlen($s['emoji']) > 8 || preg_match('/[<>&"\'\s]/', $s['emoji'])) throw new UserError('Значок: один смайлик');
+    $s['bg'] = in_array($b['bg'] ?? '', BG_LIST, true) ? $b['bg'] : 'bg-5';
+    $colIds = array_column($c['collections'], 'id');
+    $s['tags'] = array_values(array_unique(array_filter((array)($b['tags'] ?? []),
+        fn($t) => is_string($t) && $t !== 'all' && in_array($t, $colIds, true))));
+    $text = [];
+    foreach ((array)($b['text'] ?? []) as $p) {
+        $p = trim(str_replace("\r", '', (string)$p));
+        if ($p !== '') $text[] = $p;
+    }
+    if (!$text) throw new UserError('Текст сказки пустой');
+    if (mb_strlen(implode('', $text)) > 60000) throw new UserError('Текст слишком длинный (больше 60 000 символов)');
+    $s['text'] = $text;
+    $tts = trim((string)($b['tts_title'] ?? ''));
+    if ($tts !== '' && $tts !== $s['title']) $s['tts_title'] = mb_substr($tts, 0, 200);
+    if (!empty($b['hidden'])) $s['hidden'] = true;
+    $i = story_index($c, $s['id']);
+    if ($isNew && $i >= 0) throw new UserError('Сказка с таким адресом уже есть — придумайте другой');
+    if (!$isNew && $i < 0) throw new UserError('Сказка не найдена');
+    if (!$isNew && !empty($c['stories'][$i]['cover'])) $s['cover'] = $c['stories'][$i]['cover'];
+    return $s;
+}
+
+// Удалить старый файл озвучки или обложки (только внутри своих папок).
+function drop_file(?string $rel): void {
+    if (!$rel || !preg_match('#^(audio|covers)/[a-z0-9][a-z0-9.-]*\.(mp3|jpg|png|webp)$#', $rel)) return;
+    $p = SITE_DIR . '/' . $rel;
+    if (is_file($p)) @unlink($p);
+}
+
+function upload_error(int $code): string {
+    $max = ini_get('upload_max_filesize');
+    return [UPLOAD_ERR_INI_SIZE => "Файл слишком большой (хостинг принимает до $max)",
+            UPLOAD_ERR_FORM_SIZE => 'Файл слишком большой', UPLOAD_ERR_PARTIAL => 'Файл загрузился не полностью — попробуйте ещё раз',
+            UPLOAD_ERR_NO_FILE => 'Файл не выбран'][$code] ?? "Ошибка загрузки файла ($code)";
+}
+
+function uploaded(): array {
+    $f = $_FILES['file'] ?? null;
+    if (!$f || is_array($f['error'])) throw new UserError('Файл не выбран');
+    if ($f['error'] !== UPLOAD_ERR_OK) throw new UserError(upload_error((int)$f['error']));
+    if (!is_uploaded_file($f['tmp_name'])) throw new UserError('Файл не загрузился');
+    return $f;
+}
+
+function day_now(): int { return (int)floor(time() / 86400); }
+
+try {
+    $a = $_GET['a'] ?? '';
+    need_admin();
+
+    switch ($a) {
+        case 'state': {
+            $c = content_load();
+            $today = day_now();
+            $plays = [];
+            $st = db()->prepare('SELECT tale, day, n FROM plays WHERE day > ?');
+            $st->execute([$today - 30]);
+            $byDay = array_fill(0, 30, 0);
+            foreach ($st->fetchAll() as $r) {
+                $d = $today - (int)$r['day'];
+                $plays[$r['tale']]['d30'] = ($plays[$r['tale']]['d30'] ?? 0) + (int)$r['n'];
+                if ($d < 7) $plays[$r['tale']]['d7'] = ($plays[$r['tale']]['d7'] ?? 0) + (int)$r['n'];
+                if ($d >= 0 && $d < 30) $byDay[29 - $d] += (int)$r['n'];
+            }
+            foreach (db()->query('SELECT tale, SUM(n) AS t FROM plays GROUP BY tale')->fetchAll() as $r) $plays[$r['tale']]['all'] = (int)$r['t'];
+            $users = (int)db()->query('SELECT COUNT(*) FROM users')->fetchColumn();
+            $users7 = db()->prepare('SELECT COUNT(*) FROM users WHERE created_at > ?');
+            $users7->execute([time() - 7 * 86400]);
+            $key = (string)(cfg()['minimax']['key'] ?? '');
+            out([
+                'content' => $c, 'plays' => $plays, 'plays_by_day' => $byDay,
+                'users' => ['total' => $users, 'week' => (int)$users7->fetchColumn()],
+                'minimax' => $key !== '' && mb_stripos($key, 'ВСТАВЬТЕ') === false,
+                'upload_max' => ini_get('upload_max_filesize'), 'post_max' => ini_get('post_max_size'),
+                'writable' => is_writable(SITE_DIR . '/js') && is_writable(SITE_DIR . '/audio') && is_writable(SITE_DIR . '/skazka'),
+                'metrika_id' => 114192297,
+            ]);
+        }
+
+        case 'save_story': {
+            require_post();
+            $b = body();
+            $isNew = !empty($b['is_new']);
+            $c = content_update(function ($c) use ($b, $isNew) {
+                $s = clean_story((array)($b['story'] ?? []), $c, $isNew);
+                if ($isNew) array_unshift($c['stories'], $s);        // новая сказка — первой в каталоге
+                else $c['stories'][story_index($c, $s['id'])] = $s;
+                return $c;
+            });
+            out(['ok' => true, 'content' => $c]);
+        }
+
+        case 'delete_story': {
+            require_post();
+            $id = (string)(body()['id'] ?? '');
+            $files = [];
+            $c = content_update(function ($c) use ($id, &$files) {
+                $i = story_index($c, $id);
+                if ($i < 0) throw new UserError('Сказка не найдена');
+                $files[] = $c['stories'][$i]['cover'] ?? null;
+                $files[] = $c['audio'][$id]['file'] ?? null;
+                array_splice($c['stories'], $i, 1);
+                unset($c['audio'][$id]);
+                return $c;
+            });
+            foreach ($files as $f) drop_file($f);
+            out(['ok' => true, 'content' => $c]);
+        }
+
+        case 'reorder': {
+            require_post();
+            $ids = (array)(body()['ids'] ?? []);
+            $c = content_update(function ($c) use ($ids) {
+                $map = [];
+                foreach ($c['stories'] as $s) $map[$s['id']] = $s;
+                $out = [];
+                foreach ($ids as $id) if (is_string($id) && isset($map[$id])) { $out[] = $map[$id]; unset($map[$id]); }
+                $c['stories'] = array_merge($out, array_values($map));
+                return $c;
+            });
+            out(['ok' => true, 'content' => $c]);
+        }
+
+        case 'upload_audio': {
+            require_post();
+            $id = (string)($_POST['id'] ?? '');
+            $sec = (float)($_POST['seconds'] ?? 0);
+            if (!preg_match(ID_RE, $id)) throw new UserError('Нет такой сказки');
+            if ($sec <= 0 || $sec > 4 * 3600) throw new UserError('Не удалось определить длительность записи');
+            $f = uploaded();
+            $head = (string)file_get_contents($f['tmp_name'], false, null, 0, 3);
+            if ($head !== 'ID3' && !(strlen($head) >= 2 && ord($head[0]) === 0xFF && (ord($head[1]) & 0xE0) === 0xE0)) {
+                throw new UserError('Это не похоже на mp3. Загрузите файл в формате MP3.');
+            }
+            $rel = "audio/$id-" . date('YmdHis') . '.mp3';
+            $old = null;
+            if (!move_uploaded_file($f['tmp_name'], SITE_DIR . "/$rel")) throw new UserError('Не удалось сохранить файл на хостинге');
+            @chmod(SITE_DIR . "/$rel", 0644);
+            try {
+                $c = content_update(function ($c) use ($id, $rel, $sec, &$old) {
+                    if (story_index($c, $id) < 0) throw new UserError('Сказка не найдена');
+                    $old = $c['audio'][$id]['file'] ?? null;
+                    $c['audio'][$id] = ['file' => $rel, 'seconds' => (int)round($sec), 'narrator' => 'live'];
+                    return $c;
+                });
+            } catch (Throwable $e) { drop_file($rel); throw $e; }
+            if ($old !== $rel) drop_file($old);
+            out(['ok' => true, 'content' => $c]);
+        }
+
+        case 'remove_audio': {
+            require_post();
+            $id = (string)(body()['id'] ?? '');
+            $old = null;
+            $c = content_update(function ($c) use ($id, &$old) {
+                $old = $c['audio'][$id]['file'] ?? null;
+                unset($c['audio'][$id]);
+                return $c;
+            });
+            drop_file($old);
+            out(['ok' => true, 'content' => $c]);
+        }
+
+        case 'voice': {
+            require_post();
+            $mm = cfg()['minimax'] ?? [];
+            if (empty($mm['key']) || mb_stripos((string)$mm['key'], 'ВСТАВЬТЕ') !== false) {
+                throw new UserError('Ключ MiniMax не настроен. Впишите его в api/_inc/config.local.php на хостинге (minimax → key).');
+            }
+            rate_limit('voice', 30, 3600);
+            $id = (string)(body()['id'] ?? '');
+            $c = content_load();
+            $i = story_index($c, $id);
+            if ($i < 0) throw new UserError('Сказка не найдена');
+            @set_time_limit(900);
+            ignore_user_abort(true);   // озвучка доделается, даже если закрыть страницу
+            $audio = ''; $seconds = 0.0; $used = 0;
+            foreach (tts_chunks($c['stories'][$i], $c['stress'] ?? []) as $chunk) {
+                [$part, $sec, $chars] = minimax_synth($chunk, $mm);
+                $audio .= $part; $seconds += $sec; $used += $chars;
+            }
+            $rel = "audio/$id-" . date('YmdHis') . '.mp3';
+            write_atomic(SITE_DIR . "/$rel", $audio);
+            $old = null;
+            try {
+                $c = content_update(function ($c) use ($id, $rel, $seconds, &$old) {
+                    if (story_index($c, $id) < 0) throw new UserError('Сказку удалили, пока шла озвучка');
+                    $old = $c['audio'][$id]['file'] ?? null;
+                    $c['audio'][$id] = ['file' => $rel, 'seconds' => (int)round($seconds), 'narrator' => 'minimax'];
+                    return $c;
+                });
+            } catch (Throwable $e) { drop_file($rel); throw $e; }
+            if ($old !== $rel) drop_file($old);
+            out(['ok' => true, 'content' => $c, 'chars' => $used, 'seconds' => (int)round($seconds)]);
+        }
+
+        case 'upload_cover': {
+            require_post();
+            $id = (string)($_POST['id'] ?? '');
+            if (!preg_match(ID_RE, $id)) throw new UserError('Нет такой сказки');
+            $f = uploaded();
+            if ($f['size'] > 4 * 1024 * 1024) throw new UserError('Картинка больше 4 МБ — уменьшите её');
+            $info = @getimagesize($f['tmp_name']);
+            $ext = [IMAGETYPE_JPEG => 'jpg', IMAGETYPE_PNG => 'png', IMAGETYPE_WEBP => 'webp'][$info[2] ?? 0] ?? null;
+            if (!$ext) throw new UserError('Нужна картинка JPG, PNG или WEBP');
+            if (!is_dir(SITE_DIR . '/covers')) mkdir(SITE_DIR . '/covers', 0755, true);
+            $rel = "covers/$id-" . date('YmdHis') . ".$ext";
+            if (!move_uploaded_file($f['tmp_name'], SITE_DIR . "/$rel")) throw new UserError('Не удалось сохранить картинку');
+            @chmod(SITE_DIR . "/$rel", 0644);
+            $old = null;
+            try {
+                $c = content_update(function ($c) use ($id, $rel, &$old) {
+                    $i = story_index($c, $id);
+                    if ($i < 0) throw new UserError('Сказка не найдена');
+                    $old = $c['stories'][$i]['cover'] ?? null;
+                    $c['stories'][$i]['cover'] = $rel;
+                    return $c;
+                });
+            } catch (Throwable $e) { drop_file($rel); throw $e; }
+            drop_file($old);
+            out(['ok' => true, 'content' => $c]);
+        }
+
+        case 'remove_cover': {
+            require_post();
+            $id = (string)(body()['id'] ?? '');
+            $old = null;
+            $c = content_update(function ($c) use ($id, &$old) {
+                $i = story_index($c, $id);
+                if ($i < 0) throw new UserError('Сказка не найдена');
+                $old = $c['stories'][$i]['cover'] ?? null;
+                unset($c['stories'][$i]['cover']);
+                return $c;
+            });
+            drop_file($old);
+            out(['ok' => true, 'content' => $c]);
+        }
+
+        case 'save_collections': {
+            require_post();
+            $list = (array)(body()['collections'] ?? []);
+            $c = content_update(function ($c) use ($list) {
+                $out = [['id' => 'all', 'title' => 'Все сказки', 'emoji' => '📚', 'bg' => 'bg-6']];
+                foreach ($c['collections'] as $col) if ($col['id'] === 'all') $out[0] = $col;
+                $seen = ['all' => true];
+                foreach ($list as $col) {
+                    $id = (string)($col['id'] ?? '');
+                    if ($id === 'all') continue;
+                    if (!preg_match(ID_RE, $id) || isset($seen[$id])) throw new UserError("Подборка «" . ($col['title'] ?? '') . "»: неверный или повторный адрес");
+                    $title = trim((string)($col['title'] ?? ''));
+                    $emoji = trim((string)($col['emoji'] ?? '')) ?: '📚';
+                    if ($title === '' || mb_strlen($title) > 60) throw new UserError('Название подборки: до 60 символов');
+                    if (mb_strlen($emoji) > 8 || preg_match('/[<>&"\'\s]/', $emoji)) throw new UserError('Значок подборки: один смайлик');
+                    $seen[$id] = true;
+                    $out[] = ['id' => $id, 'title' => $title, 'emoji' => $emoji, 'bg' => in_array($col['bg'] ?? '', BG_LIST, true) ? $col['bg'] : 'bg-5'];
+                }
+                $c['collections'] = $out;
+                foreach ($c['stories'] as &$s) $s['tags'] = array_values(array_filter($s['tags'], fn($t) => isset($seen[$t])));
+                unset($s);
+                return $c;
+            });
+            out(['ok' => true, 'content' => $c]);
+        }
+
+        case 'save_stress': {
+            require_post();
+            $list = (array)(body()['stress'] ?? []);
+            $c = content_update(function ($c) use ($list) {
+                $out = [];
+                foreach ($list as $k => $v) {
+                    $k = mb_strtolower(trim((string)$k));
+                    $v = trim((string)$v);
+                    if ($k === '' || $v === '') continue;
+                    if (mb_strlen($k) > 80 || mb_strlen($v) > 120) throw new UserError("Слишком длинная запись: $k");
+                    if (!preg_match('/^[\p{Cyrillic}\x{0301} -]+$/u', $k . $v)) throw new UserError("Только русские буквы, пробел и дефис: $k");
+                    $out[$k] = $v;
+                }
+                $c['stress'] = $out;
+                return $c;
+            });
+            out(['ok' => true, 'content' => $c]);
+        }
+
+        case 'rebuild': {
+            require_post();
+            $c = content_update(fn($c) => $c);
+            out(['ok' => true, 'content' => $c]);
+        }
+
+        case 'users': {
+            $rows = db()->query('SELECT u.id, u.email, u.created_at, u.sub_until, l.data, l.updated_at AS seen
+                                 FROM users u LEFT JOIN library l ON l.user_id = u.id ORDER BY u.created_at DESC')->fetchAll();
+            $out = [];
+            foreach ($rows as $r) {
+                $lib = $r['data'] ? json_decode($r['data'], true) : [];
+                $out[] = ['id' => (int)$r['id'], 'email' => $r['email'], 'created_at' => (int)$r['created_at'],
+                          'sub_until' => $r['sub_until'] ? (int)$r['sub_until'] : null, 'seen' => $r['seen'] ? (int)$r['seen'] : null,
+                          'favs' => count($lib['favs'] ?? []), 'history' => count($lib['history'] ?? []), 'admin' => is_admin($r)];
+            }
+            out(['users' => $out]);
+        }
+
+        case 'delete_user': {
+            require_post();
+            $id = (int)(body()['id'] ?? 0);
+            $st = db()->prepare('SELECT id, email FROM users WHERE id = ?');
+            $st->execute([$id]);
+            $u = $st->fetch();
+            if (!$u) throw new UserError('Пользователь не найден');
+            if (is_admin($u)) throw new UserError('Аккаунт администратора здесь удалить нельзя');
+            db()->prepare('DELETE FROM users WHERE id = ?')->execute([$id]);
+            out(['ok' => true]);
+        }
+
+        case 'backup': {
+            $c = content_load();
+            header('Content-Type: application/json; charset=utf-8');
+            header('Content-Disposition: attachment; filename="skazochny-domik-' . date('Y-m-d') . '.json"');
+            header('Cache-Control: no-store');
+            echo jenc($c);
+            exit;
+        }
+
+        case 'restore': {
+            require_post();
+            $f = uploaded();
+            $c = json_decode((string)file_get_contents($f['tmp_name']), true);
+            if (!is_array($c) || !isset($c['stories'], $c['collections']) || !is_array($c['stories'])) {
+                throw new UserError('Это не резервная копия «Сказочного домика»');
+            }
+            foreach ($c['stories'] as $s) {
+                if (!isset($s['id'], $s['title'], $s['text']) || !preg_match(ID_RE, (string)$s['id'])) throw new UserError('В копии есть повреждённая сказка');
+            }
+            $c += ['audio' => [], 'stress' => []];
+            // записи и картинки, которых на хостинге уже нет, не восстанавливаем — иначе плеер сломается
+            foreach ((array)$c['audio'] as $id => $a) if (!is_file(SITE_DIR . '/' . ($a['file'] ?? '-'))) unset($c['audio'][$id]);
+            foreach ($c['stories'] as &$s) if (!empty($s['cover']) && !is_file(SITE_DIR . '/' . $s['cover'])) unset($s['cover']);
+            unset($s);
+            $c = content_update(fn() => $c);
+            out(['ok' => true, 'content' => $c]);
+        }
+
+        default:
+            fail('Неизвестное действие', 404);
+    }
+} catch (UserError $e) {
+    fail($e->getMessage(), 400);
+} catch (Throwable $e) {
+    error_log('skazki admin: ' . $e->getMessage() . ' @' . $e->getFile() . ':' . $e->getLine());
+    fail('Ошибка на сервере: ' . $e->getMessage(), 500);
+}

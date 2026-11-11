@@ -1,6 +1,7 @@
 <?php
 // Личный кабинет «Сказочного домика» — API.
-// Адреса: api/index.php?a=me | register | login | logout | library | delete_account
+// Адреса: api/index.php?a=me | register | login | logout | library | delete_account | play
+// Админка — api/admin.php
 declare(strict_types=1);
 require __DIR__ . '/_inc/lib.php';
 
@@ -101,6 +102,21 @@ try {
             if (!password_verify((string)($b['password'] ?? ''), (string)$st->fetchColumn())) fail('Неверный пароль', 401);
             db()->prepare('DELETE FROM users WHERE id = ?')->execute([$u['id']]);   // токены и «Мои сказки» удалятся вместе с ним
             set_auth_cookie('', time() - 3600);
+            out(['ok' => true]);
+        }
+
+        case 'play': {   // сказку включили — считаем для статистики в админке (без данных о слушателе)
+            require_post();
+            $id = (string)(body()['id'] ?? '');
+            if (!preg_match('/^[a-z0-9-]{1,80}$/', $id)) fail('Нет такой сказки');
+            rate_limit('play:' . client_ip(), 120, 3600);
+            $day = (int)floor(time() / 86400);
+            $st = db()->prepare('UPDATE plays SET n = n + 1 WHERE tale = ? AND day = ?');
+            $st->execute([$id, $day]);
+            if ($st->rowCount() === 0) {
+                try { db()->prepare('INSERT INTO plays (tale, day, n) VALUES (?, ?, 1)')->execute([$id, $day]); }
+                catch (PDOException $e) { /* одновременная запись — не страшно */ }
+            }
             out(['ok' => true]);
         }
 

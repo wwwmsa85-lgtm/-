@@ -47,8 +47,14 @@ def main():
     metrika = open(metrika_path, encoding="utf-8").read().rstrip("\n") if os.path.exists(metrika_path) else ""
     index_src = read("index.html")
     ver = (re.search(r"style\.css\?v=(\d+)", index_src) or [None, "1"])[1]
-    tales = [s for s in stories if s["id"] in audio]
+    tales = [s for s in stories if s["id"] in audio and not s.get("hidden")]
     esc = lambda s: html.escape(str(s), quote=True)
+
+    def cover(s, cls):
+        # своя картинка (загружается в админке) или значок на цветном фоне — как в api/_inc/content.php
+        if s.get("cover"):
+            return f'<div class="{cls} {esc(s["bg"])} has-cover" style="background-image:url(\'../{esc(s["cover"])}\')"></div>'
+        return f'<div class="{cls} {esc(s["bg"])}">{esc(s["emoji"])}</div>'
 
     def minutes(sid):
         sec = audio[sid].get("seconds") or 0
@@ -69,13 +75,13 @@ def main():
             others += [o for o in tales if o["id"] != sid and o not in others][: 3 - len(others)]
         more = "".join(f'''
         <a class="story" href="{o['id']}.html">
-          <div class="story__img {o['bg']}">{o['emoji']}</div>
+          {cover(o, "story__img")}
           <div class="story__body"><div class="story__title">{esc(o['title'])}</div>
           <div class="story__meta">{minutes(o['id']) or ''} мин</div></div>
         </a>''' for o in others)
         canonical = f'<link rel="canonical" href="{base}/skazka/{sid}.html">\n  ' if base else ""
         og_url = f'<meta property="og:url" content="{base}/skazka/{sid}.html">\n  ' if base else ""
-        og_img = f'<meta property="og:image" content="{base}/icons/icon-512.png">\n  ' if base else ""
+        og_img = f'<meta property="og:image" content="{base}/{esc(s.get("cover") or "icons/icon-512.png")}">\n  ' if base else ""
         ld = {
             "@context": "https://schema.org", "@type": "AudioObject",
             "name": s["title"], "description": desc, "inLanguage": "ru",
@@ -132,7 +138,7 @@ def main():
   <main class="container">
     <article class="tale">
       <nav class="crumbs"><a href="../">Все сказки</a> / {esc(s['title'])}</nav>
-      <div class="tale__cover {s['bg']}">{s['emoji']}</div>
+      {cover(s, "tale__cover")}
       <h1>{esc(s['title'])}</h1>
       <p class="tale__meta">{esc(s['author'])}{f' · {mins} мин' if mins else ''} · аудиосказка</p>
       <div class="tale__listen">
@@ -173,7 +179,7 @@ def main():
         urls = [f"{base}/"] + [f"{base}/skazka/{s['id']}.html" for s in tales]
         write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
               + "".join(f"  <url><loc>{u}</loc></url>\n" for u in urls) + "</urlset>\n")
-        write("robots.txt", f"User-agent: *\nDisallow: /tools/\nSitemap: {base}/sitemap.xml\n")
+        write("robots.txt", f"User-agent: *\nDisallow: /tools/\nDisallow: /admin/\nDisallow: /api/\nSitemap: {base}/sitemap.xml\n")
     print(f"Страниц сказок: {len(tales)}; sitemap: {'да' if base else 'нет (не указан base_url в tools/site-config.json)'}")
 
 
