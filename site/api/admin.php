@@ -1,7 +1,7 @@
 <?php
 // Админка «Сказочного домика» — API. Доступ только для аккаунтов из admin_emails (config.local.php).
 // Адреса: api/admin.php?a=state | save_story | delete_story | reorder | upload_audio | remove_audio | voice |
-//         upload_cover | remove_cover | save_collections | save_stress | rebuild | users | delete_user | backup | restore
+//         voice_sample | save_voice | upload_cover | remove_cover | save_collections | save_stress | rebuild | users | delete_user | backup | restore
 declare(strict_types=1);
 ini_set('display_errors', '0');   // предупреждения — в журнал хостинга, а не в ответ
 require __DIR__ . '/_inc/lib.php';
@@ -96,7 +96,8 @@ try {
             out([
                 'content' => $c, 'plays' => $plays, 'plays_by_day' => $byDay,
                 'users' => ['total' => $users, 'week' => (int)$users7->fetchColumn()],
-                'minimax' => $key !== '' && mb_stripos($key, 'ВСТАВЬТЕ') === false,
+                'minimax' => key_ok($key), 'yandex' => key_ok((string)(cfg()['yandex']['key'] ?? '')),
+                'voices' => VOICES, 'voice' => voice_settings($c),
                 'upload_max' => ini_get('upload_max_filesize'), 'post_max' => ini_get('post_max_size'),
                 'writable' => is_writable(SITE_DIR . '/js') && is_writable(SITE_DIR . '/audio') && is_writable(SITE_DIR . '/skazka'),
                 'metrika_id' => 114192297,
@@ -189,35 +190,45 @@ try {
 
         case 'voice': {
             require_post();
-            $mm = cfg()['minimax'] ?? [];
-            if (empty($mm['key']) || mb_stripos((string)$mm['key'], 'ВСТАВЬТЕ') !== false) {
-                throw new UserError('Ключ MiniMax не настроен. Впишите его в api/_inc/config.local.php на хостинге (minimax → key).');
-            }
-            rate_limit('voice', 30, 3600);
+            rate_limit('voice', 60, 3600);
             $id = (string)(body()['id'] ?? '');
             $c = content_load();
             $i = story_index($c, $id);
             if ($i < 0) throw new UserError('Сказка не найдена');
             @set_time_limit(900);
             ignore_user_abort(true);   // озвучка доделается, даже если закрыть страницу
-            $audio = ''; $seconds = 0.0; $used = 0;
-            foreach (tts_chunks($c['stories'][$i], $c['stress'] ?? []) as $chunk) {
-                [$part, $sec, $chars] = minimax_synth($chunk, $mm);
-                $audio .= $part; $seconds += $sec; $used += $chars;
-            }
+            [$audio, $seconds, $used, $narrator] = synth_story($c['stories'][$i], $c);
+            if ($seconds <= 0) throw new UserError('Сервис озвучки вернул пустую запись');
             $rel = "audio/$id-" . date('YmdHis') . '.mp3';
             write_atomic(SITE_DIR . "/$rel", $audio);
             $old = null;
             try {
-                $c = content_update(function ($c) use ($id, $rel, $seconds, &$old) {
+                $c = content_update(function ($c) use ($id, $rel, $seconds, $narrator, &$old) {
                     if (story_index($c, $id) < 0) throw new UserError('Сказку удалили, пока шла озвучка');
                     $old = $c['audio'][$id]['file'] ?? null;
-                    $c['audio'][$id] = ['file' => $rel, 'seconds' => (int)round($seconds), 'narrator' => 'minimax'];
+                    $c['audio'][$id] = ['file' => $rel, 'seconds' => (int)round($seconds), 'narrator' => $narrator];
                     return $c;
                 });
             } catch (Throwable $e) { drop_file($rel); throw $e; }
             if ($old !== $rel) drop_file($old);
             out(['ok' => true, 'content' => $c, 'chars' => $used, 'seconds' => (int)round($seconds)]);
+        }
+
+        case 'voice_sample': {   // проба голоса — не сохраняется
+            require_post();
+            rate_limit('voice_sample', 60, 3600);
+            $b = body();
+            $v = clean_voice((array)($b['voice'] ?? []));
+            $c = content_load();
+            $audio = synth_sample((string)($b['text'] ?? ''), $v, $c['stress'] ?? []);
+            out(['ok' => true, 'audio' => base64_encode($audio), 'seconds' => round(mp3_seconds($audio), 1)]);
+        }
+
+        case 'save_voice': {
+            require_post();
+            $v = clean_voice((array)(body()['voice'] ?? []));
+            $c = content_update(function ($c) use ($v) { $c['voice'] = $v; return $c; });
+            out(['ok' => true, 'content' => $c]);
         }
 
         case 'upload_cover': {

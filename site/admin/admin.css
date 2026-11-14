@@ -165,3 +165,4 @@ table.t td.n, table.t th.n { text-align: right; font-variant-numeric: tabular-nu
   #saveTale { order: -1; flex: 1 1 100%; }
   .modal__foot .btn--ghost { flex: 1; }
 }
+select { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 6px 8px; }

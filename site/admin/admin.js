@@ -115,7 +115,7 @@
     S = await run("Загружаю…", () => call("../api/admin.php?a=state"));
     if (S) renderAll();
   }
-  function setContent(c) { if (c) { S.content = c; renderAll(); } }
+  function setContent(c) { if (c) { S.content = c; if (c.voice) S.voice = { ...S.voice, ...c.voice }; renderAll(); } }
 
   /* ---------- вкладки ---------- */
   function openTab(name) {
@@ -127,7 +127,7 @@
   }
   $("tabs").addEventListener("click", e => { const b = e.target.closest("button[data-tab]"); if (b) openTab(b.dataset.tab); });
 
-  function renderAll() { renderTales(); renderCols(); renderStress(); renderStats(); renderSite(); }
+  function renderAll() { renderTales(); renderCols(); renderVoices(); renderStress(); renderStats(); renderSite(); }
 
   /* ---------- сказки: список ---------- */
   function audioOf(id) { return S.content.audio[id]; }
@@ -223,18 +223,19 @@
     const box = $("voiceBox");
     if (ed.isNew) { box.innerHTML = '<p class="muted">Сначала сохраните сказку — потом здесь можно будет озвучить её или загрузить запись.</p>'; return; }
     const chars = F().text.value.length + (F().tts_title.value || F().title.value).length + F().author.value.length;
-    const src = a ? (a.narrator === "minimax" ? "Голос MiniMax" : a.narrator === "live" ? "Своя запись" : "Временный голос") : "";
+    const src = a ? narratorName(a.narrator) : "";
+    const vOk = voiceReady(), vName = voiceName(S.voice);
     box.innerHTML = (a
       ? `<div><b>${src}</b> · ${mins(a.seconds)}</div><audio controls preload="none" src="../${esc(a.file)}"></audio>`
       : '<p class="badge badge--warn" style="margin:0 0 8px">Озвучки пока нет — на сайте сказка не появится, пока её не озвучить</p>')
       + `<div class="row">
-          <button class="btn btn--sm" type="button" id="voiceBtn" ${S.minimax ? "" : "disabled"}>🎙 ${a ? "Переозвучить" : "Озвучить"} голосом MiniMax</button>
+          <button class="btn btn--sm" type="button" id="voiceBtn" ${vOk ? "" : "disabled"}>🎙 ${a ? "Переозвучить" : "Озвучить"}: ${esc(vName)}</button>
           <label class="btn btn--ghost btn--sm">⬆ Загрузить свой mp3<input type="file" id="audioFile" accept="audio/mpeg,.mp3" hidden></label>
           ${a ? '<button class="btn btn--ghost btn--sm btn--danger" type="button" id="audioRemove">Удалить озвучку</button>' : ""}
         </div>
-        <p class="hint" style="margin-bottom:0">${S.minimax
-          ? `Озвучка платная: примерно ${chars.toLocaleString("ru-RU")} символов из кредитов MiniMax. Голос Gentle Storyteller, ударения — из вкладки «Ударения».`
-          : "Кнопка «Озвучить» заработает, когда ключ MiniMax будет вписан в config.local.php на хостинге (см. вкладку «Сайт»)."}</p>`;
+        <p class="hint" style="margin-bottom:0">${vOk
+          ? `Озвучка платная: ${costText(chars)}. Голос выбирается на вкладке «Голос», ударения — на вкладке «Ударения».`
+          : `Кнопка «Озвучить» заработает, когда ключ ${S.voice.provider === "yandex" ? "Яндекс SpeechKit" : "MiniMax"} будет вписан в config.local.php на хостинге.`}</p>`;
   }
 
   F().addEventListener("input", e => {
@@ -323,7 +324,7 @@
       const had = audioOf(ed.story.id);
       const chars = F().text.value.length + F().title.value.length;
       if (!(await ask(had ? "Переозвучить сказку?" : "Озвучить сказку?",
-        `Будет потрачено примерно ${chars.toLocaleString("ru-RU")} символов из кредитов MiniMax.${had ? " Старая запись будет заменена." : ""}${ed.dirty ? " Сначала сохраню ваши изменения." : ""}`, "Озвучить"))) return;
+        `Голос: ${voiceName(S.voice)}. Стоимость: ${costText(chars)}.${had ? " Старая запись будет заменена." : ""}${ed.dirty ? " Сначала сохраню ваши изменения." : ""}`, "Озвучить"))) return;
       if (ed.dirty && !(await saveTale(true))) return;
       const r = await run("Озвучиваю… Длинная сказка — до пары минут. Не закрывайте страницу.", () => admin("voice", { id: ed.story.id }));
       if (r) { setContent(r.content); paintVoice(); toast(`Готово: ${mins(r.seconds)}, потрачено ${r.chars.toLocaleString("ru-RU")} символов`); }
@@ -371,6 +372,85 @@
     if (list.some(c => !c.title.trim() || !/^[a-z0-9][a-z0-9-]*$/.test(c.id))) { toast("У каждой подборки нужны название и адрес латиницей", true); return; }
     const r = await run("Сохраняю подборки…", () => admin("save_collections", { collections: list }));
     if (r) { setContent(r.content); toast("Подборки сохранены"); }
+  };
+
+  /* ---------- голос ---------- */
+  const ROLE = { "": "обычный", good: "добрый", friendly: "дружелюбный", whisper: "шёпотом", strict: "строгий" };
+  function voiceName(v) {
+    const k = (S.voices || []).find(x => x.provider === v.provider && x.voice === v.voice);
+    return (k ? k.name : v.voice) + (v.role ? `, ${ROLE[v.role] || v.role}` : "");
+  }
+  function narratorName(n) {
+    return { minimax: "Голос MiniMax", yandex: "Голос Яндекса", live: "Своя запись" }[n] || "Временный голос";
+  }
+  const voiceReady = () => S.voice.provider === "yandex" ? S.yandex : S.minimax;
+  // Яндекс: 0,16 ₽ за запрос до 250 символов (текст режется на куски ~200), MiniMax — кредиты
+  function costText(chars) {
+    if (S.voice.provider === "yandex") return `примерно ${Math.max(1, Math.ceil(Math.ceil(chars / 180) * 0.16))} ₽ (Яндекс, ${chars.toLocaleString("ru-RU")} символов)`;
+    return `примерно ${chars.toLocaleString("ru-RU")} символов из кредитов MiniMax`;
+  }
+  function renderVoices() {
+    const v = S.voice;
+    $("voiceNow").innerHTML = `<h2>Сейчас выбран</h2><p style="margin:0"><b>${esc(voiceName(v))}</b> · скорость ${v.speed}
+      ${voiceReady() ? '<span class="badge badge--ok">подключён</span>' : `<span class="badge badge--warn">нет ключа ${v.provider === "yandex" ? "Яндекса" : "MiniMax"}</span>`}</p>
+      <p class="hint" style="margin-bottom:0">Этим голосом озвучиваются новые сказки. Уже озвученные остаются прежними, пока их не переозвучить.</p>`;
+    if (!$("sampleText").value) {
+      const k = S.content.stories.find(s => s.id === "kolobok") || S.content.stories[0];
+      $("sampleText").value = k ? k.text[0].slice(0, 260) : "Жили-были старик со старухой.";
+    }
+    if (!$("speedIn").dataset.touched) { $("speedIn").value = v.speed; $("speedVal").textContent = v.speed; }
+    $("voicesList").innerHTML = (S.voices || []).map((x, i) => {
+      const cur = x.provider === v.provider && x.voice === v.voice;
+      const ready = x.provider === "yandex" ? S.yandex : S.minimax;
+      const role = cur ? v.role : x.roles[0];
+      return `<div class="item" data-i="${i}">
+        <div class="item__main"><div class="item__title">${esc(x.name)}${cur ? ' <span class="badge badge--ok">выбран</span>' : ""}</div>
+          <div class="item__meta">${x.provider === "yandex" ? "Яндекс SpeechKit" : "MiniMax"}${ready ? "" : " · ключ не вписан"}</div></div>
+        <div class="item__acts">
+          ${x.roles.length > 1 ? `<select data-role aria-label="Манера чтения">${x.roles.map(r => `<option value="${r}" ${r === role ? "selected" : ""}>${ROLE[r] || r}</option>`).join("")}</select>` : ""}
+          <button class="btn btn--ghost btn--sm" data-try ${ready ? "" : "disabled"}>▶ Проба</button>
+          <button class="btn btn--sm" data-pick ${ready ? "" : "disabled"}>Выбрать</button>
+        </div></div>`;
+    }).join("");
+    const tales = S.content.stories.filter(s => !s.hidden);
+    const chars = tales.reduce((n, s) => n + s.text.join("").length + s.title.length + s.author.length, 0);
+    $("redoInfo").textContent = `Сказок (кроме скрытых): ${tales.length}. Голос: ${voiceName(v)}. Стоимость: ${costText(chars)}. Займёт несколько минут — не закрывайте страницу.`;
+    $("redoAll").disabled = !voiceReady();
+  }
+  function rowVoice(row) {
+    const x = S.voices[row.dataset.i];
+    const sel = row.querySelector("[data-role]");
+    return { provider: x.provider, voice: x.voice, role: sel ? sel.value : x.roles[0], speed: Number($("speedIn").value) };
+  }
+  $("speedIn").addEventListener("input", e => { e.target.dataset.touched = "1"; $("speedVal").textContent = e.target.value; });
+  let sampleAudio = null;
+  $("voicesList").addEventListener("click", async e => {
+    const row = e.target.closest("[data-i]"); if (!row) return;
+    const voice = rowVoice(row);
+    if (e.target.closest("[data-try]")) {
+      if (sampleAudio) sampleAudio.pause();
+      const r = await run(`Готовлю пробу: ${voiceName(voice)}…`, () => admin("voice_sample", { voice, text: $("sampleText").value }));
+      if (r) { sampleAudio = new Audio(`data:audio/mpeg;base64,${r.audio}`); sampleAudio.play().catch(() => toast("Нажмите «Проба» ещё раз, чтобы прослушать", true)); }
+    }
+    if (e.target.closest("[data-pick]")) {
+      const r = await run("Сохраняю голос…", () => admin("save_voice", { voice }));
+      if (r) { delete $("speedIn").dataset.touched; setContent(r.content); toast(`Выбран голос: ${voiceName(S.voice)}`); }
+    }
+  });
+  $("redoAll").onclick = async () => {
+    const tales = S.content.stories.filter(s => !s.hidden);
+    const chars = tales.reduce((n, s) => n + s.text.join("").length + s.title.length + s.author.length, 0);
+    if (!(await ask("Переозвучить все сказки?", `${tales.length} сказок будут переозвучены голосом «${voiceName(S.voice)}», старые записи заменятся. Стоимость: ${costText(chars)}.`, "Переозвучить"))) return;
+    let ok = 0;
+    for (const [i, s] of tales.entries()) {
+      $("redoProgress").textContent = `Озвучиваю ${i + 1} из ${tales.length}: «${s.title}»…`;
+      const r = await run(`Озвучиваю ${i + 1} из ${tales.length}: «${s.title}»…`, () => admin("voice", { id: s.id }));
+      if (!r) { $("redoProgress").textContent = `Остановлено на «${s.title}». Готово ${ok} из ${tales.length}.`; return; }
+      S.content = r.content; ok++;
+    }
+    renderAll();
+    $("redoProgress").textContent = `Готово: переозвучено ${ok} сказок.`;
+    toast("Все сказки переозвучены");
   };
 
   /* ---------- ударения ---------- */

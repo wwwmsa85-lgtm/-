@@ -176,6 +176,176 @@ function minimax_synth(string $text, array $mm): array {
 
 class UserError extends RuntimeException {}
 
+/* ---------- озвучка Яндекс SpeechKit (API v3) ---------- */
+
+// Голоса для выбора в админке. roles — амплуа голоса (пустое = обычное).
+const VOICES = [
+    ['provider' => 'yandex', 'voice' => 'alena',  'name' => 'Алёна',  'roles' => ['', 'good']],
+    ['provider' => 'yandex', 'voice' => 'marina', 'name' => 'Марина', 'roles' => ['', 'friendly', 'whisper']],
+    ['provider' => 'yandex', 'voice' => 'dasha',  'name' => 'Даша',   'roles' => ['', 'good', 'friendly']],
+    ['provider' => 'yandex', 'voice' => 'lera',   'name' => 'Лера',   'roles' => ['', 'friendly']],
+    ['provider' => 'yandex', 'voice' => 'masha',  'name' => 'Маша',   'roles' => ['good', 'friendly', 'strict']],
+    ['provider' => 'yandex', 'voice' => 'julia',  'name' => 'Юлия',   'roles' => ['', 'strict']],
+    ['provider' => 'yandex', 'voice' => 'jane',   'name' => 'Джейн',  'roles' => ['', 'good']],
+    ['provider' => 'yandex', 'voice' => 'omazh',  'name' => 'Омаж',   'roles' => ['']],
+    ['provider' => 'minimax', 'voice' => 'Russian_Gentle_Storyteller_v3', 'name' => 'MiniMax Gentle Storyteller (прежний)', 'roles' => ['']],
+];
+
+// Какой голос сейчас выбран для новых озвучек (хранится в content.json → voice).
+function voice_settings(array $c): array {
+    $v = (array)($c['voice'] ?? []);
+    $def = ['provider' => 'minimax', 'voice' => (string)(cfg()['minimax']['voice'] ?? 'Russian_Gentle_Storyteller_v3'), 'role' => '', 'speed' => 0.9];
+    return array_merge($def, array_intersect_key($v, $def));
+}
+
+function clean_voice(array $v): array {
+    foreach (VOICES as $known) {
+        if ($known['provider'] === ($v['provider'] ?? '') && $known['voice'] === ($v['voice'] ?? '')) {
+            $role = in_array($v['role'] ?? '', $known['roles'], true) ? (string)$v['role'] : $known['roles'][0];
+            $speed = max(0.6, min(1.3, round((float)($v['speed'] ?? 0.9), 2)));
+            return ['provider' => $known['provider'], 'voice' => $known['voice'], 'role' => $role, 'speed' => $speed];
+        }
+    }
+    throw new UserError('Неизвестный голос');
+}
+
+function key_ok(?string $k): bool { return $k !== null && trim($k) !== '' && mb_stripos($k, 'ВСТАВЬТЕ') === false; }
+
+// «лиса́» → «лис+а» (так SpeechKit понимает ударение)
+function yandex_markup(string $text): string {
+    $text = preg_replace('/([аеёиоуыэюяАЕЁИОУЫЭЮЯ])\x{0301}/u', '+$1', $text);
+    return str_replace(["\r", "\n"], ' ', $text);
+}
+
+// Текст сказки → куски до ~240 символов по границам предложений; паузы между абзацами — sil<[мс]>.
+function yandex_chunks(array $story, array $stress): array {
+    $max = 240;
+    $title = $story['tts_title'] ?? $story['title'];
+    $paras = [[apply_stress("$title.", $stress), 0], [apply_stress($story['author'] . '.', $stress), 800]];
+    foreach ($story['text'] as $i => $p) $paras[] = [apply_stress($p, $stress), $i === 0 ? 1500 : 1000];
+    $chunks = [];
+    foreach ($paras as [$p, $pause]) {
+        $p = yandex_markup(trim($p));
+        $sentences = preg_split('/(?<=[.!?…»])\s+/u', $p, -1, PREG_SPLIT_NO_EMPTY);
+        $cur = $pause ? "sil<[$pause]> " : '';
+        foreach ($sentences as $s) {
+            while (mb_strlen($s) > $max) {                              // очень длинное предложение — режем по запятой/пробелу
+                $cut = mb_substr($s, 0, $max);
+                $pos = max((int)mb_strrpos($cut, ', '), (int)mb_strrpos($cut, ' '));
+                if ($pos < 40) $pos = $max;
+                if (trim($cur) !== '' && $cur !== "sil<[$pause]> ") { $chunks[] = trim($cur); $cur = ''; }
+                $chunks[] = trim($cur . mb_substr($s, 0, $pos + 1)); $cur = '';
+                $s = ltrim(mb_substr($s, $pos + 1));
+            }
+            if (mb_strlen($cur) + mb_strlen($s) + 1 > $max && trim(preg_replace('/sil<\[\d+\]>/', '', $cur)) !== '') {
+                $chunks[] = trim($cur); $cur = '';
+            }
+            $cur .= $s . ' ';
+        }
+        if (trim(preg_replace('/sil<\[\d+\]>/', '', $cur)) !== '') $chunks[] = trim($cur);
+    }
+    return $chunks;
+}
+
+function yandex_synth(string $text, array $v): string {
+    $key = (string)(cfg()['yandex']['key'] ?? '');
+    if (!key_ok($key)) throw new UserError('Ключ Яндекс SpeechKit не настроен. Впишите его в api/_inc/config.local.php (yandex → key).');
+    $hints = [['voice' => $v['voice']], ['speed' => (float)$v['speed']]];
+    if ($v['role'] !== '') $hints[] = ['role' => $v['role']];
+    $body = ['text' => $text, 'hints' => $hints, 'unsafeMode' => true, 'loudnessNormalizationType' => 'LUFS',
+             'outputAudioSpec' => ['containerAudio' => ['containerAudioType' => 'MP3']]];
+    $ch = curl_init(cfg()['yandex']['url'] ?? 'https://tts.api.cloud.yandex.net/tts/v3/utteranceSynthesis');
+    curl_setopt_array($ch, [
+        CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 120, CURLOPT_CONNECTTIMEOUT => 20,
+        CURLOPT_HTTPHEADER => ['Authorization: Api-Key ' . $key, 'Content-Type: application/json'],
+        CURLOPT_POSTFIELDS => json_encode($body, JSON_UNESCAPED_UNICODE),
+    ]);
+    $raw = curl_exec($ch);
+    $err = curl_error($ch);
+    $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    curl_close($ch);
+    if ($raw === false) throw new UserError('Не удалось связаться с Яндекс SpeechKit: ' . $err);
+    $audio = '';
+    $msg = '';
+    // ответ — несколько JSON-объектов подряд (по строкам), в каждом кусок звука в base64
+    foreach (preg_split('/\r?\n/', trim((string)$raw)) as $line) {
+        $j = json_decode($line, true);
+        if (!is_array($j)) continue;
+        if (isset($j['result']['audioChunk']['data'])) $audio .= base64_decode($j['result']['audioChunk']['data']);
+        if (isset($j['error'])) $msg = (string)($j['error']['message'] ?? json_encode($j['error'], JSON_UNESCAPED_UNICODE));
+        if (isset($j['message']) && !isset($j['result'])) $msg = (string)$j['message'];
+    }
+    if ($code !== 200 || $audio === '') {
+        $hint = [401 => 'ключ не подошёл — проверьте yandex → key в config.local.php',
+                 403 => 'у сервисного аккаунта нет роли ai.speechkit-tts.user или не подключена оплата',
+                 429 => 'слишком частые запросы — подождите минуту'][$code] ?? '';
+        throw new UserError("Яндекс SpeechKit ответил ошибкой $code" . ($msg ? ": $msg" : '') . ($hint ? " ($hint)" : ''));
+    }
+    return $audio;
+}
+
+// Длительность mp3 в секундах (по кадрам MPEG Layer III).
+function mp3_seconds(string $b): float {
+    $n = strlen($b); $p = 0; $sec = 0.0;
+    if ($n > 10 && substr($b, 0, 3) === 'ID3') {
+        $p = 10 + (((ord($b[6]) & 0x7f) << 21) | ((ord($b[7]) & 0x7f) << 14) | ((ord($b[8]) & 0x7f) << 7) | (ord($b[9]) & 0x7f));
+    }
+    $br = [1 => [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320], 2 => [0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160]];
+    $sr = [3 => [44100, 48000, 32000], 2 => [22050, 24000, 16000], 0 => [11025, 12000, 8000]];
+    while ($p + 4 <= $n) {
+        if (ord($b[$p]) !== 0xFF || (ord($b[$p + 1]) & 0xE0) !== 0xE0) { $p++; continue; }
+        $h1 = ord($b[$p + 1]); $h2 = ord($b[$p + 2]);
+        $ver = ($h1 >> 3) & 3; $layer = ($h1 >> 1) & 3;
+        $bi = ($h2 >> 4) & 15; $si = ($h2 >> 2) & 3; $pad = ($h2 >> 1) & 1;
+        if ($ver === 1 || $layer !== 1 || $bi === 0 || $bi === 15 || $si === 3) { $p++; continue; }
+        $kbps = $br[$ver === 3 ? 1 : 2][$bi]; $rate = $sr[$ver][$si];
+        $spf = $ver === 3 ? 1152 : 576;
+        $len = intdiv((int)($spf / 8 * $kbps * 1000), $rate) + $pad;
+        if ($len < 4) { $p++; continue; }
+        $sec += $spf / $rate;
+        $p += $len;
+    }
+    return $sec;
+}
+
+// Озвучить сказку выбранным голосом: [mp3, секунды, символов, narrator]
+function synth_story(array $story, array $c): array {
+    $v = voice_settings($c);
+    $stress = $c['stress'] ?? [];
+    if ($v['provider'] === 'yandex') {
+        $audio = ''; $chars = 0;
+        foreach (yandex_chunks($story, $stress) as $chunk) {
+            $audio .= yandex_synth($chunk, $v);
+            $chars += mb_strlen(preg_replace('/sil<\[\d+\]>/', '', $chunk));
+        }
+        return [$audio, mp3_seconds($audio), $chars, 'yandex'];
+    }
+    $mm = cfg()['minimax'] ?? [];
+    if (!key_ok($mm['key'] ?? null)) throw new UserError('Ключ MiniMax не настроен (config.local.php → minimax → key).');
+    $mm = array_merge($mm, ['voice' => $v['voice'], 'speed' => $v['speed']]);
+    $audio = ''; $seconds = 0.0; $chars = 0;
+    foreach (tts_chunks($story, $stress) as $chunk) {
+        [$part, $sec, $n] = minimax_synth($chunk, $mm);
+        $audio .= $part; $seconds += $sec; $chars += $n;
+    }
+    return [$audio, $seconds, $chars, 'minimax'];
+}
+
+// Короткая проба голоса (не сохраняется)
+function synth_sample(string $text, array $v, array $stress): string {
+    $text = mb_substr(trim($text), 0, 400);
+    if ($text === '') throw new UserError('Нет текста для пробы');
+    if ($v['provider'] === 'yandex') {
+        $story = ['title' => '', 'author' => '', 'text' => [$text]];
+        $audio = '';
+        foreach (array_slice(yandex_chunks($story, $stress), 2) as $chunk) $audio .= yandex_synth(preg_replace('/^sil<\[\d+\]>\s*/', '', $chunk), $v);
+        return $audio;
+    }
+    $mm = cfg()['minimax'] ?? [];
+    if (!key_ok($mm['key'] ?? null)) throw new UserError('Ключ MiniMax не настроен (config.local.php → minimax → key).');
+    return minimax_synth(apply_stress($text, $stress), array_merge($mm, ['voice' => $v['voice'], 'speed' => $v['speed']]))[0];
+}
+
 /* ---------- сборка сайта ---------- */
 
 function h($s): string { return htmlspecialchars((string)$s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }

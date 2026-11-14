@@ -22,6 +22,11 @@ $cfg = [
         'model' => 'speech-2.8-hd',
         'speed' => 0.9,
     ],
+    // Озвучка Яндекс SpeechKit. Ключ (API-ключ сервисного аккаунта) — только в config.local.php на хостинге.
+    'yandex' => [
+        'key' => '',
+        'url' => 'https://tts.api.cloud.yandex.net/tts/v3/utteranceSynthesis',
+    ],
 ];
 
 $local = __DIR__ . '/config.local.php';
