@@ -152,6 +152,7 @@ try {
             require_post();
             $id = (string)($_POST['id'] ?? '');
             $sec = (float)($_POST['seconds'] ?? 0);
+            $narrator = in_array($_POST['narrator'] ?? '', ['live', 'google'], true) ? $_POST['narrator'] : 'live';
             if (!preg_match(ID_RE, $id)) throw new UserError('Нет такой сказки');
             if ($sec <= 0 || $sec > 4 * 3600) throw new UserError('Не удалось определить длительность записи');
             $f = uploaded();
@@ -164,10 +165,10 @@ try {
             if (!move_uploaded_file($f['tmp_name'], SITE_DIR . "/$rel")) throw new UserError('Не удалось сохранить файл на хостинге');
             @chmod(SITE_DIR . "/$rel", 0644);
             try {
-                $c = content_update(function ($c) use ($id, $rel, $sec, &$old) {
+                $c = content_update(function ($c) use ($id, $rel, $sec, $narrator, &$old) {
                     if (story_index($c, $id) < 0) throw new UserError('Сказка не найдена');
                     $old = $c['audio'][$id]['file'] ?? null;
-                    $c['audio'][$id] = ['file' => $rel, 'seconds' => (int)round($sec), 'narrator' => 'live'];
+                    $c['audio'][$id] = ['file' => $rel, 'seconds' => (int)round($sec), 'narrator' => $narrator];
                     return $c;
                 });
             } catch (Throwable $e) { drop_file($rel); throw $e; }

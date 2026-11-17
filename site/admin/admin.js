@@ -230,8 +230,16 @@
       : '<p class="badge badge--warn" style="margin:0 0 8px">Озвучки пока нет — на сайте сказка не появится, пока её не озвучить</p>')
       + `<div class="row">
           <button class="btn btn--sm" type="button" id="voiceBtn" ${vOk ? "" : "disabled"}>🎙 ${a ? "Переозвучить" : "Озвучить"}: ${esc(vName)}</button>
-          <label class="btn btn--ghost btn--sm">⬆ Загрузить свой mp3<input type="file" id="audioFile" accept="audio/mpeg,.mp3" hidden></label>
+          <label class="btn btn--ghost btn--sm">⬆ Загрузить запись (WAV или MP3)<input type="file" id="audioFile" accept="audio/*,.wav,.mp3,.m4a,.ogg" multiple hidden></label>
           ${a ? '<button class="btn btn--ghost btn--sm btn--danger" type="button" id="audioRemove">Удалить озвучку</button>' : ""}
+        </div>
+        <div class="studio">
+          <b>Озвучка в Google AI Studio</b>
+          <ol>
+            <li><button class="btn btn--ghost btn--sm" type="button" id="copyStyle">📋 Скопировать указание голосу</button> — вставьте в поле «Style instructions».</li>
+            <li><button class="btn btn--ghost btn--sm" type="button" id="copyText">📋 Скопировать текст сказки</button> — с названием и ударениями из словаря${longParts() > 1 ? `; сказка длинная — копируйте по частям: ${partButtons()}` : ""}.</li>
+            <li>Скачайте готовый файл и нажмите «⬆ Загрузить запись». Можно выбрать сразу несколько частей — они склеятся по порядку имён файлов.</li>
+          </ol>
         </div>
         <p class="hint" style="margin-bottom:0">${vOk
           ? `Озвучка платная: ${costText(chars)}. Голос выбирается на вкладке «Голос», ударения — на вкладке «Ударения».`
@@ -292,15 +300,108 @@
       const r = await run("Загружаю картинку…", () => upload("upload_cover", { id: ed.story.id }, file));
       if (r) { setContent(r.content); ed.story.cover = r.content.stories.find(x => x.id === ed.story.id).cover; paintCover(); toast("Обложка загружена"); }
     }
-    if (e.target.id === "audioFile" && e.target.files[0]) {
-      const file = e.target.files[0]; e.target.value = "";
-      const seconds = await durationOf(file);
-      if (!seconds) { toast("Не удалось прочитать файл. Нужен MP3.", true); return; }
-      if (audioOf(ed.story.id) && !(await ask("Заменить озвучку?", `Текущая запись будет заменена файлом «${file.name}» (${mins(seconds)}).`, "Заменить"))) return;
-      const r = await run(`Загружаю запись (${(file.size / 1048576).toFixed(1)} МБ)…`, () => upload("upload_audio", { id: ed.story.id, seconds }, file));
+    if (e.target.id === "audioFile" && e.target.files.length) {
+      const files = [...e.target.files].sort((x, y) => x.name.localeCompare(y.name, "ru", { numeric: true }));
+      e.target.value = "";
+      let file, seconds, narrator = "live";
+      const plainMp3 = files.length === 1 && /\.mp3$/i.test(files[0].name);
+      if (plainMp3) {
+        file = files[0]; seconds = await durationOf(file);
+        if (!seconds) { toast("Не удалось прочитать файл.", true); return; }
+      } else {
+        // WAV из AI Studio (или несколько частей) → один MP3 прямо в браузере
+        const res = await run(files.length > 1 ? `Склеиваю ${files.length} части и перевожу в MP3…` : "Перевожу запись в MP3…", () => toMp3(files));
+        if (!res) return;
+        ({ file, seconds } = res);
+        narrator = "google";
+      }
+      const what = files.length > 1 ? `${files.length} частями (${mins(seconds)})` : `файлом «${files[0].name}» (${mins(seconds)})`;
+      if (audioOf(ed.story.id) && !(await ask("Заменить озвучку?", `Текущая запись будет заменена ${what}.`, "Заменить"))) return;
+      const r = await run(`Загружаю запись (${(file.size / 1048576).toFixed(1)} МБ)…`, () => upload("upload_audio", { id: ed.story.id, seconds, narrator }, file));
       if (r) { setContent(r.content); paintVoice(); toast("Запись загружена" + (ed.story.hidden ? "" : " — сказка на сайте")); }
     }
   });
+
+  /* ---------- Google AI Studio: текст для озвучки и перевод WAV → MP3 ---------- */
+  const STYLE = "Читай по-русски медленно, мягко, тёплым спокойным голосом, как добрая мама читает сказку на ночь маленькому ребёнку. Делай небольшие паузы между абзацами, в конце говори всё тише.";
+  const PART = 3500;   // примерный безопасный размер куска для AI Studio
+  function stressed(t) {
+    const st = S.content.stress || {};
+    for (const [k, v] of Object.entries(st)) {
+      if (!/[\s-]/.test(k)) continue;
+      t = t.replace(new RegExp(k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi"), m => m[0] === m[0].toUpperCase() ? v[0].toUpperCase() + v.slice(1) : v);
+    }
+    return t.replace(/[А-Яа-яЁё]+(?!́)/g, w => {
+      const v = st[w.toLowerCase()]; if (!v) return w;
+      return w[0] !== w[0].toLowerCase() ? v[0].toUpperCase() + v.slice(1) : v;
+    });
+  }
+  function studioParts() {
+    const f = F(), title = (f.tts_title.value || f.title.value).trim();
+    const paras = f.text.value.replace(/\r/g, "").split(/\n[ \t]*\n+/).map(p => p.trim()).filter(Boolean);
+    const parts = []; let cur = `${title}.\n\n${f.author.value.trim()}.\n\n`;
+    for (const p of paras) {
+      if (cur.length + p.length > PART && cur.trim()) { parts.push(cur.trim()); cur = ""; }
+      cur += p + "\n\n";
+    }
+    if (cur.trim()) parts.push(cur.trim());
+    return parts.map(stressed);
+  }
+  const longParts = () => studioParts().length;
+  const partButtons = () => studioParts().map((_, i) => `<button class="btn btn--ghost btn--sm" type="button" data-part="${i}">часть ${i + 1}</button>`).join(" ");
+  async function copy(text, msg) {
+    try { await navigator.clipboard.writeText(text); toast(msg); }
+    catch { prompt("Скопируйте текст (Ctrl+C):", text); }
+  }
+
+  let lameLoaded = null;
+  function loadLame() {
+    if (window.lamejs) return Promise.resolve();
+    return lameLoaded ||= new Promise((ok, bad) => {
+      const s = document.createElement("script");
+      s.src = "https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.1/lame.min.js";
+      s.integrity = "sha384-xuasJXVcyv3hZq0eYpelEkBC8l4yufatZXDsKuyCU2rqfhDCb+ftuE/mSfZAteiK";
+      s.crossOrigin = "anonymous";
+      s.onload = ok; s.onerror = () => { lameLoaded = null; bad(new Error("Не загрузился переводчик в MP3 — проверьте интернет")); };
+      document.head.appendChild(s);
+    });
+  }
+  // Файлы (WAV/MP3/…) → один моно MP3 64 кбит/с; между частями 0,8 с тишины
+  async function toMp3(files) {
+    await loadLame();
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const bufs = [];
+    try {
+      for (const f of files) {
+        try { bufs.push(await ctx.decodeAudioData(await f.arrayBuffer())); }
+        catch { throw new Error(`Не удалось прочитать «${f.name}». Нужен WAV или MP3.`); }
+      }
+    } finally { ctx.close(); }
+    const rate = [48000, 44100, 32000, 24000, 22050, 16000].includes(bufs[0].sampleRate) ? bufs[0].sampleRate : 44100;
+    const gap = Math.round(rate * 0.8);
+    const total = bufs.reduce((n, b) => n + Math.round(b.duration * rate), 0) + gap * (bufs.length - 1);
+    const pcm = new Int16Array(total);
+    let pos = 0;
+    for (const [i, b] of bufs.entries()) {
+      if (i) pos += gap;
+      const n = Math.round(b.duration * rate), ch = b.numberOfChannels;
+      const data = [...Array(ch)].map((_, c) => b.getChannelData(c));
+      for (let j = 0; j < n; j++) {
+        const src = Math.min(b.length - 1, Math.floor(j * b.sampleRate / rate));
+        let v = 0; for (let c = 0; c < ch; c++) v += data[c][src];
+        v = Math.max(-1, Math.min(1, v / ch));
+        pcm[pos + j] = v < 0 ? v * 0x8000 : v * 0x7fff;
+      }
+      pos += n;
+    }
+    const enc = new lamejs.Mp3Encoder(1, rate, 64), out = [];
+    for (let i = 0; i < pcm.length; i += 1152) {
+      const m = enc.encodeBuffer(pcm.subarray(i, i + 1152)); if (m.length) out.push(new Uint8Array(m));
+      if (i % (1152 * 400) === 0) await new Promise(r => setTimeout(r));   // не замораживать страницу
+    }
+    const end = enc.flush(); if (end.length) out.push(new Uint8Array(end));
+    return { file: new File(out, `${ed.story.id}.mp3`, { type: "audio/mpeg" }), seconds: pcm.length / rate };
+  }
   function durationOf(file) {
     return new Promise(resolve => {
       const a = new Audio(), url = URL.createObjectURL(file);
@@ -315,6 +416,9 @@
     if (r) { setContent(r.content); delete ed.story.cover; paintCover(); }
   };
   $("voiceBox").addEventListener("click", async e => {
+    if (e.target.id === "copyStyle") return copy(STYLE, "Указание скопировано — вставьте в «Style instructions»");
+    if (e.target.id === "copyText") { const p = studioParts(); return copy(p.join("\n\n"), p.length > 1 ? "Скопирован весь текст. Если AI Studio не примет — копируйте по частям" : "Текст скопирован — вставьте в AI Studio"); }
+    if (e.target.dataset.part) return copy(studioParts()[e.target.dataset.part], `Часть ${Number(e.target.dataset.part) + 1} скопирована`);
     if (e.target.id === "audioRemove") {
       if (!(await ask("Удалить озвучку?", "Без озвучки сказка пропадёт с сайта (текст останется в админке).", "Удалить"))) return;
       const r = await run("Удаляю запись…", () => admin("remove_audio", { id: ed.story.id }));
@@ -381,7 +485,7 @@
     return (k ? k.name : v.voice) + (v.role ? `, ${ROLE[v.role] || v.role}` : "");
   }
   function narratorName(n) {
-    return { minimax: "Голос MiniMax", yandex: "Голос Яндекса", live: "Своя запись" }[n] || "Временный голос";
+    return { minimax: "Голос MiniMax", yandex: "Голос Яндекса", google: "Голос Google AI Studio", live: "Своя запись" }[n] || "Временный голос";
   }
   const voiceReady = () => S.voice.provider === "yandex" ? S.yandex : S.minimax;
   // Яндекс: 0,16 ₽ за запрос до 250 символов (текст режется на куски ~200), MiniMax — кредиты
