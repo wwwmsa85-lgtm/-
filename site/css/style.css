@@ -146,8 +146,18 @@ svg { display: block; }
   transform: translateY(110%); transition: transform .25s ease;
 }
 .player.is-visible { transform: none; }
-.player__progress { position: absolute; top: -2px; left: 0; right: 0; height: 4px; background: var(--line); }
-.player__progress div { height: 100%; width: 0; background: var(--amber); }
+/* полоска над плеером: её можно тянуть пальцем или мышкой (зона нажатия выше самой полоски) */
+.player__progress { position: absolute; top: -11px; left: 0; right: 0; height: 22px; cursor: pointer; touch-action: none; z-index: 2; outline: none; }
+.player__track { position: absolute; left: 0; right: 0; top: 9px; height: 4px; background: var(--line); transition: height .15s, top .15s; }
+.player__track div { position: relative; height: 100%; width: 0; background: var(--amber); }
+.player__track div::after { content: ""; position: absolute; right: -8px; top: 50%; width: 16px; height: 16px; margin-top: -8px; border-radius: 50%;
+  background: var(--amber); box-shadow: 0 0 0 4px rgba(245,176,74,.25); transform: scale(0); transition: transform .15s; }
+.player__progress:hover .player__track, .player__progress:focus-visible .player__track, .player__progress.is-drag .player__track { top: 8px; height: 6px; }
+.player__progress:hover .player__track div::after, .player__progress:focus-visible .player__track div::after, .player__progress.is-drag .player__track div::after { transform: scale(1); }
+.player__tip { position: absolute; bottom: 100%; transform: translateX(-50%); margin-bottom: 4px; padding: 3px 8px; border-radius: 8px;
+  background: var(--ink); color: var(--bg); font-size: 13px; font-weight: 800; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .15s; }
+.player__progress.is-drag .player__tip { opacity: 1; }
+@media (hover: none) { .player__track div::after { transform: scale(1); width: 14px; height: 14px; margin-top: -7px; right: -7px; } }
 .player__inner { height: 100%; display: flex; align-items: center; gap: 14px; }
 .player__info { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; cursor: pointer; background: none; border: 0; padding: 0; text-align: left; }
 .player__cover { flex: 0 0 56px; height: 56px; border-radius: 14px; display: grid; place-items: center; font-size: 30px; }

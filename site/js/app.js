@@ -235,7 +235,7 @@
   audio.addEventListener("timeupdate", () => {
     const d = audio.duration || AUDIO_DATA[current()?.id]?.seconds || 0;
     const p = d ? audio.currentTime / d : 0;
-    $("miniProgress").style.width = (p * 100) + "%";
+    if (!miniDrag) { $("miniProgress").style.width = (p * 100) + "%"; $("miniSeek").setAttribute("aria-valuenow", Math.round(p * 100)); }
     if (!seeking) $("seek").value = Math.round(p * 1000);
     $("tCur").textContent = fmt(audio.currentTime);
     $("tDur").textContent = fmt(d);
@@ -249,6 +249,39 @@
   });
 
   let seeking = false;
+  // Перемотка тонкой полоской над нижним плеером: нажать или потянуть пальцем/мышкой
+  let miniDrag = false;
+  const mini = $("miniSeek");
+  const dur = () => audio.duration || AUDIO_DATA[current()?.id]?.seconds || 0;
+  function miniAt(e) {
+    const r = mini.getBoundingClientRect();
+    const p = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+    $("miniProgress").style.width = (p * 100) + "%";
+    $("miniTip").style.left = (p * 100) + "%";
+    $("miniTip").textContent = `${fmt(p * dur())} / ${fmt(dur())}`;
+    return p;
+  }
+  mini.addEventListener("pointerdown", e => {
+    if (!current() || !dur()) return;
+    miniDrag = true; mini.classList.add("is-drag");
+    mini.setPointerCapture(e.pointerId);
+    miniAt(e); e.preventDefault();
+  });
+  mini.addEventListener("pointermove", e => { if (miniDrag) miniAt(e); });
+  const miniEnd = e => {
+    if (!miniDrag) return;
+    const p = miniAt(e);
+    miniDrag = false; mini.classList.remove("is-drag");
+    if (dur()) audio.currentTime = p * dur();
+  };
+  mini.addEventListener("pointerup", miniEnd);
+  mini.addEventListener("pointercancel", () => { miniDrag = false; mini.classList.remove("is-drag"); });
+  mini.addEventListener("keydown", e => {
+    if (!current()) return;
+    if (e.key === "ArrowLeft") { audio.currentTime = Math.max(0, audio.currentTime - 15); e.preventDefault(); e.stopPropagation(); }
+    if (e.key === "ArrowRight") { audio.currentTime = Math.min(dur(), audio.currentTime + 15); e.preventDefault(); e.stopPropagation(); }
+  });
+
   $("seek").addEventListener("input", () => { seeking = true; });
   $("seek").addEventListener("change", () => {
     if (audio.duration) audio.currentTime = $("seek").value / 1000 * audio.duration;

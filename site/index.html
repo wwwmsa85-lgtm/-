@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=17">
+  <link rel="stylesheet" href="css/style.css?v=18">
 </head>
 <body>
   <!-- Yandex.Metrika counter (номер 114192297). Источник — tools/metrika.html, вставляют tools/build-pages.py и tools/insert-metrika.py -->
@@ -246,7 +246,7 @@
 
   <!-- Нижняя панель плеера -->
   <div class="player" id="player" aria-label="Плеер">
-    <div class="player__progress"><div id="miniProgress"></div></div>
+    <div class="player__progress" id="miniSeek" role="slider" tabindex="0" aria-label="Перемотка сказки" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="player__track"><div id="miniProgress"></div></div><span class="player__tip" id="miniTip"></span></div>
     <div class="container player__inner">
       <button class="player__info" id="openNow" aria-label="Открыть плеер">
         <div class="player__cover" id="miniCover"></div>
@@ -345,8 +345,8 @@
 
   <audio id="audio" preload="metadata"></audio>
 
-  <script src="js/data.js?v=17"></script>
-  <script src="audio/manifest.js?v=17"></script>
-  <script src="js/app.js?v=17"></script>
+  <script src="js/data.js?v=18"></script>
+  <script src="audio/manifest.js?v=18"></script>
+  <script src="js/app.js?v=18"></script>
 </body>
 </html>
