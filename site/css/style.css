@@ -364,7 +364,10 @@ svg { display: block; }
 @media (max-width: 640px) { .cat-grid { grid-template-columns: 1fr 1fr; gap: 10px; } .cat-tile { padding: 14px; } .cat-tile__ico { font-size: 32px; } .cat-tile__title { font-size: 16px; } }
 
 @media (min-width: 901px) {
-  .header, main.container, .player__inner { padding-left: calc(var(--side-w) + 20px); max-width: calc(var(--max) + var(--side-w)); }
+  /* на компьютере — на всю ширину окна (до 2000px), без пустых полей по бокам */
+  .header, main.container, .player__inner { padding-left: calc(var(--side-w) + 32px); padding-right: 32px; max-width: 2000px; }
+  /* кнопки-подборки переносятся на следующую строку, а не прячутся за краем */
+  .chips { flex-wrap: wrap; overflow: visible; }
   .header { position: relative; z-index: 26; }
 }
 @media (max-width: 900px) {
