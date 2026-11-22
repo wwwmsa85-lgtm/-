@@ -511,14 +511,60 @@
     if (!current() || current().id !== id) startQueue(ids, ids.indexOf(id), 0, false);
     openNow();
   }
-  /* ---------- разделы: #/ главная, #/my, #/sub, #/login ---------- */
-  const VIEWS = { "": "home", "#/": "home", "#/my": "my", "#/sub": "sub", "#/login": "login" };
+  /* ---------- категории ---------- */
+  const CATS = [
+    { id: "skazki", emoji: "📚", title: "Сказки", lead: "Аудиосказки на ночь" },
+    { id: "lullabies", emoji: "🌙", title: "Колыбельные", lead: "Тихие народные колыбельные, чтобы малыш спокойно уснул.",
+      soon: "Готовим «Баю-баюшки-баю», «Котя, котенька, коток» и другие народные колыбельные с нежной озвучкой." },
+    { id: "sleep", emoji: "🌧", title: "Звуки для сна", lead: "Дождь, море, костёр и «белый шум» с таймером сна.",
+      soon: "Спокойные звуки природы на 30–60 минут: включите — и выключится само, когда ребёнок уснёт." },
+    { id: "coloring", emoji: "🎨", title: "Раскраски", lead: "Раскраски для печати на листе А4.",
+      soon: "Герои сказок и животные — скачайте, распечатайте и раскрашивайте вместе с ребёнком." },
+    { id: "riddles", emoji: "❓", title: "Загадки", lead: "Народные загадки для детей — с ответами.",
+      soon: "Загадки про животных, природу и вещи вокруг. Ответ открывается по нажатию, многие можно послушать." },
+    { id: "fables", emoji: "🦊", title: "Басни", lead: "Басни Крылова и Эзопа — текст и аудио.",
+      soon: "«Стрекоза и Муравей», «Ворона и Лисица» и другие басни с озвучкой и понятной моралью." },
+    { id: "alphabet", emoji: "🔤", title: "Алфавит", lead: "Говорящий алфавит: нажмите на букву — и она расскажет о себе.",
+      soon: "33 буквы: нажали на «А» — голос скажет «А — арбуз, автобус» и прочитает короткий стишок." },
+    { id: "numbers", emoji: "🔢", title: "Цифры", lead: "Учим цифры и счёт: нажмите на цифру — и услышите стишок.",
+      soon: "Цифры от 1 до 10: «Три — три котёнка» — с картинкой, озвучкой и весёлым стишком." },
+    { id: "animals", emoji: "🐮", title: "Голоса животных", lead: "Кто как говорит? Нажмите на животное — и услышите.",
+      soon: "Корова, кошка, петушок, лошадка и другие — с картинкой и рассказом, кто как говорит." },
+    { id: "rhymes", emoji: "👐", title: "Потешки и стихи", lead: "«Ладушки», «Сорока-белобока» и стихи для малышей.",
+      soon: "Народные потешки для самых маленьких и стихи Пушкина, Плещеева, Тютчева — текст и аудио." },
+  ];
+  const catById = Object.fromEntries(CATS.map(c => [c.id, c]));
+  $("catGrid").innerHTML = CATS.map(c => `
+    <a class="cat-tile" href="#/${c.id === "skazki" ? "" : "c/" + c.id}">
+      <span class="cat-tile__ico" aria-hidden="true">${c.emoji}</span>
+      <span class="cat-tile__title">${esc(c.title)}</span>
+      <span class="cat-tile__lead">${esc(c.lead)}</span>
+      ${c.id === "skazki" ? "" : '<span class="cat-tile__soon">скоро</span>'}
+    </a>`).join("");
+  function showCat(id) {
+    const c = catById[id];
+    $("catTitle").textContent = `${c.emoji} ${c.title}`;
+    $("catLead").textContent = c.lead;
+    $("catIcon").textContent = c.emoji;
+    $("catSoon").textContent = c.soon;
+    document.title = `${c.title} — Сказочный домик`;
+  }
+
+  /* ---------- разделы: #/ главная, #/my, #/sub, #/login, #/cats, #/c/<категория> ---------- */
+  const VIEWS = { "": "home", "#/": "home", "#/my": "my", "#/sub": "sub", "#/login": "login", "#/cats": "cats" };
   function route() {
     const h = location.hash;
-    if (h in VIEWS || !byId[decodeURIComponent(h.slice(1))]) {
-      state.view = VIEWS[h] || "home";
+    const cm = h.match(/^#\/c\/([a-z-]+)$/);
+    if (cm || h in VIEWS || !byId[decodeURIComponent(h.slice(1))]) {
+      state.cat = null;
+      if (cm && catById[cm[1]] && cm[1] !== "skazki") { state.view = "cat"; state.cat = cm[1]; showCat(cm[1]); }
+      else state.view = VIEWS[h] || "home";
+      if (state.view === "home") state.cat = "skazki";
+      if (state.view !== "cat") document.title = current() ? `${current().title} — Сказочный домик` : "Сказочный домик — аудиосказки для детей на ночь";
       document.querySelectorAll(".view").forEach(v => { v.hidden = v.id !== `view-${state.view}`; });
-      document.querySelectorAll(".side-link").forEach(a => a.classList.toggle("is-active", a.dataset.view === state.view));
+      document.querySelectorAll(".cat-link").forEach(a => a.classList.toggle("is-active", a.dataset.cat === state.cat));
+      document.querySelectorAll(".side-link").forEach(a => a.classList.toggle("is-active",
+        a.dataset.view === state.view || (a.dataset.view === "cats" && state.view === "cat")));
       if (state.view === "my") renderMy();
       window.scrollTo(0, 0);
     } else {
