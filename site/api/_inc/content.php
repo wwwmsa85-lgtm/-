@@ -592,7 +592,11 @@ HTML;
     foreach ($tales as $s) $items[] = '        <li><a href="skazka/' . h($s['id']) . '.html">' . h($s['title']) . '</a></li>';
     $block = "<!-- TALES-LIST:START (генерирует сборка сайта) -->\n      <ul>\n" . implode("\n", $items) . "\n      </ul>\n      <!-- TALES-LIST:END -->";
     $new = preg_replace_callback('/<!-- TALES-LIST:START.*?<!-- TALES-LIST:END -->/s', fn() => $block, $index, 1, $n);
-    if ($n === 1 && $new !== $index) write_atomic(SITE_DIR . '/index.html', $new);
+    if ($n !== 1) $new = $index;
+    // Хостинг отдаёт .js с кэшем на год — поэтому у файлов с данными свой номер версии, новый после каждого сохранения
+    $dv = substr(md5($js . jenc((object)$pub_audio, false)), 0, 8);
+    $new = preg_replace('#(js/data\.js|audio/manifest\.js)\?v=[A-Za-z0-9.-]+#', '$1?v=' . $dv, $new);
+    if ($new !== $index) write_atomic(SITE_DIR . '/index.html', $new);
 
     if ($base) {
         $xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n  <url><loc>$base/</loc></url>\n";

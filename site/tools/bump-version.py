@@ -15,9 +15,10 @@ def main():
     idx = os.path.join(ROOT, "index.html")
     sw = os.path.join(ROOT, "sw.js")
     t = open(idx, encoding="utf-8").read()
-    cur = max(int(x) for x in re.findall(r"\?v=(\d+)", t))
+    # только числовые версии (у js/data.js и audio/manifest.js версия — хэш, её ставит сборка страниц)
+    cur = max(int(x) for x in re.findall(r"\?v=(\d+)\"", t))
     new = cur + 1
-    t = re.sub(r"\?v=\d+", f"?v={new}", t)
+    t = re.sub(r"\?v=\d+\"", f"?v={new}\"", t)
     open(idx, "w", encoding="utf-8", newline="\n").write(t)
     s = open(sw, encoding="utf-8").read()
     s = re.sub(r"\?v=\d+", f"?v={new}", s)
