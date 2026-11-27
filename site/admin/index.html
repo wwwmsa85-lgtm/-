@@ -8,7 +8,7 @@
   <title>Админка — Сказочный домик</title>
   <link rel="icon" href="../icons/favicon.png" type="image/png">
   <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="admin.css?v=3">
+  <link rel="stylesheet" href="admin.css?v=4">
 </head>
 <body>
   <header class="top">
@@ -29,7 +29,8 @@
       </div>
     </div>
     <nav class="tabs" id="tabs" hidden>
-      <button type="button" data-tab="tales" class="is-on">📚 Сказки</button>
+      <button type="button" data-tab="tales" class="is-on">📚 Сказки и аудио</button>
+      <button type="button" data-tab="sections">🧩 Разделы</button>
       <button type="button" data-tab="cols">🗂 Подборки</button>
       <button type="button" data-tab="voice">🎙 Голос</button>
       <button type="button" data-tab="stress">🔤 Ударения</button>
@@ -67,14 +68,26 @@
     <!-- Сказки -->
     <section class="tab" id="tab-tales" hidden>
       <div class="bar">
-        <h1>Сказки <small class="muted" id="talesCount"></small></h1>
+        <h1>Сказки и аудио <small class="muted" id="talesCount"></small></h1>
         <div class="bar__r">
           <input class="search" id="talesSearch" type="search" placeholder="Найти сказку…">
-          <button class="btn" id="newTaleBtn" type="button">＋ Новая сказка</button>
+          <button class="btn" id="newTaleBtn" type="button">＋ Добавить</button>
         </div>
       </div>
-      <p class="hint">Порядок в списке — порядок на сайте. Стрелками ↑ ↓ можно передвинуть сказку выше или ниже.</p>
+      <div class="chips kind-pick" id="kindPick"></div>
+      <p class="hint">Здесь всё, что слушают: сказки, басни, колыбельные, звуки для сна, потешки и стихи. Раздел выбирается в карточке.
+        Порядок в списке — порядок на сайте; стрелки ↑ ↓ двигают запись.</p>
       <div id="talesList" class="list"></div>
+    </section>
+
+    <!-- Разделы-карточки -->
+    <section class="tab" id="tab-sections" hidden>
+      <div class="bar"><h1 id="secTitle">Разделы</h1>
+        <div class="bar__r"><button class="btn btn--ghost" id="secAdd" type="button">＋ Добавить</button>
+          <button class="btn" id="secSave" type="button">Сохранить раздел</button></div></div>
+      <div class="chips kind-pick" id="secPick"></div>
+      <p class="hint" id="secHint"></p>
+      <div id="secList" class="list"></div>
     </section>
 
     <!-- Подборки -->
@@ -177,6 +190,7 @@
             <label class="fld"><span>Автор</span><input name="author" required maxlength="150" list="authors"></label>
             <datalist id="authors"><option>Русская народная сказка</option><option>Александр Пушкин</option><option>Лев Толстой</option><option>Константин Ушинский</option><option>Сказка «Сказочного домика»</option></datalist>
             <label class="fld"><span>Как произносить название (если голос читает неверно)</span><input name="tts_title" maxlength="200" placeholder="например: За́юшкина избушка"></label>
+            <label class="fld"><span>Раздел сайта</span><select name="kind" id="kindSel"></select></label>
             <label class="switch"><input type="checkbox" name="visible"><span>Показывать на сайте</span></label>
           </div>
           <div>
@@ -226,6 +240,6 @@
   <div class="busy" id="busy" hidden><div class="busy__box"><div class="spinner"></div><p id="busyText">Минутку…</p></div></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="admin.js?v=3"></script>
+  <script src="admin.js?v=4"></script>
 </body>
 </html>

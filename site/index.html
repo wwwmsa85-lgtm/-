@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=20">
+  <link rel="stylesheet" href="css/style.css?v=21">
 </head>
 <body>
   <!-- Yandex.Metrika counter (номер 114192297). Источник — tools/metrika.html, вставляют tools/build-pages.py и tools/insert-metrika.py -->
@@ -270,11 +270,30 @@
         <h1 id="catTitle"></h1>
         <p class="muted" id="catLead"></p>
       </section>
-      <div class="soon-card">
+      <div id="catBody"></div>
+      <section class="stories" id="catStories"></section>
+      <div id="catRead"></div>
+      <div class="soon-card" id="catSoonCard">
         <div class="soon-card__icon" id="catIcon"></div>
         <h2>Скоро здесь</h2>
         <p id="catSoon"></p>
         <p style="margin-top:16px"><a class="btn btn--main" href="#/">Пока послушать сказки</a></p>
+      </div>
+    </div>
+
+    <!-- Карточка буквы / цифры / животного -->
+    <div class="card-modal" id="cardModal" hidden>
+      <div class="card-modal__box" role="dialog" aria-modal="true" aria-labelledby="cmLabel">
+        <button class="icon-btn card-modal__x" id="cmClose" type="button" aria-label="Закрыть">✕</button>
+        <div class="card-modal__pic" id="cmPic"></div>
+        <div class="card-modal__label" id="cmLabel"></div>
+        <div class="card-modal__title" id="cmTitle"></div>
+        <p class="card-modal__text" id="cmText"></p>
+        <div class="card-modal__nav">
+          <button class="btn btn--ghost" id="cmPrev" type="button">←</button>
+          <button class="btn btn--main" id="cmPlay" type="button">🔊 Послушать</button>
+          <button class="btn btn--ghost" id="cmNext" type="button">→</button>
+        </div>
       </div>
     </div>
 
@@ -382,8 +401,9 @@
 
   <audio id="audio" preload="metadata"></audio>
 
-  <script src="js/data.js?v=20"></script>
-  <script src="audio/manifest.js?v=20"></script>
-  <script src="js/app.js?v=20"></script>
+  <script src="js/data.js?v=21"></script>
+  <script src="audio/manifest.js?v=21"></script>
+  <script src="js/sleep.js?v=21"></script>
+  <script src="js/app.js?v=21"></script>
 </body>
 </html>

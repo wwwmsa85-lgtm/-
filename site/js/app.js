@@ -11,6 +11,9 @@
 
   // Только сказки, у которых есть аудиофайл
   const stories = STORIES.filter(s => AUDIO_DATA[s.id]);
+  const kindOf = s => s.kind || "tale";
+  const tales = stories.filter(s => kindOf(s) === "tale");   // на главной — только сказки
+  const EXTRA = typeof EXTRAS !== "undefined" ? EXTRAS : {};
   const byId = Object.fromEntries(stories.map(s => [s.id, s]));
 
   const state = {
@@ -44,14 +47,14 @@
   /* ---------- каталог ---------- */
   function filtered(ignoreQuery) {
     const q = norm(state.query);
-    return stories.filter(s =>
+    return tales.filter(s =>
       (state.tag === "all" || (state.tag === "fav" ? isFav(s.id) : s.tags.includes(state.tag))) &&
       (ignoreQuery || !q || norm(s.title + " " + s.author).includes(q))
     );
   }
 
   function collections() {
-    const list = COLLECTIONS.filter(c => c.id === "all" || stories.some(s => s.tags.includes(c.id)));
+    const list = COLLECTIONS.filter(c => c.id === "all" || tales.some(s => s.tags.includes(c.id)));
     if (state.favs.length) list.splice(1, 0, { id: "fav", title: "Любимые", emoji: "❤️" });
     return list;
   }
@@ -156,7 +159,7 @@
     startQueue(ids, ids.indexOf(id), from > 5 ? from : 0);
   }
 
-  ["stories", ...Object.keys(GRIDS)].forEach(gid => {
+  ["stories", "catStories", ...Object.keys(GRIDS)].forEach(gid => {
     const el = $(gid); if (!el) return;
     el.addEventListener("click", e => {
       const fav = e.target.closest("[data-fav]");
@@ -534,15 +537,134 @@
       soon: "Народные потешки для самых маленьких и стихи Пушкина, Плещеева, Тютчева — текст и аудио." },
   ];
   const catById = Object.fromEntries(CATS.map(c => [c.id, c]));
+  const CAT_KIND_ = { fables: "fable", lullabies: "lullaby", rhymes: "rhyme" };
+  const catFilled = id => id === "skazki" || id === "sleep" || (CAT_KIND_[id] ? STORIES.some(s => s.kind === CAT_KIND_[id]) : (EXTRA[id] || []).length > 0);
   $("catGrid").innerHTML = CATS.map(c => `
     <a class="cat-tile" href="#/${c.id === "skazki" ? "" : "c/" + c.id}">
       <span class="cat-tile__ico" aria-hidden="true">${c.emoji}</span>
       <span class="cat-tile__title">${esc(c.title)}</span>
       <span class="cat-tile__lead">${esc(c.lead)}</span>
-      ${c.id === "skazki" ? "" : '<span class="cat-tile__soon">скоро</span>'}
+      ${catFilled(c.id) ? "" : '<span class="cat-tile__soon">скоро</span>'}
     </a>`).join("");
+  /* ---------- наполнение разделов ---------- */
+  const CAT_KIND = { fables: "fable", lullabies: "lullaby", rhymes: "rhyme" };
+  const fx = new Audio();   // короткие звуки разделов (загадки, буквы) — отдельно от плеера сказок
+  function playFx(src) {
+    if (!audio.paused) audio.pause();
+    fx.src = src; fx.currentTime = 0; fx.play().catch(() => {});
+  }
+  function say(text) {   // если записи нет — читает встроенный голос браузера
+    try {
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text); u.lang = "ru-RU"; u.rate = 0.9;
+      speechSynthesis.speak(u);
+    } catch {}
+  }
+  const RTHEME = { all: "Все", animals: "Животные", nature: "Природа", garden: "Огород и лес", home: "Дом и вещи", other: "Разное" };
+  let riddleTheme = "all", cardList = [], cardIdx = 0, cardSec = "";
+  function renderCatBody(id) {
+    const body = $("catBody"), grid = $("catStories"), read = $("catRead");
+    body.innerHTML = ""; grid.innerHTML = ""; read.innerHTML = "";
+    if (window.SleepSounds) window.SleepSounds.stopIfLeaving?.(id);
+    let has = false;
+    const kind = CAT_KIND[id];
+    if (kind) {
+      const all = STORIES.filter(s => kindOf(s) === kind && !s.hidden);
+      const withAudio = all.filter(s => AUDIO_DATA[s.id]), textOnly = all.filter(s => !AUDIO_DATA[s.id]);
+      if (withAudio.length) {
+        body.innerHTML = `<div class="list-head"><h2>Слушать</h2><button class="btn btn--main btn--sm" id="catPlayAll">▶ Слушать подряд</button></div>`;
+        grid.innerHTML = withAudio.map(s => cardHtml(s)).join("");
+        $("catPlayAll").onclick = () => { startQueue(withAudio.map(s => s.id), 0); openNow(); };
+      }
+      if (textOnly.length) read.innerHTML = `<div class="list-head"><h2>${withAudio.length ? "Почитать" : "Читаем вместе"}</h2>
+        <span class="muted">${withAudio.length ? "скоро с озвучкой" : "озвучка скоро появится"}</span></div>
+        <div class="read-grid">${textOnly.map(s => `<details class="read-card"><summary><span class="read-card__ico">${esc(s.emoji || "📖")}</span>${esc(s.title)}</summary>
+          <div class="read-card__text">${s.text.map(p => `<p>${esc(p)}</p>`).join("")}<p class="muted">${esc(s.author)}</p></div></details>`).join("")}</div>`;
+      has = all.length > 0;
+    } else if (id === "sleep" && window.SleepSounds) {
+      window.SleepSounds.render(body, () => { if (!audio.paused) audio.pause(); });
+      has = true;
+    } else if (id === "riddles") {
+      const list = EXTRA.riddles || [];
+      has = list.length > 0;
+      if (has) {
+        const themes = ["all", ...Object.keys(RTHEME).filter(t => t !== "all" && list.some(r => (r.theme || "other") === t))];
+        const shown = list.filter(r => riddleTheme === "all" || (r.theme || "other") === riddleTheme);
+        body.innerHTML = `<div class="chips">${themes.map(t => `<button class="chip ${t === riddleTheme ? "is-active" : ""}" data-rt="${t}">${RTHEME[t]}</button>`).join("")}</div>
+          <div class="riddle-grid">${shown.map(r => `<div class="riddle" data-id="${esc(r.id)}">
+            <p class="riddle__q">${esc(r.q).replace(/\n/g, "<br>")}</p>
+            <div class="riddle__a" hidden><span class="riddle__emoji">${esc(r.emoji || "")}</span>${esc(r.a)}</div>
+            <div class="riddle__btns"><button class="btn btn--main btn--sm" data-show>Отгадка</button>
+              <button class="btn btn--ghost btn--sm" data-say aria-label="Послушать загадку">🔊</button></div></div>`).join("")}</div>`;
+        body.onclick = e => {
+          const t = e.target.closest("[data-rt]"); if (t) { riddleTheme = t.dataset.rt; renderCatBody("riddles"); return; }
+          const card = e.target.closest(".riddle"); if (!card) return;
+          const r = list.find(x => x.id === card.dataset.id);
+          if (e.target.closest("[data-show]")) {
+            const a = card.querySelector(".riddle__a"); a.hidden = !a.hidden;
+            e.target.closest("[data-show]").textContent = a.hidden ? "Отгадка" : "Спрятать";
+          }
+          if (e.target.closest("[data-say]")) r.audio ? playFx(r.audio) : say(r.q);
+        };
+      }
+    } else if (["alphabet", "numbers", "animals"].includes(id)) {
+      const list = EXTRA[id] || [];
+      has = list.length > 0;
+      if (has) {
+        body.innerHTML = `<div class="abc-grid abc-grid--${id}">${list.map((c, i) => `<button class="abc" data-i="${i}" type="button">
+          ${c.image ? `<img src="${esc(c.image)}" alt="" class="abc__img">` : `<span class="abc__emoji">${esc(c.emoji || "")}</span>`}
+          <span class="abc__label">${esc(c.label)}</span>${id === "animals" ? `<span class="abc__sub">${esc(c.title || "")}</span>` : ""}</button>`).join("")}</div>`;
+        body.onclick = e => { const b = e.target.closest(".abc"); if (b) openCard(id, list, Number(b.dataset.i)); };
+      }
+    } else if (id === "coloring") {
+      const list = EXTRA.coloring || [];
+      has = list.length > 0;
+      if (has) body.innerHTML = `<p class="muted">Нажмите «Распечатать» — откроется лист А4. Или скачайте и распечатайте потом.</p>
+        <div class="color-grid">${list.map(c => {
+          const file = c.file || c.image;
+          return `<div class="color-card">${c.image ? `<img src="${esc(c.image)}" alt="Раскраска: ${esc(c.title)}" loading="lazy">` : `<div class="color-card__ph">${esc(c.emoji || "🎨")}</div>`}
+            <div class="color-card__title">${esc(c.title)}</div>
+            ${file ? `<div class="color-card__btns"><a class="btn btn--main btn--sm" href="${esc(file)}" target="_blank" rel="noopener">🖨 Распечатать</a>
+              <a class="btn btn--ghost btn--sm" href="${esc(file)}" download>⬇ Скачать</a></div>` : ""}</div>`;
+        }).join("")}</div>`;
+    }
+    $("catSoonCard").hidden = has;
+  }
+  function openCard(sec, list, i) {
+    cardSec = sec; cardList = list; cardIdx = i; paintCard(true);
+    $("cardModal").hidden = false; document.body.style.overflow = "hidden";
+  }
+  function paintCard(autoplay) {
+    const c = cardList[cardIdx];
+    $("cmPic").innerHTML = c.image ? `<img src="${esc(c.image)}" alt="">` : esc(c.emoji || "");
+    $("cmLabel").textContent = c.label;
+    $("cmLabel").className = `card-modal__label card-modal__label--${cardSec}`;
+    $("cmTitle").textContent = c.title || "";
+    $("cmText").textContent = c.text || "";
+    $("cmPrev").disabled = cardIdx === 0; $("cmNext").disabled = cardIdx === cardList.length - 1;
+    if (autoplay) playCard_();
+  }
+  function playCard_() {
+    const c = cardList[cardIdx];
+    if (c.audio) playFx(c.audio);
+    else say(cardSec === "animals" ? (c.text || `${c.label}. ${c.title}`) : [c.label, c.title, c.text].filter(Boolean).join(". "));
+  }
+  function closeCard() { $("cardModal").hidden = true; document.body.style.overflow = ""; fx.pause(); try { speechSynthesis.cancel(); } catch {} }
+  $("cmPlay").onclick = playCard_;
+  $("cmPrev").onclick = () => { if (cardIdx > 0) { cardIdx--; paintCard(true); } };
+  $("cmNext").onclick = () => { if (cardIdx < cardList.length - 1) { cardIdx++; paintCard(true); } };
+  $("cmClose").onclick = closeCard;
+  $("cardModal").addEventListener("click", e => { if (e.target.id === "cardModal") closeCard(); });
+  document.addEventListener("keydown", e => {
+    if ($("cardModal").hidden) return;
+    if (e.key === "Escape") closeCard();
+    if (e.key === "ArrowRight") $("cmNext").click();
+    if (e.key === "ArrowLeft") $("cmPrev").click();
+  });
+
   function showCat(id) {
     const c = catById[id];
+    renderCatBody(id);
     $("catTitle").textContent = `${c.emoji} ${c.title}`;
     $("catLead").textContent = c.lead;
     $("catIcon").textContent = c.emoji;

@@ -39,6 +39,8 @@ function clean_story(array $b, array $c, bool $isNew): array {
     $tts = trim((string)($b['tts_title'] ?? ''));
     if ($tts !== '' && $tts !== $s['title']) $s['tts_title'] = mb_substr($tts, 0, 200);
     if (!empty($b['hidden'])) $s['hidden'] = true;
+    $kind = (string)($b['kind'] ?? 'tale');
+    if (isset(KINDS[$kind]) && $kind !== 'tale') $s['kind'] = $kind;
     $i = story_index($c, $s['id']);
     if ($isNew && $i >= 0) throw new UserError('Сказка с таким адресом уже есть — придумайте другой');
     if (!$isNew && $i < 0) throw new UserError('Сказка не найдена');
@@ -48,7 +50,7 @@ function clean_story(array $b, array $c, bool $isNew): array {
 
 // Удалить старый файл озвучки или обложки (только внутри своих папок).
 function drop_file(?string $rel): void {
-    if (!$rel || !preg_match('#^(audio|covers)/[a-z0-9][a-z0-9.-]*\.(mp3|jpg|png|webp)$#', $rel)) return;
+    if (!$rel || !preg_match('#^(audio|covers)/[a-z0-9][a-z0-9.-]*\.(mp3|jpg|png|webp|pdf)$#', $rel)) return;
     $p = SITE_DIR . '/' . $rel;
     if (is_file($p)) @unlink($p);
 }
@@ -66,6 +68,69 @@ function uploaded(): array {
     if ($f['error'] !== UPLOAD_ERR_OK) throw new UserError(upload_error((int)$f['error']));
     if (!is_uploaded_file($f['tmp_name'])) throw new UserError('Файл не загрузился');
     return $f;
+}
+
+
+/* ---------- разделы-карточки: загадки, алфавит, цифры, животные, раскраски ---------- */
+// Поля, которые пишет админка (тексты). Файлы (audio, image, file) ставятся только загрузкой.
+const EXTRA_FIELDS = [
+    'riddles'  => ['q' => 300, 'a' => 120, 'emoji' => 8, 'theme' => 20],
+    'alphabet' => ['label' => 4, 'title' => 120, 'text' => 600, 'emoji' => 8],
+    'numbers'  => ['label' => 4, 'title' => 60, 'text' => 600, 'emoji' => 8],
+    'animals'  => ['label' => 40, 'title' => 60, 'text' => 600, 'emoji' => 8],
+    'coloring' => ['title' => 120, 'emoji' => 8],
+];
+const EXTRA_FILES = ['audio', 'seconds', 'narrator', 'image', 'file'];
+
+function need_section(string $sec): void {
+    if (!isset(EXTRA_FIELDS[$sec])) throw new UserError('Неизвестный раздел');
+}
+
+function clean_extras(string $sec, array $items, array $old): array {
+    $oldById = [];
+    foreach ($old as $o) if (isset($o['id'])) $oldById[$o['id']] = $o;
+    $out = []; $seen = [];
+    foreach ($items as $it) {
+        if (!is_array($it)) continue;
+        $id = (string)($it['id'] ?? '');
+        if (!preg_match('/^[a-z0-9][a-z0-9-]{0,40}$/', $id)) $id = substr($sec, 0, 1) . bin2hex(random_bytes(4));
+        if (isset($seen[$id])) continue;
+        $seen[$id] = true;
+        $row = ['id' => $id];
+        foreach (EXTRA_FIELDS[$sec] as $f => $max) {
+            $v = trim(str_replace("\r", '', (string)($it[$f] ?? '')));
+            if (mb_strlen($v) > $max) throw new UserError("Слишком длинный текст: «" . mb_substr($v, 0, 30) . "…»");
+            if ($f === 'emoji' && preg_match('/[<>&"\']/', $v)) throw new UserError('Значок: только смайлик');
+            if ($v !== '') $row[$f] = $v;
+        }
+        $main = ['riddles' => 'q', 'coloring' => 'title'][$sec] ?? 'label';
+        if (!isset($row[$main])) continue;   // пустые строки пропускаем
+        foreach (EXTRA_FILES as $f) if (isset($oldById[$id][$f])) $row[$f] = $oldById[$id][$f];
+        $out[] = $row;
+    }
+    return $out;
+}
+
+function extra_index(array $c, string $sec, string $id): int {
+    foreach ($c['extras'][$sec] ?? [] as $i => $it) if (($it['id'] ?? '') === $id) return $i;
+    return -1;
+}
+
+// Сохранить файл для карточки и убрать старый
+function set_extra_file(string $sec, string $id, string $field, string $rel, array $extra = []): array {
+    $old = null;
+    try {
+        $c = content_update(function ($c) use ($sec, $id, $field, $rel, $extra, &$old) {
+            $i = extra_index($c, $sec, $id);
+            if ($i < 0) throw new UserError('Карточка не найдена — сначала сохраните раздел');
+            $old = $c['extras'][$sec][$i][$field] ?? null;
+            $c['extras'][$sec][$i][$field] = $rel;
+            foreach ($extra as $k => $v) $c['extras'][$sec][$i][$k] = $v;
+            return $c;
+        });
+    } catch (Throwable $e) { drop_file($rel); throw $e; }
+    if ($old !== $rel) drop_file($old);
+    return $c;
 }
 
 function day_now(): int { return (int)floor(time() / 86400); }
@@ -97,7 +162,7 @@ try {
                 'content' => $c, 'plays' => $plays, 'plays_by_day' => $byDay,
                 'users' => ['total' => $users, 'week' => (int)$users7->fetchColumn()],
                 'minimax' => key_ok($key), 'yandex' => key_ok((string)(cfg()['yandex']['key'] ?? '')),
-                'voices' => VOICES, 'voice' => voice_settings($c),
+                'voices' => VOICES, 'voice' => voice_settings($c), 'kinds' => KINDS, 'sections' => EXTRA_SECTIONS,
                 'upload_max' => ini_get('upload_max_filesize'), 'post_max' => ini_get('post_max_size'),
                 'writable' => is_writable(SITE_DIR . '/js') && is_writable(SITE_DIR . '/audio') && is_writable(SITE_DIR . '/skazka'),
                 'metrika_id' => 114192297,
@@ -271,6 +336,101 @@ try {
                 return $c;
             });
             drop_file($old);
+            out(['ok' => true, 'content' => $c]);
+        }
+
+        case 'save_extras': {
+            require_post();
+            $b = body();
+            $sec = (string)($b['section'] ?? '');
+            need_section($sec);
+            $c = content_update(function ($c) use ($sec, $b) {
+                $old = $c['extras'][$sec] ?? [];
+                $new = clean_extras($sec, (array)($b['items'] ?? []), $old);
+                $keep = array_column($new, 'id');
+                foreach ($old as $o) {   // удалённые карточки — удалить и их файлы
+                    if (!in_array($o['id'] ?? '', $keep, true)) foreach (['audio', 'image', 'file'] as $f) drop_file($o[$f] ?? null);
+                }
+                $c['extras'][$sec] = $new;
+                return $c;
+            });
+            out(['ok' => true, 'content' => $c]);
+        }
+
+        case 'upload_extra': {   // файл для карточки: audio (mp3), image (картинка), file (раскраска для печати: pdf/картинка)
+            require_post();
+            $sec = (string)($_POST['section'] ?? '');
+            $id = (string)($_POST['id'] ?? '');
+            $field = (string)($_POST['field'] ?? '');
+            need_section($sec);
+            if (!preg_match('/^[a-z0-9][a-z0-9-]{0,40}$/', $id)) throw new UserError('Неверная карточка');
+            $f = uploaded();
+            $stamp = date('YmdHis');
+            if ($field === 'audio') {
+                $sec2 = (float)($_POST['seconds'] ?? 0);
+                $head = (string)file_get_contents($f['tmp_name'], false, null, 0, 3);
+                if ($head !== 'ID3' && !(strlen($head) >= 2 && ord($head[0]) === 0xFF && (ord($head[1]) & 0xE0) === 0xE0)) throw new UserError('Нужен файл MP3');
+                $rel = "audio/x-$sec-$id-$stamp.mp3";
+                $extra = ['seconds' => max(1, (int)round($sec2)), 'narrator' => in_array($_POST['narrator'] ?? '', ['live', 'google'], true) ? $_POST['narrator'] : 'live'];
+            } elseif ($field === 'image' || $field === 'file') {
+                if ($f['size'] > 15 * 1024 * 1024) throw new UserError('Файл больше 15 МБ — уменьшите его');
+                $head = (string)file_get_contents($f['tmp_name'], false, null, 0, 5);
+                if ($field === 'file' && $head === '%PDF-') $ext = 'pdf';
+                else {
+                    $info = @getimagesize($f['tmp_name']);
+                    $ext = [IMAGETYPE_JPEG => 'jpg', IMAGETYPE_PNG => 'png', IMAGETYPE_WEBP => 'webp'][$info[2] ?? 0] ?? null;
+                    if (!$ext) throw new UserError($field === 'file' ? 'Нужен PDF или картинка JPG/PNG' : 'Нужна картинка JPG, PNG или WEBP');
+                }
+                $rel = "covers/x-$sec-$id-$field-$stamp.$ext";
+                $extra = [];
+            } else throw new UserError('Неизвестный тип файла');
+            if (!is_dir(dirname(SITE_DIR . "/$rel"))) mkdir(dirname(SITE_DIR . "/$rel"), 0755, true);
+            if (!move_uploaded_file($f['tmp_name'], SITE_DIR . "/$rel")) throw new UserError('Не удалось сохранить файл');
+            @chmod(SITE_DIR . "/$rel", 0644);
+            $c = set_extra_file($sec, $id, $field, $rel, $extra);
+            out(['ok' => true, 'content' => $c]);
+        }
+
+        case 'remove_extra_file': {
+            require_post();
+            $b = body();
+            $sec = (string)($b['section'] ?? ''); $id = (string)($b['id'] ?? ''); $field = (string)($b['field'] ?? '');
+            need_section($sec);
+            if (!in_array($field, ['audio', 'image', 'file'], true)) throw new UserError('Неизвестный файл');
+            $old = null;
+            $c = content_update(function ($c) use ($sec, $id, $field, &$old) {
+                $i = extra_index($c, $sec, $id);
+                if ($i < 0) throw new UserError('Карточка не найдена');
+                $old = $c['extras'][$sec][$i][$field] ?? null;
+                unset($c['extras'][$sec][$i][$field]);
+                if ($field === 'audio') unset($c['extras'][$sec][$i]['seconds'], $c['extras'][$sec][$i]['narrator']);
+                return $c;
+            });
+            drop_file($old);
+            out(['ok' => true, 'content' => $c]);
+        }
+
+        case 'voice_extra': {   // озвучить карточку выбранным голосом
+            require_post();
+            rate_limit('voice', 120, 3600);
+            $b = body();
+            $sec = (string)($b['section'] ?? ''); $id = (string)($b['id'] ?? '');
+            need_section($sec);
+            $c = content_load();
+            $i = extra_index($c, $sec, $id);
+            if ($i < 0) throw new UserError('Карточка не найдена — сначала сохраните раздел');
+            $it = $c['extras'][$sec][$i];
+            $text = match ($sec) {
+                'riddles' => $it['q'] ?? '',
+                'animals' => trim(($it['text'] ?? '') !== '' ? $it['text'] : ($it['label'] ?? '') . '. ' . ($it['title'] ?? '')),
+                default => trim(($it['label'] ?? '') . '. ' . ($it['title'] ?? '') . '. ' . ($it['text'] ?? '')),
+            };
+            @set_time_limit(300);
+            [$audio, $seconds, $narrator] = synth_text($text, $c);
+            if ($audio === '') throw new UserError('Сервис озвучки вернул пустую запись');
+            $rel = "audio/x-$sec-$id-" . date('YmdHis') . '.mp3';
+            write_atomic(SITE_DIR . "/$rel", $audio);
+            $c = set_extra_file($sec, $id, 'audio', $rel, ['seconds' => max(1, (int)round($seconds)), 'narrator' => $narrator]);
             out(['ok' => true, 'content' => $c]);
         }
 

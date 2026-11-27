@@ -127,14 +127,145 @@
   }
   $("tabs").addEventListener("click", e => { const b = e.target.closest("button[data-tab]"); if (b) openTab(b.dataset.tab); });
 
-  function renderAll() { renderTales(); renderCols(); renderVoices(); renderStress(); renderStats(); renderSite(); }
+  function renderAll() { renderKinds(); renderTales(); renderSections(); renderCols(); renderVoices(); renderStress(); renderStats(); renderSite(); }
+
+  /* ---------- виды записей (фильтр на вкладке «Сказки и аудио») ---------- */
+  let kindFilter = "all";
+  function renderKinds() {
+    const kinds = { all: "Все", ...(S.kinds || {}) };
+    const n = k => k === "all" ? S.content.stories.length : S.content.stories.filter(s => (s.kind || "tale") === k).length;
+    $("kindPick").innerHTML = Object.entries(kinds).map(([k, v]) =>
+      `<button type="button" class="chip-btn ${kindFilter === k ? "is-on" : ""}" data-k="${k}">${esc(v)} <small>${n(k)}</small></button>`).join("");
+  }
+  $("kindPick").addEventListener("click", e => {
+    const b = e.target.closest("[data-k]"); if (!b) return;
+    kindFilter = b.dataset.k; renderKinds(); renderTales();
+  });
+
+  /* ---------- разделы-карточки: загадки, алфавит, цифры, животные, раскраски ---------- */
+  const SEC = {
+    riddles: { title: "Загадки", hint: "Загадка и отгадка. На сайте отгадка открывается по кнопке. Озвучивается только сама загадка.",
+      fields: [["q", "Загадка", "area"], ["a", "Отгадка"], ["emoji", "Значок", "emoji"],
+        ["theme", "Тема", "select", { animals: "Животные", nature: "Природа", garden: "Огород и лес", home: "Дом и вещи", other: "Разное" }]],
+      files: ["audio"], blank: { theme: "other", emoji: "❓" } },
+    alphabet: { title: "Алфавит", hint: "Буква, слова на эту букву и короткий стишок. На сайте ребёнок нажимает на букву — она показывается крупно и озвучивается.",
+      fields: [["label", "Буква", "short"], ["title", "Слова"], ["text", "Стишок", "area"], ["emoji", "Значок", "emoji"]], files: ["audio", "image"], blank: { emoji: "🔤" } },
+    numbers: { title: "Цифры", hint: "Цифра, как она называется и короткая фраза или стишок. Нажали на цифру — она показывается крупно и озвучивается.",
+      fields: [["label", "Цифра", "short"], ["title", "Слово"], ["text", "Фраза или стишок", "area"], ["emoji", "Значок", "emoji"]], files: ["audio", "image"], blank: { emoji: "🔢" } },
+    animals: { title: "Голоса животных", hint: "Животное, как оно говорит, и короткий рассказ. Лучше всего — загрузить настоящий звук животного (MP3/WAV) или озвучить рассказ.",
+      fields: [["label", "Животное"], ["title", "Как говорит"], ["text", "Рассказ", "area"], ["emoji", "Значок", "emoji"]], files: ["audio", "image"], blank: { emoji: "🐾" } },
+    coloring: { title: "Раскраски", hint: "Название, картинка для показа на сайте и файл для печати на листе А4 (PDF или картинка). Если файла для печати нет — печатается сама картинка.",
+      fields: [["title", "Название"], ["emoji", "Значок", "emoji"]], files: ["image", "file"], blank: { emoji: "🎨" } },
+  };
+  const FILE_LABEL = { audio: "Озвучка", image: "Картинка", file: "Файл для печати" };
+  let sec = "riddles", secItems = [], secDirty = false;
+  function renderSections() {
+    $("secPick").innerHTML = Object.entries(SEC).map(([k, v]) =>
+      `<button type="button" class="chip-btn ${sec === k ? "is-on" : ""}" data-s="${k}">${esc(v.title)} <small>${(S.content.extras?.[k] || []).length}</small></button>`).join("");
+    if (!secDirty) secItems = JSON.parse(JSON.stringify(S.content.extras?.[sec] || []));
+    paintSection();
+  }
+  function paintSection() {
+    const d = SEC[sec];
+    $("secTitle").textContent = d.title;
+    $("secHint").textContent = d.hint + " После правок нажмите «Сохранить раздел». Файлы и озвучку можно добавлять к уже сохранённым карточкам.";
+    const saved = id => (S.content.extras?.[sec] || []).find(x => x.id === id);
+    $("secList").innerHTML = secItems.map((it, i) => {
+      const sv = it.id && saved(it.id);
+      const inputs = d.fields.map(([f, label, type, opts]) => {
+        const v = esc(it[f] || "");
+        if (type === "area") return `<label class="fld sec-f sec-f--wide"><span>${label}</span><textarea data-f="${f}" rows="2">${v}</textarea></label>`;
+        if (type === "select") return `<label class="fld sec-f"><span>${label}</span><select data-f="${f}">${Object.entries(opts).map(([k, t]) => `<option value="${k}" ${it[f] === k ? "selected" : ""}>${t}</option>`).join("")}</select></label>`;
+        return `<label class="fld sec-f ${type === "emoji" || type === "short" ? "sec-f--tiny" : ""}"><span>${label}</span><input data-f="${f}" value="${v}" ${type === "emoji" ? 'class="emoji-in"' : ""}></label>`;
+      }).join("");
+      const files = d.files.map(ff => {
+        if (!sv) return "";
+        const has = sv[ff];
+        const media = ff === "audio" ? (has ? `<audio controls preload="none" src="../${esc(has)}"></audio>` : "")
+          : (has ? (/\.pdf$/.test(has) ? `<a href="../${esc(has)}" target="_blank" rel="noopener">📄 открыть PDF</a>` : `<img src="../${esc(has)}" alt="" class="sec-img">`) : "");
+        return `<div class="sec-file"><b>${FILE_LABEL[ff]}:</b> ${has ? "" : '<span class="muted">нет</span>'} ${media}
+          <label class="btn btn--ghost btn--sm">⬆ Загрузить<input type="file" hidden data-up="${ff}" accept="${ff === "audio" ? "audio/*,.wav,.mp3" : ff === "file" ? "application/pdf,image/*" : "image/*"}" ${ff === "audio" ? "multiple" : ""}></label>
+          ${ff === "audio" ? `<button class="btn btn--ghost btn--sm" type="button" data-voice ${voiceReady() ? "" : "disabled"}>🎙 Озвучить: ${esc(voiceName(S.voice))}</button>` : ""}
+          ${has ? `<button class="btn btn--ghost btn--sm btn--danger" type="button" data-rm="${ff}">Убрать</button>` : ""}</div>`;
+      }).join("");
+      return `<div class="item sec-item" data-i="${i}">
+        <div class="sec-emoji">${esc(it.emoji || "•")}</div>
+        <div class="sec-body"><div class="sec-fields">${inputs}</div>
+          ${sv ? files : '<p class="hint" style="margin:0">Сохраните раздел — потом можно будет добавить озвучку и картинки.</p>'}</div>
+        <div class="item__acts sec-acts">
+          <button class="icon-btn" data-mv="-1" ${i === 0 ? "disabled" : ""} aria-label="Выше">↑</button>
+          <button class="icon-btn" data-mv="1" ${i === secItems.length - 1 ? "disabled" : ""} aria-label="Ниже">↓</button>
+          <button class="icon-btn" data-del aria-label="Удалить">🗑</button>
+        </div></div>`;
+    }).join("") || '<div class="empty">Пока пусто — нажмите «＋ Добавить»</div>';
+  }
+  $("secPick").addEventListener("click", async e => {
+    const b = e.target.closest("[data-s]"); if (!b || b.dataset.s === sec) return;
+    if (secDirty && !(await ask("Перейти без сохранения?", "Изменения в этом разделе пропадут.", "Перейти"))) return;
+    sec = b.dataset.s; secDirty = false; renderSections();
+  });
+  $("secList").addEventListener("input", e => {
+    const row = e.target.closest("[data-i]"); const f = e.target.dataset.f; if (!row || !f) return;
+    secItems[row.dataset.i][f] = e.target.value; secDirty = true;
+    if (f === "emoji") row.querySelector(".sec-emoji").textContent = e.target.value || "•";
+  });
+  $("secList").addEventListener("change", async e => {
+    const row = e.target.closest("[data-i]");
+    if (e.target.dataset.f && e.target.tagName === "SELECT") { secItems[row.dataset.i][e.target.dataset.f] = e.target.value; secDirty = true; }
+    const ff = e.target.dataset.up; if (!ff || !e.target.files.length) return;
+    if (secDirty) { toast("Сначала сохраните раздел", true); e.target.value = ""; return; }
+    const it = secItems[row.dataset.i];
+    const files = [...e.target.files].sort((x, y) => x.name.localeCompare(y.name, "ru", { numeric: true }));
+    e.target.value = "";
+    let file = files[0], fields = { section: sec, id: it.id, field: ff };
+    if (ff === "audio") {
+      if (files.length === 1 && /\.mp3$/i.test(file.name)) fields.seconds = await durationOf(file);
+      else {
+        const res = await run("Перевожу запись в MP3…", () => toMp3(files, it.id));
+        if (!res) return;
+        file = res.file; fields.seconds = res.seconds; fields.narrator = "google";
+      }
+    }
+    const r = await run("Загружаю…", () => upload("upload_extra", fields, file));
+    if (r) { setContent(r.content); toast("Загружено"); }
+  });
+  $("secList").addEventListener("click", async e => {
+    const row = e.target.closest("[data-i]"); if (!row) return;
+    const i = Number(row.dataset.i), it = secItems[i];
+    if (e.target.closest("[data-mv]")) { const j = i + Number(e.target.closest("[data-mv]").dataset.mv); [secItems[i], secItems[j]] = [secItems[j], secItems[i]]; secDirty = true; paintSection(); }
+    if (e.target.closest("[data-del]")) {
+      if (!(await ask("Удалить карточку?", "Карточка и её файлы удалятся после «Сохранить раздел».", "Удалить"))) return;
+      secItems.splice(i, 1); secDirty = true; paintSection();
+    }
+    const rm = e.target.closest("[data-rm]");
+    if (rm) {
+      if (!(await ask("Убрать файл?", "Файл будет удалён с сайта.", "Убрать"))) return;
+      const r = await run("Убираю…", () => admin("remove_extra_file", { section: sec, id: it.id, field: rm.dataset.rm }));
+      if (r) setContent(r.content);
+    }
+    if (e.target.closest("[data-voice]")) {
+      if (secDirty) { toast("Сначала сохраните раздел", true); return; }
+      if (it.audio && !(await ask("Переозвучить?", "Старая запись будет заменена.", "Озвучить"))) return;
+      const r = await run(`Озвучиваю: ${voiceName(S.voice)}…`, () => admin("voice_extra", { section: sec, id: it.id }));
+      if (r) { setContent(r.content); toast("Озвучено"); }
+    }
+  });
+  $("secAdd").onclick = () => {
+    secItems.push({ id: "", ...SEC[sec].blank }); secDirty = true; paintSection();
+    const last = $("secList").lastElementChild; last.scrollIntoView({ block: "center" }); last.querySelector("[data-f]")?.focus();
+  };
+  $("secSave").onclick = async () => {
+    const r = await run("Сохраняю раздел…", () => admin("save_extras", { section: sec, items: secItems }));
+    if (r) { secDirty = false; setContent(r.content); toast(`Раздел «${SEC[sec].title}» сохранён`); }
+  };
+  window.addEventListener("beforeunload", e => { if (secDirty) { e.preventDefault(); e.returnValue = ""; } });
 
   /* ---------- сказки: список ---------- */
   function audioOf(id) { return S.content.audio[id]; }
   function renderTales() {
     const q = $("talesSearch").value.trim().toLowerCase().replace(/ё/g, "е");
     const all = S.content.stories;
-    const list = all.filter(s => !q || s.title.toLowerCase().replace(/ё/g, "е").includes(q));
+    const list = all.filter(s => (kindFilter === "all" || (s.kind || "tale") === kindFilter) && (!q || s.title.toLowerCase().replace(/ё/g, "е").includes(q)));
     const live = all.filter(s => !s.hidden && audioOf(s.id)).length;
     $("talesCount").textContent = `· ${all.length}, на сайте ${live}`;
     $("talesList").innerHTML = list.map(s => {
@@ -146,7 +277,7 @@
       return `<div class="item ${s.hidden || !a ? "is-hidden" : ""}" data-id="${esc(s.id)}">
         <div class="thumb ${esc(s.bg)}${coverStyle(s)}">${coverInner(s)}</div>
         <div class="item__main">
-          <div class="item__title">${esc(s.title)}${badges}</div>
+          <div class="item__title">${esc(s.title)}${(s.kind || "tale") !== "tale" ? ` <span class="badge badge--kind">${esc((S.kinds || {})[s.kind] || s.kind)}</span>` : ""}${badges}</div>
           <div class="item__meta">${esc(s.author)}${a ? ` · ${mins(a.seconds)} · ${src}` : ""} · включали за 30 дней: ${p.d30 || 0}</div>
         </div>
         <div class="item__acts">
@@ -172,7 +303,11 @@
     }
     openEditor(S.content.stories.find(s => s.id === id), false);
   });
-  $("newTaleBtn").onclick = () => openEditor({ id: "", title: "", author: "Русская народная сказка", emoji: "📖", bg: "bg-5", tags: ["all"].slice(1), text: [], hidden: true }, true);
+  $("newTaleBtn").onclick = () => {
+    const kind = kindFilter === "all" ? "tale" : kindFilter;
+    const author = { tale: "Русская народная сказка", fable: "Иван Крылов", lullaby: "Народная колыбельная", sleep: "Сказочный домик", rhyme: "Народная потешка" }[kind];
+    openEditor({ id: "", title: "", author, emoji: "📖", bg: "bg-5", tags: [], text: [], hidden: true, kind }, true);
+  };
 
   /* ---------- сказки: карточка ---------- */
   const F = () => $("taleForm");
@@ -182,6 +317,7 @@
     $("edTitle").textContent = isNew ? "Новая сказка" : s.title;
     f.title.value = s.title; f.id.value = s.id; f.author.value = s.author; f.tts_title.value = s.tts_title || "";
     f.emoji.value = s.emoji || "📖"; f.visible.checked = !s.hidden;
+    $("kindSel").innerHTML = Object.entries(S.kinds || { tale: "Сказка" }).map(([k, v]) => `<option value="${k}" ${(s.kind || "tale") === k ? "selected" : ""}>${esc(v)}</option>`).join("");
     f.text.value = (s.text || []).join("\n\n");
     f.id.readOnly = !isNew;
     $("idNote").textContent = isNew ? "Подставляется из названия. После сохранения менять нельзя." : "Адрес менять нельзя — на него ведут ссылки и поиск.";
@@ -265,7 +401,7 @@
       emoji: f.emoji.value.trim() || "📖", bg: ed.story.bg,
       tags: [...$("tagPick").querySelectorAll("input:checked")].map(i => i.value),
       text: f.text.value.replace(/\r/g, "").split(/\n[ \t]*\n+/).map(p => p.trim()).filter(Boolean),
-      tts_title: f.tts_title.value.trim(), hidden: !f.visible.checked,
+      tts_title: f.tts_title.value.trim(), hidden: !f.visible.checked, kind: f.kind.value,
     };
   }
   async function saveTale(quiet) {
@@ -367,7 +503,7 @@
     });
   }
   // Файлы (WAV/MP3/…) → один моно MP3 64 кбит/с; между частями 0,8 с тишины
-  async function toMp3(files) {
+  async function toMp3(files, name) {
     await loadLame();
     const ctx = new (window.AudioContext || window.webkitAudioContext)();
     const bufs = [];
@@ -400,7 +536,7 @@
       if (i % (1152 * 400) === 0) await new Promise(r => setTimeout(r));   // не замораживать страницу
     }
     const end = enc.flush(); if (end.length) out.push(new Uint8Array(end));
-    return { file: new File(out, `${ed.story.id}.mp3`, { type: "audio/mpeg" }), seconds: pcm.length / rate };
+    return { file: new File(out, `${name || ed.story.id}.mp3`, { type: "audio/mpeg" }), seconds: pcm.length / rate };
   }
   function durationOf(file) {
     return new Promise(resolve => {

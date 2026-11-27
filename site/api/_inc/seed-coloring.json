@@ -1,0 +1,142 @@
+[
+ {
+  "id": "c-sun",
+  "title": "Солнышко",
+  "emoji": "☀️",
+  "image": "coloring/sun.png",
+  "file": "coloring/sun.pdf"
+ },
+ {
+  "id": "c-house",
+  "title": "Домик",
+  "emoji": "🏠",
+  "image": "coloring/house.png",
+  "file": "coloring/house.pdf"
+ },
+ {
+  "id": "c-fish",
+  "title": "Рыбка",
+  "emoji": "🐟",
+  "image": "coloring/fish.png",
+  "file": "coloring/fish.pdf"
+ },
+ {
+  "id": "c-kolobok",
+  "title": "Колобок",
+  "emoji": "🟡",
+  "image": "coloring/kolobok.png",
+  "file": "coloring/kolobok.pdf"
+ },
+ {
+  "id": "c-mushroom",
+  "title": "Грибок",
+  "emoji": "🍄",
+  "image": "coloring/mushroom.png",
+  "file": "coloring/mushroom.pdf"
+ },
+ {
+  "id": "c-tree",
+  "title": "Ёлочка",
+  "emoji": "🎄",
+  "image": "coloring/tree.png",
+  "file": "coloring/tree.pdf"
+ },
+ {
+  "id": "c-car",
+  "title": "Машинка",
+  "emoji": "🚗",
+  "image": "coloring/car.png",
+  "file": "coloring/car.pdf"
+ },
+ {
+  "id": "c-boat",
+  "title": "Кораблик",
+  "emoji": "⛵",
+  "image": "coloring/boat.png",
+  "file": "coloring/boat.pdf"
+ },
+ {
+  "id": "c-butterfly",
+  "title": "Бабочка",
+  "emoji": "🦋",
+  "image": "coloring/butterfly.png",
+  "file": "coloring/butterfly.pdf"
+ },
+ {
+  "id": "c-flower",
+  "title": "Цветок",
+  "emoji": "🌼",
+  "image": "coloring/flower.png",
+  "file": "coloring/flower.pdf"
+ },
+ {
+  "id": "c-apple",
+  "title": "Яблочко",
+  "emoji": "🍎",
+  "image": "coloring/apple.png",
+  "file": "coloring/apple.pdf"
+ },
+ {
+  "id": "c-cat",
+  "title": "Котик",
+  "emoji": "🐱",
+  "image": "coloring/cat.png",
+  "file": "coloring/cat.pdf"
+ },
+ {
+  "id": "c-bunny",
+  "title": "Зайчик",
+  "emoji": "🐰",
+  "image": "coloring/bunny.png",
+  "file": "coloring/bunny.pdf"
+ },
+ {
+  "id": "c-snail",
+  "title": "Улитка",
+  "emoji": "🐌",
+  "image": "coloring/snail.png",
+  "file": "coloring/snail.pdf"
+ },
+ {
+  "id": "c-bear",
+  "title": "Мишка",
+  "emoji": "🐻",
+  "image": "coloring/bear.png",
+  "file": "coloring/bear.pdf"
+ },
+ {
+  "id": "c-rainbow",
+  "title": "Радуга",
+  "emoji": "🌈",
+  "image": "coloring/rainbow.png",
+  "file": "coloring/rainbow.pdf"
+ },
+ {
+  "id": "c-balloons",
+  "title": "Воздушные шарики",
+  "emoji": "🎈",
+  "image": "coloring/balloons.png",
+  "file": "coloring/balloons.pdf"
+ },
+ {
+  "id": "c-rocket",
+  "title": "Ракета",
+  "emoji": "🚀",
+  "image": "coloring/rocket.png",
+  "file": "coloring/rocket.pdf"
+ },
+ {
+  "id": "c-ladybug",
+  "title": "Божья коровка",
+  "emoji": "🐞",
+  "image": "coloring/ladybug.png",
+  "file": "coloring/ladybug.pdf"
+ },
+ {
+  "id": "c-owl",
+  "title": "Совушка",
+  "emoji": "🦉",
+  "image": "coloring/owl.png",
+  "file": "coloring/owl.pdf"
+ }
+]

@@ -14,13 +14,45 @@ const BG_LIST = ['bg-1', 'bg-2', 'bg-3', 'bg-4', 'bg-5', 'bg-6'];
 function content_load(): array {
     if (is_file(CONTENT_FILE)) {
         $c = json_decode((string)file_get_contents(CONTENT_FILE), true);
-        if (is_array($c) && isset($c['stories'])) return $c;
+        if (is_array($c) && isset($c['stories'])) return content_seed($c);
         throw new RuntimeException('Файл данных сказок повреждён (api/data/content.json)');
     }
     $c = content_import();
     content_save($c, false);
+    return content_seed($c);
+}
+
+// Новые разделы (басни, загадки) приходят с обновлением кода в api/_inc/seed-*.json — добавляем их один раз.
+function content_seed(array $c): array {
+    $changed = false;
+    $seed = fn($name) => is_file(__DIR__ . "/seed-$name.json") ? (array)json_decode((string)file_get_contents(__DIR__ . "/seed-$name.json"), true) : [];
+    foreach (['fables', 'rhymes', 'lullabies'] as $name) {   // басни, потешки, колыбельные — добавляются один раз
+        if (!empty($c['seeded'][$name])) continue;
+        $have = array_column($c['stories'], 'id');
+        foreach ($seed($name) as $f) if (is_array($f) && !in_array($f['id'] ?? '', $have, true)) $c['stories'][] = $f;
+        $c['seeded'][$name] = true; $changed = true;
+    }
+    if (isset($c['riddles']) && !isset($c['extras']['riddles'])) { $c['extras']['riddles'] = $c['riddles']; }
+    unset($c['riddles']);
+    foreach (array_keys(EXTRA_SECTIONS) as $sec) {
+        if (!isset($c['extras'][$sec])) {
+            $c['extras'][$sec] = array_values(array_filter($seed($sec), 'is_array'));
+            $changed = true;
+        }
+    }
+    if ($changed && is_dir(dirname(CONTENT_FILE))) content_save($c, false);
     return $c;
 }
+
+// Виды аудио-записей (раздел сайта): сказки, басни, колыбельные, звуки для сна, потешки и стихи
+const KINDS = ['tale' => 'Сказка', 'fable' => 'Басня', 'lullaby' => 'Колыбельная', 'sleep' => 'Звуки для сна', 'rhyme' => 'Потешка / стих'];
+// Разделы-карточки: загадки, алфавит, цифры, голоса животных, раскраски
+const EXTRA_SECTIONS = ['riddles' => 'Загадки', 'alphabet' => 'Алфавит', 'numbers' => 'Цифры', 'animals' => 'Голоса животных', 'coloring' => 'Раскраски'];
+// Слова для страниц: [Заголовок, «слушать …», подпись]
+const KIND_WORDS = ['tale' => ['Аудиосказка', 'аудиосказку', 'аудиосказка', 'Слушать сказку'],
+    'fable' => ['Басня', 'басню', 'басня', 'Слушать басню'], 'lullaby' => ['Колыбельная', 'колыбельную', 'колыбельная', 'Слушать колыбельную'],
+    'sleep' => ['Звуки для сна', 'звуки для сна', 'звуки для сна', 'Включить'], 'rhyme' => ['Стихи для детей', 'стихи', 'стихи для детей', 'Слушать']];
+function kind_of(array $s): string { return isset(KINDS[$s['kind'] ?? '']) ? $s['kind'] : 'tale'; }
 
 // Первый запуск: берём то, что уже лежит на сайте (js/data.js, audio/manifest.js, словарь ударений).
 function content_import(): array {
@@ -331,6 +363,27 @@ function synth_story(array $story, array $c): array {
     return [$audio, $seconds, $chars, 'minimax'];
 }
 
+// Озвучить короткий текст выбранным голосом (загадка, буква, цифра, животное): [mp3, секунды, narrator]
+function synth_text(string $text, array $c): array {
+    $v = voice_settings($c);
+    $stress = $c['stress'] ?? [];
+    $text = trim(preg_replace('/\s*\n\s*/u', '. ', trim($text)));
+    if ($text === '') throw new UserError('Нечего озвучивать — заполните текст');
+    if ($v['provider'] === 'yandex') {
+        $audio = '';
+        foreach (yandex_chunks(['title' => '', 'author' => '', 'text' => [$text]], $stress) as $i => $chunk) {
+            $chunk = trim(preg_replace('/^sil<\[\d+\]>\s*/', '', $chunk));
+            if ($chunk === '' || $chunk === '.') continue;
+            $audio .= yandex_synth($chunk, $v);
+        }
+        return [$audio, mp3_seconds($audio), 'yandex'];
+    }
+    $mm = cfg()['minimax'] ?? [];
+    if (!key_ok($mm['key'] ?? null)) throw new UserError('Ключ MiniMax не настроен (config.local.php → minimax → key).');
+    [$audio, $sec] = minimax_synth(apply_stress($text, $stress), array_merge($mm, ['voice' => $v['voice'], 'speed' => $v['speed']]));
+    return [$audio, $sec ?: mp3_seconds($audio), 'minimax'];
+}
+
 // Короткая проба голоса (не сохраняется)
 function synth_sample(string $text, array $v, array $stress): string {
     $text = mb_substr(trim($text), 0, 400);
@@ -378,7 +431,8 @@ function site_build(array $c): array {
         . "   Этот файл собирает админка сайта (/admin/) — правьте сказки там.\n"
         . "   Блок STORIES записан в формате JSON. tags — id подборок из COLLECTIONS. */\n\n"
         . 'const COLLECTIONS = ' . jenc($c['collections']) . ";\n\n"
-        . 'const STORIES = ' . jenc($stories) . ";\n// END STORIES\n";
+        . 'const STORIES = ' . jenc($stories) . ";\n// END STORIES\n\n"
+        . "/* Разделы-карточки: загадки, алфавит, цифры, животные, раскраски (правятся в админке) */\nconst EXTRAS = " . jenc((object)($c['extras'] ?? [])) . ";\n";
     write_atomic(SITE_DIR . '/js/data.js', $js);
     $pub_audio = [];
     foreach ($stories as $s) if (isset($audio[$s['id']])) $pub_audio[$s['id']] = $audio[$s['id']];
@@ -405,15 +459,18 @@ function site_build(array $c): array {
         $cut = mb_substr($plain, 0, 120);
         $cut = mb_strrpos($cut, ' ') !== false ? mb_substr($cut, 0, mb_strrpos($cut, ' ')) : $cut;
         $folk = preg_match('/^(Русская|Украинская)/u', $s['author']);
-        $desc = "Аудиосказка «{$s['title']}» (" . ($folk ? mb_strtolower($s['author']) : $s['author']) . ') — слушать онлайн бесплатно'
+        $fable = kind_of($s) !== 'tale';
+        [$kw1, $kw2, $kw3, $listen] = KIND_WORDS[kind_of($s)];
+        $desc = "$kw1 «{$s['title']}» (" . ($folk ? mb_strtolower($s['author']) : $s['author']) . ') — слушать онлайн бесплатно'
               . ($m_ ? ", $m_ мин" : '') . '. ' . $cut . '…';
         $tags = '';
         foreach ($s['tags'] as $t) if (isset($cols[$t])) $tags .= '<span class="chip">' . h($cols[$t]['emoji']) . ' ' . h($cols[$t]['title']) . '</span>';
         $text = '';
         foreach ($s['text'] as $p) $text .= '<p>' . h($p) . '</p>';
-        $others = array_values(array_filter($tales, fn($o) => $o['id'] !== $sid && array_intersect($o['tags'], $s['tags'])));
+        $same = array_values(array_filter($tales, fn($o) => kind_of($o) === kind_of($s)));
+        $others = array_values(array_filter($same, fn($o) => $o['id'] !== $sid && ($fable || array_intersect($o['tags'], $s['tags']))));
         $others = array_slice($others, 0, 3);
-        foreach ($tales as $o) {
+        foreach ($same as $o) {
             if (count($others) >= 3) break;
             if ($o['id'] !== $sid && !in_array($o, $others, true)) $others[] = $o;
         }
@@ -444,10 +501,10 @@ function site_build(array $c): array {
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#17153a">
-  <title>$title — слушать аудиосказку онлайн | Сказочный домик</title>
+  <title>$title — слушать $kw2 онлайн | Сказочный домик</title>
   <meta name="description" content="@@DESC@@">
   {$canonical}<meta property="og:type" content="article">
-  <meta property="og:title" content="$title — аудиосказка | Сказочный домик">
+  <meta property="og:title" content="$title — $kw3 | Сказочный домик">
   <meta property="og:description" content="@@DESC@@">
   {$og_url}{$og_img}<link rel="manifest" href="../manifest.webmanifest">
   <link rel="icon" href="../icons/favicon.png" type="image/png">
@@ -504,7 +561,7 @@ $metrika
       <div class="tale__listen">
         <a class="btn btn--main" href="../#$sid">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>
-          Слушать сказку
+          $listen
         </a>
       </div>
       <div class="tale__tags">$tags</div>
@@ -524,7 +581,7 @@ HTML;
         $page = strtr($page, [
             '@@DESC@@' => h($desc),
             '@@COVER@@' => cover_html($s, 'tale__cover', '../'),
-            '@@META@@' => h($s['author']) . ($m_ ? " · $m_ мин" : '') . ' · аудиосказка',
+            '@@META@@' => h($s['author']) . ($m_ ? " · $m_ мин" : '') . " · $kw3",
         ]);
         write_atomic("$dir/$sid.html", $page);
     }
