@@ -79,7 +79,14 @@ def main():
     elif cmd == "check":
         from direct_api import v5, LAST_UNITS  # noqa
         import direct_api
-        res = v5("campaigns", "get", {"SelectionCriteria": {}, "FieldNames": ["Id", "Name", "Type", "State"]})
+        try:
+            res = v5("campaigns", "get", {"SelectionCriteria": {}, "FieldNames": ["Id", "Name", "Type", "State"]})
+        except RuntimeError as e:
+            if ": 58 " in str(e):
+                print("Токен работает, но заявка на доступ к API ещё не одобрена (ошибка 58). "
+                      "Статус: direct.yandex.ru → Инструменты → API → «Мои заявки».")
+                sys.exit(2)
+            raise
         camps = res.get("Campaigns", [])
         print("Связь с Директом есть. Кампаний:", len(camps))
         for c in camps:
