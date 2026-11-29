@@ -1,0 +1,116 @@
+[
+ {
+  "id": 680838712,
+  "name": "Автоцель: заполнил контактные данные",
+  "type": "contact_data",
+  "event": null
+ },
+ {
+  "id": 680838713,
+  "name": "Автоцель: отправил контактные данные",
+  "type": "contact_data_sent",
+  "event": null
+ },
+ {
+  "id": 680838714,
+  "name": "Автоцель: отправка формы",
+  "type": "form",
+  "event": null
+ },
+ {
+  "id": 704577040,
+  "name": "Автоцель: скачивание файла",
+  "type": "file",
+  "event": null
+ },
+ {
+  "id": 709427224,
+  "name": "Сказка: включил",
+  "type": "action",
+  "event": "tale_play"
+ },
+ {
+  "id": 709427236,
+  "name": "Сказка: слушает 40+ секунд",
+  "type": "action",
+  "event": "tale_listen"
+ },
+ {
+  "id": 709427243,
+  "name": "Сказка: дослушал до конца",
+  "type": "action",
+  "event": "tale_complete"
+ },
+ {
+  "id": 709427248,
+  "name": "Таймер сна: включил",
+  "type": "action",
+  "event": "sleep_timer"
+ },
+ {
+  "id": 709427253,
+  "name": "Звуки для сна: включил",
+  "type": "action",
+  "event": "sleep_sound"
+ },
+ {
+  "id": 709427260,
+  "name": "Добавил в любимые",
+  "type": "action",
+  "event": "favorite_add"
+ },
+ {
+  "id": 709427267,
+  "name": "Скачал сказку",
+  "type": "action",
+  "event": "tale_download"
+ },
+ {
+  "id": 709427274,
+  "name": "Скачал все сказки",
+  "type": "action",
+  "event": "tale_download_all"
+ },
+ {
+  "id": 709427281,
+  "name": "Нажал «Установить приложение»",
+  "type": "action",
+  "event": "app_install_click"
+ },
+ {
+  "id": 709427285,
+  "name": "Установил приложение",
+  "type": "action",
+  "event": "app_install"
+ },
+ {
+  "id": 709427295,
+  "name": "Регистрация в кабинете",
+  "type": "action",
+  "event": "register"
+ },
+ {
+  "id": 709427309,
+  "name": "Вход в кабинет",
+  "type": "action",
+  "event": "login"
+ },
+ {
+  "id": 709427322,
+  "name": "Загадки: открыл отгадку",
+  "type": "action",
+  "event": "riddle_answer"
+ },
+ {
+  "id": 709427329,
+  "name": "Азбука/цифры/животные: открыл карточку",
+  "type": "action",
+  "event": "card_open"
+ },
+ {
+  "id": 709427336,
+  "name": "Раскраски: распечатал или скачал",
+  "type": "action",
+  "event": "coloring"
+ }
+]

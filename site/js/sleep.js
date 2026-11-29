@@ -175,6 +175,7 @@
     snd.make(out, k);
     out.gain.linearRampToValueAtTime(1, ctx.currentTime + 2);   // плавно нарастает
     current = { id, out, k };
+    try { if (typeof ym === "function") ym(114192297, "reachGoal", "sleep_sound", { sound: id }); } catch (e) {}   // цель Метрики
     setTimer(selTimer);
     paint();
   }

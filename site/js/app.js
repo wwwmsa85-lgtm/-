@@ -8,6 +8,8 @@
     set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
   };
   const AUDIO_CACHE = "skazki-audio";   // то же имя — в sw.js
+  // Цели Яндекс Метрики (счётчик 114192297). Список целей и их создание — реклама/metrika_goals.py
+  const goal = (name, params) => { try { if (typeof ym === "function") ym(114192297, "reachGoal", name, params); } catch {} };
 
   // Только сказки, у которых есть аудиофайл
   const stories = STORIES.filter(s => AUDIO_DATA[s.id]);
@@ -144,6 +146,7 @@
 
   /* ---------- избранное ---------- */
   function toggleFav(id) {
+    if (!isFav(id)) goal("favorite_add", { tale: id });
     state.favs = isFav(id) ? state.favs.filter(x => x !== id) : [...state.favs, id];
     store.set("favs", state.favs);
     scheduleSync();
@@ -186,6 +189,7 @@
   audio.addEventListener("play", () => {
     const id = state.uncounted; if (!id) return;
     state.uncounted = null;
+    goal("tale_play", { tale: id });
     fetch("api/index.php?a=play", { method: "POST", keepalive: true, credentials: "same-origin",
       headers: { "Content-Type": "application/json", "X-Skazki": "1" }, body: JSON.stringify({ id }) }).catch(() => {});
   });
@@ -201,6 +205,7 @@
     const s = current();
     audio.src = AUDIO_DATA[s.id].file;
     state.uncounted = s.id;   // посчитаем включение, когда запись действительно заиграет
+    state.goalListen = false;
     if (!state.fading) audio.volume = 1;
     if (time) audio.addEventListener("loadedmetadata", () => { audio.currentTime = time; }, { once: true });
     if (autoplay) audio.play().catch(() => {});
@@ -217,7 +222,12 @@
   const next = () => { if (state.index < state.queue.length - 1) load(state.index + 1); };
   const prev = () => { if (audio.currentTime > 5 || state.index === 0) audio.currentTime = 0; else load(state.index - 1); };
 
+  // Цель «слушает сказку»: прослушано 40 секунд (короткие сказки длятся от минуты)
+  audio.addEventListener("timeupdate", () => {
+    if (!state.goalListen && audio.currentTime >= 40 && current()) { state.goalListen = true; goal("tale_listen", { tale: current().id }); }
+  });
   audio.addEventListener("ended", () => {
+    if (current()) goal("tale_complete", { tale: current().id });
     if (current()) { delete state.progress[current().id]; store.set("progress", state.progress); renderMy(); }
     if (state.timer && state.timer.mode === "end") { setTimer(null); return; }
     if ($("autoNext").checked && state.index < state.queue.length - 1) {
@@ -379,6 +389,7 @@
       const c = await caches.open(AUDIO_CACHE);
       await c.add(audioUrl(id));
       await refreshOffline(); toast("Готово! Сказка будет играть без интернета");
+      goal("tale_download", { tale: id });
     } catch { $("dlLabel").textContent = "Скачать"; toast("Не получилось скачать. Проверьте интернет"); }
   }
   function renderDownloadAll() {
@@ -399,6 +410,7 @@
       done++;
     }
     await refreshOffline(); toast("Сказки скачаны — можно слушать без интернета");
+    goal("tale_download_all", { count: list.length });
   });
 
   /* ---------- таймер сна ---------- */
@@ -421,6 +433,7 @@
   $("timerOpts").addEventListener("click", e => {
     const b = e.target.closest("[data-timer]"); if (!b) return;
     const v = b.dataset.timer;
+    if (v !== "off") goal("sleep_timer", { timer: v });
     setTimer(v === "off" ? null : v === "end" ? { mode: "end" } : { mode: "minutes", minutes: +v, until: Date.now() + v * 60000 });
   });
 
@@ -602,6 +615,7 @@
           const r = list.find(x => x.id === card.dataset.id);
           if (e.target.closest("[data-show]")) {
             const a = card.querySelector(".riddle__a"); a.hidden = !a.hidden;
+            if (!a.hidden) goal("riddle_answer");
             e.target.closest("[data-show]").textContent = a.hidden ? "Отгадка" : "Спрятать";
           }
           if (e.target.closest("[data-say]")) r.audio ? playFx(r.audio) : say(r.q);
@@ -627,11 +641,13 @@
             ${file ? `<div class="color-card__btns"><a class="btn btn--main btn--sm" href="${esc(file)}" target="_blank" rel="noopener">🖨 Распечатать</a>
               <a class="btn btn--ghost btn--sm" href="${esc(file)}" download>⬇ Скачать</a></div>` : ""}</div>`;
         }).join("")}</div>`;
+      body.onclick = e => { const a = e.target.closest(".color-card__btns a"); if (a) goal("coloring", { action: a.hasAttribute("download") ? "download" : "print" }); };
     }
     $("catSoonCard").hidden = has;
   }
   function openCard(sec, list, i) {
     cardSec = sec; cardList = list; cardIdx = i; paintCard(true);
+    goal("card_open", { section: sec });
     $("cardModal").hidden = false; document.body.style.overflow = "hidden";
   }
   function paintCard(autoplay) {
@@ -700,9 +716,10 @@
   const standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
   const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvent = e; $("installBtn").hidden = false; });
-  window.addEventListener("appinstalled", () => { $("installBtn").hidden = true; toast("Готово! «Сказочный домик» на экране телефона"); });
+  window.addEventListener("appinstalled", () => { goal("app_install"); $("installBtn").hidden = true; toast("Готово! «Сказочный домик» на экране телефона"); });
   if (!standalone && isIOS) $("installBtn").hidden = false;   // на iPhone — показываем подсказку
   $("installBtn").addEventListener("click", async () => {
+    goal("app_install_click");
     if (installEvent) { installEvent.prompt(); await installEvent.userChoice; installEvent = null; $("installBtn").hidden = true; return; }
     $("iosHint").hidden = false;
   });
@@ -790,6 +807,7 @@
       renderAuth();
       await pullAndMerge();
       toast(action === "register" ? "Готово! Аккаунт создан" : "Вы вошли в кабинет");
+      goal(action === "register" ? "register" : "login");
     } catch (e) {
       authMsg("authMsg", e.unavailable ? "Кабинет сейчас недоступен. Попробуйте позже." : e.message);
     } finally { btn.disabled = false; }
