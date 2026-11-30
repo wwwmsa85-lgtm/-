@@ -143,9 +143,10 @@ svg { display: block; }
   height: var(--player-h);
   background: rgba(17,15,44,.94); backdrop-filter: blur(10px);
   border-top: 1px solid var(--line);
-  transform: translateY(110%); transition: transform .25s ease;
+  transform: translateY(110%); transition: transform .25s ease, visibility 0s linear .25s;
+  visibility: hidden;   /* спрятанный плеер на телефоне лежит над нижним меню — не должен его закрывать */
 }
-.player.is-visible { transform: none; }
+.player.is-visible { transform: none; visibility: visible; transition: transform .25s ease; }
 /* полоска над плеером: её можно тянуть пальцем или мышкой (зона нажатия выше самой полоски) */
 .player__progress { position: absolute; top: -11px; left: 0; right: 0; height: 22px; cursor: pointer; touch-action: none; z-index: 2; outline: none; }
 .player__track { position: absolute; left: 0; right: 0; top: 9px; height: 4px; background: var(--line); transition: height .15s, top .15s; }

@@ -1,0 +1,1473 @@
+{
+ "checked_at": "2026-11-30 14:35",
+ "groups": {
+  "Главные страницы и файлы": [
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/",
+    "status": 200,
+    "ms": 130,
+    "type": "text/html; charset=utf-8",
+    "size": 30943,
+    "location": "",
+    "name": "/"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/index.html",
+    "status": 200,
+    "ms": 101,
+    "type": "text/html; charset=utf-8",
+    "size": 30943,
+    "location": "",
+    "name": "index.html"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/politika.html",
+    "status": 200,
+    "ms": 67,
+    "type": "text/html; charset=utf-8",
+    "size": 8942,
+    "location": "",
+    "name": "politika.html"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/sitemap.xml",
+    "status": 200,
+    "ms": 65,
+    "type": "application/xml",
+    "size": 2087,
+    "location": "",
+    "name": "sitemap.xml"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/robots.txt",
+    "status": 200,
+    "ms": 70,
+    "type": "text/plain; charset=utf-8",
+    "size": 130,
+    "location": "",
+    "name": "robots.txt"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/manifest.webmanifest",
+    "status": 200,
+    "ms": 98,
+    "type": "application/manifest+json",
+    "size": 810,
+    "location": "",
+    "name": "manifest.webmanifest"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/sw.js",
+    "status": 200,
+    "ms": 68,
+    "type": "application/x-javascript",
+    "size": 3837,
+    "location": "",
+    "name": "sw.js"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/css/style.css?v=25",
+    "status": 200,
+    "ms": 87,
+    "type": "text/css",
+    "size": 33226,
+    "location": "",
+    "name": "css/style.css?v=25"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/js/app.js?v=25",
+    "status": 200,
+    "ms": 81,
+    "type": "application/x-javascript",
+    "size": 48549,
+    "location": "",
+    "name": "js/app.js?v=25"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/js/tale.js?v=25",
+    "status": 200,
+    "ms": 62,
+    "type": "application/x-javascript",
+    "size": 5101,
+    "location": "",
+    "name": "js/tale.js?v=25"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/js/sleep.js?v=25",
+    "status": 200,
+    "ms": 76,
+    "type": "application/x-javascript",
+    "size": 15778,
+    "location": "",
+    "name": "js/sleep.js?v=25"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/js/data.js?v=7ef18f80",
+    "status": 200,
+    "ms": 104,
+    "type": "application/x-javascript",
+    "size": 120844,
+    "location": "",
+    "name": "js/data.js?v=7ef18f80"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/audio/manifest.js?v=7ef18f80",
+    "status": 200,
+    "ms": 86,
+    "type": "application/x-javascript",
+    "size": 3053,
+    "location": "",
+    "name": "audio/manifest.js?v=7ef18f80"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/admin/",
+    "status": 200,
+    "ms": 113,
+    "type": "text/html; charset=utf-8",
+    "size": 15884,
+    "location": "",
+    "name": "admin/"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/api/index.php?a=me",
+    "status": 200,
+    "ms": 102,
+    "type": "application/json; charset=utf-8",
+    "size": 13,
+    "location": "",
+    "name": "api/index.php?a=me",
+    "json_ok": true
+   }
+  ],
+  "Страницы сказок": [
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/skazka/petushok-zolotoy-grebeshok.html",
+    "status": 200,
+    "ms": 73,
+    "type": "text/html; charset=utf-8",
+    "size": 20281,
+    "location": "",
+    "name": "Петушок золотой гребешок",
+    "kind": "tale",
+    "has_player": true,
+    "audio_in_page": "audio/petushok-zolotoy-grebeshok-20261121163811.mp3"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/skazka/krasnaya-shapochka.html",
+    "status": 200,
+    "ms": 76,
+    "type": "text/html; charset=utf-8",
+    "size": 18144,
+    "location": "",
+    "name": "Красная шапочка",
+    "kind": "tale",
+    "has_player": true,
+    "audio_in_page": "audio/krasnaya-shapochka-20261121164427.mp3"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/skazka/volk-i-semero-kozlyat.html",
+    "status": 200,
+    "ms": 81,
+    "type": "text/html; charset=utf-8",
+    "size": 19358,
+    "location": "",
+    "name": "Волк и семеро козлят",
+    "kind": "tale",
+    "has_player": true,
+    "audio_in_page": "audio/volk-i-semero-kozlyat-20261121164833.mp3"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/skazka/tri-porosenka.html",
+    "status": 200,
+    "ms": 79,
+    "type": "text/html; charset=utf-8",
+    "size": 18878,
+    "location": "",
+    "name": "Три поросенка",
+    "kind": "tale",
+    "has_player": true,
+    "audio_in_page": "audio/tri-porosenka-20261121165115.mp3"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/skazka/kolobok.html",
+    "status": 200,
+    "ms": 88,
+    "type": "text/html; charset=utf-8",
+    "size": 18854,
+    "location": "",
+    "name": "Сказка про Колобка",
+    "kind": "tale",
+    "has_player": true,
+    "audio_in_page": "audio/kolobok-20261121165553.mp3"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/skazka/repka.html",
+    "status": 200,
+    "ms": 70,
+    "type": "text/html; charset=utf-8",
+    "size": 15718,
+    "location": "",
+    "name": "Репка",
+    "kind": "tale",
+    "has_player": true,
+    "audio_in_page": "audio/repka-20261121165911.mp3"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/skazka/teremok.html",
+    "status": 200,
+    "ms": 78,
+    "type": "text/html; charset=utf-8",
+    "size": 16200,
+    "location": "",
+    "name": "Теремок",
+    "kind": "tale",
+    "has_player": true,
+    "audio_in_page": "audio/teremok-20261121170143.mp3"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/skazka/kurochka-ryaba.html",
+    "status": 200,
+    "ms": 59,
+    "type": "text/html; charset=utf-8",
+    "size": 15111,
+    "location": "",
+    "name": "Курочка Ряба",
+    "kind": "tale",
+    "has_player": true,
+    "audio_in_page": "audio/kurochka-ryaba-20261121170328.mp3"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/skazka/masha-i-medved.html",
+    "status": 200,
+    "ms": 81,
+    "type": "text/html; charset=utf-8",
+    "size": 16556,
+    "location": "",
+    "name": "Маша и медведь",
+    "kind": "tale",
+    "has_player": true,
+    "audio_in_page": "audio/masha-i-medved-20261121170504.mp3"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/skazka/lisa-i-zhuravl.html",
+    "status": 200,
+    "ms": 84,
+    "type": "text/html; charset=utf-8",
+    "size": 15965,
+    "location": "",
+    "name": "Лиса и журавль",
+    "kind": "tale",
+    "has_player": true,
+    "audio_in_page": "audio/lisa-i-zhuravl-20261121170649.mp3"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/skazka/zayushkina-izbushka.html",
+    "status": 200,
+    "ms": 95,
+    "type": "text/html; charset=utf-8",
+    "size": 16397,
+    "location": "",
+    "name": "Заюшкина избушка",
+    "kind": "tale",
+    "has_player": true,
+    "audio_in_page": "audio/zayushkina-izbushka-20261120173330.mp3"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/skazka/zhuravl-i-caplya.html",
+    "status": 200,
+    "ms": 81,
+    "type": "text/html; charset=utf-8",
+    "size": 16019,
+    "location": "",
+    "name": "Журавль и цапля",
+    "kind": "tale",
+    "has_player": true,
+    "audio_in_page": "audio/zhuravl-i-caplya-20261120173333.mp3"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/skazka/rukavichka.html",
+    "status": 200,
+    "ms": 90,
+    "type": "text/html; charset=utf-8",
+    "size": 16707,
+    "location": "",
+    "name": "Рукавичка",
+    "kind": "tale",
+    "has_player": true,
+    "audio_in_page": "audio/rukavichka-20261121170839.mp3"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/skazka/petushok-i-bobovoe-zernyshko.html",
+    "status": 200,
+    "ms": 79,
+    "type": "text/html; charset=utf-8",
+    "size": 16501,
+    "location": "",
+    "name": "Петушок и бобовое зёрнышко",
+    "kind": "tale",
+    "has_player": true,
+    "audio_in_page": "audio/petushok-i-bobovoe-zernyshko-20261121171101.mp3"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/skazka/tri-medvedya.html",
+    "status": 200,
+    "ms": 131,
+    "type": "text/html; charset=utf-8",
+    "size": 17016,
+    "location": "",
+    "name": "Три медведя",
+    "kind": "tale",
+    "has_player": true,
+    "audio_in_page": "audio/tri-medvedya-20261121171252.mp3"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/skazka/vershki-i-koreshki.html",
+    "status": 200,
+    "ms": 79,
+    "type": "text/html; charset=utf-8",
+    "size": 16120,
+    "location": "",
+    "name": "Вершки и корешки",
+    "kind": "tale",
+    "has_player": true,
+    "audio_in_page": "audio/vershki-i-koreshki-20261121171439.mp3"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/skazka/kasha-iz-topora.html",
+    "status": 200,
+    "ms": 65,
+    "type": "text/html; charset=utf-8",
+    "size": 16569,
+    "location": "",
+    "name": "Каша из топора",
+    "kind": "tale",
+    "has_player": true,
+    "audio_in_page": "audio/kasha-iz-topora-20261121171622.mp3"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/skazka/gusi-lebedi.html",
+    "status": 200,
+    "ms": 75,
+    "type": "text/html; charset=utf-8",
+    "size": 17162,
+    "location": "",
+    "name": "Гуси-лебеди",
+    "kind": "tale",
+    "has_player": true,
+    "audio_in_page": "audio/gusi-lebedi-20261121171820.mp3"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/skazka/skazka-o-rybake-i-rybke.html",
+    "status": 200,
+    "ms": 71,
+    "type": "text/html; charset=utf-8",
+    "size": 25529,
+    "location": "",
+    "name": "Сказка о рыбаке и рыбке",
+    "kind": "tale",
+    "has_player": true,
+    "audio_in_page": "audio/skazka-o-rybake-i-rybke-20261121172237.mp3"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/skazka/strekoza-i-muravey.html",
+    "status": 200,
+    "ms": 73,
+    "type": "text/html; charset=utf-8",
+    "size": 14413,
+    "location": "",
+    "name": "Стрекоза и Муравей",
+    "kind": "fable",
+    "has_player": true,
+    "audio_in_page": "audio/strekoza-i-muravey-20261127123426.mp3"
+   }
+  ],
+  "Аудиофайлы сказок": [
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/audio/petushok-zolotoy-grebeshok-20261121163811.mp3",
+    "status": 200,
+    "ms": 60,
+    "type": "audio/mpeg",
+    "size": 3776897,
+    "location": "",
+    "name": "petushok-zolotoy-grebeshok",
+    "seconds": 235,
+    "is_mp3": true
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/audio/krasnaya-shapochka-20261121164427.mp3",
+    "status": 200,
+    "ms": 79,
+    "type": "audio/mpeg",
+    "size": 2608283,
+    "location": "",
+    "name": "krasnaya-shapochka",
+    "seconds": 162,
+    "is_mp3": true
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/audio/volk-i-semero-kozlyat-20261121164833.mp3",
+    "status": 200,
+    "ms": 47,
+    "type": "audio/mpeg",
+    "size": 3369805,
+    "location": "",
+    "name": "volk-i-semero-kozlyat",
+    "seconds": 210,
+    "is_mp3": true
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/audio/tri-porosenka-20261121165115.mp3",
+    "status": 200,
+    "ms": 88,
+    "type": "audio/mpeg",
+    "size": 2878285,
+    "location": "",
+    "name": "tri-porosenka",
+    "seconds": 179,
+    "is_mp3": true
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/audio/kolobok-20261121165553.mp3",
+    "status": 200,
+    "ms": 77,
+    "type": "audio/mpeg",
+    "size": 2974416,
+    "location": "",
+    "name": "kolobok",
+    "seconds": 185,
+    "is_mp3": true
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/audio/repka-20261121165911.mp3",
+    "status": 200,
+    "ms": 77,
+    "type": "audio/mpeg",
+    "size": 1110736,
+    "location": "",
+    "name": "repka",
+    "seconds": 68,
+    "is_mp3": true
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/audio/teremok-20261121170143.mp3",
+    "status": 200,
+    "ms": 99,
+    "type": "audio/mpeg",
+    "size": 1341031,
+    "location": "",
+    "name": "teremok",
+    "seconds": 83,
+    "is_mp3": true
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/audio/kurochka-ryaba-20261121170328.mp3",
+    "status": 200,
+    "ms": 76,
+    "type": "audio/mpeg",
+    "size": 507621,
+    "location": "",
+    "name": "kurochka-ryaba",
+    "seconds": 31,
+    "is_mp3": true
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/audio/masha-i-medved-20261121170504.mp3",
+    "status": 200,
+    "ms": 65,
+    "type": "audio/mpeg",
+    "size": 1455134,
+    "location": "",
+    "name": "masha-i-medved",
+    "seconds": 90,
+    "is_mp3": true
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/audio/lisa-i-zhuravl-20261121170649.mp3",
+    "status": 200,
+    "ms": 112,
+    "type": "audio/mpeg",
+    "size": 1058073,
+    "location": "",
+    "name": "lisa-i-zhuravl",
+    "seconds": 65,
+    "is_mp3": true
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/audio/zayushkina-izbushka-20261120173330.mp3",
+    "status": 200,
+    "ms": 104,
+    "type": "audio/mpeg",
+    "size": 903189,
+    "location": "",
+    "name": "zayushkina-izbushka",
+    "seconds": 113,
+    "is_mp3": true
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/audio/zhuravl-i-caplya-20261120173333.mp3",
+    "status": 200,
+    "ms": 94,
+    "type": "audio/mpeg",
+    "size": 718056,
+    "location": "",
+    "name": "zhuravl-i-caplya",
+    "seconds": 90,
+    "is_mp3": true
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/audio/rukavichka-20261121170839.mp3",
+    "status": 200,
+    "ms": 53,
+    "type": "audio/mpeg",
+    "size": 1575506,
+    "location": "",
+    "name": "rukavichka",
+    "seconds": 97,
+    "is_mp3": true
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/audio/petushok-i-bobovoe-zernyshko-20261121171101.mp3",
+    "status": 200,
+    "ms": 75,
+    "type": "audio/mpeg",
+    "size": 1192656,
+    "location": "",
+    "name": "petushok-i-bobovoe-zernyshko",
+    "seconds": 73,
+    "is_mp3": true
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/audio/tri-medvedya-20261121171252.mp3",
+    "status": 200,
+    "ms": 71,
+    "type": "audio/mpeg",
+    "size": 1773619,
+    "location": "",
+    "name": "tri-medvedya",
+    "seconds": 110,
+    "is_mp3": true
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/audio/vershki-i-koreshki-20261121171439.mp3",
+    "status": 200,
+    "ms": 86,
+    "type": "audio/mpeg",
+    "size": 1100287,
+    "location": "",
+    "name": "vershki-i-koreshki",
+    "seconds": 68,
+    "is_mp3": true
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/audio/kasha-iz-topora-20261121171622.mp3",
+    "status": 200,
+    "ms": 70,
+    "type": "audio/mpeg",
+    "size": 1471434,
+    "location": "",
+    "name": "kasha-iz-topora",
+    "seconds": 91,
+    "is_mp3": true
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/audio/gusi-lebedi-20261121171820.mp3",
+    "status": 200,
+    "ms": 66,
+    "type": "audio/mpeg",
+    "size": 1868496,
+    "location": "",
+    "name": "gusi-lebedi",
+    "seconds": 116,
+    "is_mp3": true
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/audio/skazka-o-rybake-i-rybke-20261121172237.mp3",
+    "status": 200,
+    "ms": 84,
+    "type": "audio/mpeg",
+    "size": 7400603,
+    "location": "",
+    "name": "skazka-o-rybake-i-rybke",
+    "seconds": 461,
+    "is_mp3": true
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/audio/strekoza-i-muravey-20261127123426.mp3",
+    "status": 200,
+    "ms": 54,
+    "type": "audio/mpeg",
+    "size": 612174,
+    "location": "",
+    "name": "strekoza-i-muravey",
+    "seconds": 76,
+    "is_mp3": true
+   }
+  ],
+  "Обложки": [
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/covers/petushok-zolotoy-grebeshok-20261121172723.jpg",
+    "status": 200,
+    "ms": 52,
+    "type": "image/jpeg",
+    "size": 67221,
+    "location": "",
+    "name": "petushok-zolotoy-grebeshok"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/covers/krasnaya-shapochka-20261120185743.jpg",
+    "status": 200,
+    "ms": 67,
+    "type": "image/jpeg",
+    "size": 215163,
+    "location": "",
+    "name": "krasnaya-shapochka"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/covers/volk-i-semero-kozlyat-20261120184222.jpg",
+    "status": 200,
+    "ms": 66,
+    "type": "image/jpeg",
+    "size": 750324,
+    "location": "",
+    "name": "volk-i-semero-kozlyat"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/covers/tri-porosenka-20261120181610.jpg",
+    "status": 200,
+    "ms": 67,
+    "type": "image/jpeg",
+    "size": 454654,
+    "location": "",
+    "name": "tri-porosenka"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/covers/kolobok-20261120173901.jpg",
+    "status": 200,
+    "ms": 59,
+    "type": "image/jpeg",
+    "size": 305027,
+    "location": "",
+    "name": "kolobok"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/covers/repka-20261120174003.jpg",
+    "status": 200,
+    "ms": 70,
+    "type": "image/jpeg",
+    "size": 534887,
+    "location": "",
+    "name": "repka"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/covers/teremok-20261120174136.jpg",
+    "status": 200,
+    "ms": 63,
+    "type": "image/jpeg",
+    "size": 181404,
+    "location": "",
+    "name": "teremok"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/covers/kurochka-ryaba-20261120174258.jpg",
+    "status": 200,
+    "ms": 50,
+    "type": "image/jpeg",
+    "size": 105773,
+    "location": "",
+    "name": "kurochka-ryaba"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/covers/masha-i-medved-20261120174408.jpg",
+    "status": 200,
+    "ms": 67,
+    "type": "image/jpeg",
+    "size": 68248,
+    "location": "",
+    "name": "masha-i-medved"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/covers/lisa-i-zhuravl-20261120174532.jpg",
+    "status": 200,
+    "ms": 73,
+    "type": "image/jpeg",
+    "size": 198998,
+    "location": "",
+    "name": "lisa-i-zhuravl"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/covers/zayushkina-izbushka-20261120174656.png",
+    "status": 200,
+    "ms": 71,
+    "type": "image/png",
+    "size": 493794,
+    "location": "",
+    "name": "zayushkina-izbushka"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/covers/zhuravl-i-caplya-20261120174929.jpg",
+    "status": 200,
+    "ms": 61,
+    "type": "image/jpeg",
+    "size": 208228,
+    "location": "",
+    "name": "zhuravl-i-caplya"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/covers/rukavichka-20261120175032.jpg",
+    "status": 200,
+    "ms": 75,
+    "type": "image/jpeg",
+    "size": 667980,
+    "location": "",
+    "name": "rukavichka"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/covers/petushok-i-bobovoe-zernyshko-20261120175243.jpg",
+    "status": 200,
+    "ms": 81,
+    "type": "image/jpeg",
+    "size": 144507,
+    "location": "",
+    "name": "petushok-i-bobovoe-zernyshko"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/covers/tri-medvedya-20261120175354.jpg",
+    "status": 200,
+    "ms": 74,
+    "type": "image/jpeg",
+    "size": 547857,
+    "location": "",
+    "name": "tri-medvedya"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/covers/vershki-i-koreshki-20261120175459.jpg",
+    "status": 200,
+    "ms": 84,
+    "type": "image/jpeg",
+    "size": 74355,
+    "location": "",
+    "name": "vershki-i-koreshki"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/covers/kasha-iz-topora-20261120175640.jpg",
+    "status": 200,
+    "ms": 68,
+    "type": "image/jpeg",
+    "size": 67403,
+    "location": "",
+    "name": "kasha-iz-topora"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/covers/gusi-lebedi-20261120175753.jpg",
+    "status": 200,
+    "ms": 72,
+    "type": "image/jpeg",
+    "size": 122882,
+    "location": "",
+    "name": "gusi-lebedi"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/covers/skazka-o-rybake-i-rybke-20261120175849.jpg",
+    "status": 200,
+    "ms": 82,
+    "type": "image/jpeg",
+    "size": 97904,
+    "location": "",
+    "name": "skazka-o-rybake-i-rybke"
+   }
+  ],
+  "Файлы разделов": [
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/coloring/sun.png",
+    "status": 200,
+    "ms": 58,
+    "type": "image/png",
+    "size": 21295,
+    "location": "",
+    "name": "coloring: coloring/sun.png"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/coloring/sun.pdf",
+    "status": 200,
+    "ms": 66,
+    "type": "application/pdf",
+    "size": 38707,
+    "location": "",
+    "name": "coloring: coloring/sun.pdf"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/coloring/house.png",
+    "status": 200,
+    "ms": 60,
+    "type": "image/png",
+    "size": 17042,
+    "location": "",
+    "name": "coloring: coloring/house.png"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/coloring/house.pdf",
+    "status": 200,
+    "ms": 73,
+    "type": "application/pdf",
+    "size": 35869,
+    "location": "",
+    "name": "coloring: coloring/house.pdf"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/coloring/fish.png",
+    "status": 200,
+    "ms": 51,
+    "type": "image/png",
+    "size": 22096,
+    "location": "",
+    "name": "coloring: coloring/fish.png"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/coloring/fish.pdf",
+    "status": 200,
+    "ms": 57,
+    "type": "application/pdf",
+    "size": 39866,
+    "location": "",
+    "name": "coloring: coloring/fish.pdf"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/coloring/kolobok.png",
+    "status": 200,
+    "ms": 58,
+    "type": "image/png",
+    "size": 23383,
+    "location": "",
+    "name": "coloring: coloring/kolobok.png"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/coloring/kolobok.pdf",
+    "status": 200,
+    "ms": 64,
+    "type": "application/pdf",
+    "size": 38411,
+    "location": "",
+    "name": "coloring: coloring/kolobok.pdf"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/coloring/mushroom.png",
+    "status": 200,
+    "ms": 55,
+    "type": "image/png",
+    "size": 20103,
+    "location": "",
+    "name": "coloring: coloring/mushroom.png"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/coloring/mushroom.pdf",
+    "status": 200,
+    "ms": 53,
+    "type": "application/pdf",
+    "size": 40843,
+    "location": "",
+    "name": "coloring: coloring/mushroom.pdf"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/coloring/tree.png",
+    "status": 200,
+    "ms": 59,
+    "type": "image/png",
+    "size": 20788,
+    "location": "",
+    "name": "coloring: coloring/tree.png"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/coloring/tree.pdf",
+    "status": 200,
+    "ms": 74,
+    "type": "application/pdf",
+    "size": 39529,
+    "location": "",
+    "name": "coloring: coloring/tree.pdf"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/coloring/car.png",
+    "status": 200,
+    "ms": 62,
+    "type": "image/png",
+    "size": 16162,
+    "location": "",
+    "name": "coloring: coloring/car.png"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/coloring/car.pdf",
+    "status": 200,
+    "ms": 56,
+    "type": "application/pdf",
+    "size": 39471,
+    "location": "",
+    "name": "coloring: coloring/car.pdf"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/coloring/boat.png",
+    "status": 200,
+    "ms": 48,
+    "type": "image/png",
+    "size": 20884,
+    "location": "",
+    "name": "coloring: coloring/boat.png"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/coloring/boat.pdf",
+    "status": 200,
+    "ms": 81,
+    "type": "application/pdf",
+    "size": 35831,
+    "location": "",
+    "name": "coloring: coloring/boat.pdf"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/coloring/butterfly.png",
+    "status": 200,
+    "ms": 106,
+    "type": "image/png",
+    "size": 24697,
+    "location": "",
+    "name": "coloring: coloring/butterfly.png"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/coloring/butterfly.pdf",
+    "status": 200,
+    "ms": 59,
+    "type": "application/pdf",
+    "size": 54821,
+    "location": "",
+    "name": "coloring: coloring/butterfly.pdf"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/coloring/flower.png",
+    "status": 200,
+    "ms": 76,
+    "type": "image/png",
+    "size": 26014,
+    "location": "",
+    "name": "coloring: coloring/flower.png"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/coloring/flower.pdf",
+    "status": 200,
+    "ms": 60,
+    "type": "application/pdf",
+    "size": 44569,
+    "location": "",
+    "name": "coloring: coloring/flower.pdf"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/coloring/apple.png",
+    "status": 200,
+    "ms": 71,
+    "type": "image/png",
+    "size": 20280,
+    "location": "",
+    "name": "coloring: coloring/apple.png"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/coloring/apple.pdf",
+    "status": 200,
+    "ms": 73,
+    "type": "application/pdf",
+    "size": 32863,
+    "location": "",
+    "name": "coloring: coloring/apple.pdf"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/coloring/cat.png",
+    "status": 200,
+    "ms": 70,
+    "type": "image/png",
+    "size": 21891,
+    "location": "",
+    "name": "coloring: coloring/cat.png"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/coloring/cat.pdf",
+    "status": 200,
+    "ms": 69,
+    "type": "application/pdf",
+    "size": 41306,
+    "location": "",
+    "name": "coloring: coloring/cat.pdf"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/coloring/bunny.png",
+    "status": 200,
+    "ms": 68,
+    "type": "image/png",
+    "size": 30528,
+    "location": "",
+    "name": "coloring: coloring/bunny.png"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/coloring/bunny.pdf",
+    "status": 200,
+    "ms": 76,
+    "type": "application/pdf",
+    "size": 51867,
+    "location": "",
+    "name": "coloring: coloring/bunny.pdf"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/coloring/snail.png",
+    "status": 200,
+    "ms": 87,
+    "type": "image/png",
+    "size": 25319,
+    "location": "",
+    "name": "coloring: coloring/snail.png"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/coloring/snail.pdf",
+    "status": 200,
+    "ms": 76,
+    "type": "application/pdf",
+    "size": 38106,
+    "location": "",
+    "name": "coloring: coloring/snail.pdf"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/coloring/bear.png",
+    "status": 200,
+    "ms": 75,
+    "type": "image/png",
+    "size": 29296,
+    "location": "",
+    "name": "coloring: coloring/bear.png"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/coloring/bear.pdf",
+    "status": 200,
+    "ms": 66,
+    "type": "application/pdf",
+    "size": 55177,
+    "location": "",
+    "name": "coloring: coloring/bear.pdf"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/coloring/rainbow.png",
+    "status": 200,
+    "ms": 56,
+    "type": "image/png",
+    "size": 28535,
+    "location": "",
+    "name": "coloring: coloring/rainbow.png"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/coloring/rainbow.pdf",
+    "status": 200,
+    "ms": 70,
+    "type": "application/pdf",
+    "size": 53006,
+    "location": "",
+    "name": "coloring: coloring/rainbow.pdf"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/coloring/balloons.png",
+    "status": 200,
+    "ms": 71,
+    "type": "image/png",
+    "size": 25530,
+    "location": "",
+    "name": "coloring: coloring/balloons.png"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/coloring/balloons.pdf",
+    "status": 200,
+    "ms": 72,
+    "type": "application/pdf",
+    "size": 44875,
+    "location": "",
+    "name": "coloring: coloring/balloons.pdf"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/coloring/rocket.png",
+    "status": 200,
+    "ms": 65,
+    "type": "image/png",
+    "size": 21445,
+    "location": "",
+    "name": "coloring: coloring/rocket.png"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/coloring/rocket.pdf",
+    "status": 200,
+    "ms": 72,
+    "type": "application/pdf",
+    "size": 35101,
+    "location": "",
+    "name": "coloring: coloring/rocket.pdf"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/coloring/ladybug.png",
+    "status": 200,
+    "ms": 46,
+    "type": "image/png",
+    "size": 25664,
+    "location": "",
+    "name": "coloring: coloring/ladybug.png"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/coloring/ladybug.pdf",
+    "status": 200,
+    "ms": 79,
+    "type": "application/pdf",
+    "size": 44715,
+    "location": "",
+    "name": "coloring: coloring/ladybug.pdf"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/coloring/owl.png",
+    "status": 200,
+    "ms": 111,
+    "type": "image/png",
+    "size": 29938,
+    "location": "",
+    "name": "coloring: coloring/owl.png"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/coloring/owl.pdf",
+    "status": 200,
+    "ms": 66,
+    "type": "application/pdf",
+    "size": 45058,
+    "location": "",
+    "name": "coloring: coloring/owl.pdf"
+   }
+  ],
+  "Адреса из карты сайта": [
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/",
+    "status": 200,
+    "ms": 96,
+    "type": "text/html; charset=utf-8",
+    "size": 30943,
+    "location": "",
+    "name": "/"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/skazka/petushok-zolotoy-grebeshok.html",
+    "status": 200,
+    "ms": 65,
+    "type": "text/html; charset=utf-8",
+    "size": 20281,
+    "location": "",
+    "name": "/skazka/petushok-zolotoy-grebeshok.html"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/skazka/krasnaya-shapochka.html",
+    "status": 200,
+    "ms": 80,
+    "type": "text/html; charset=utf-8",
+    "size": 18144,
+    "location": "",
+    "name": "/skazka/krasnaya-shapochka.html"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/skazka/volk-i-semero-kozlyat.html",
+    "status": 200,
+    "ms": 57,
+    "type": "text/html; charset=utf-8",
+    "size": 19358,
+    "location": "",
+    "name": "/skazka/volk-i-semero-kozlyat.html"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/skazka/tri-porosenka.html",
+    "status": 200,
+    "ms": 70,
+    "type": "text/html; charset=utf-8",
+    "size": 18878,
+    "location": "",
+    "name": "/skazka/tri-porosenka.html"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/skazka/kolobok.html",
+    "status": 200,
+    "ms": 70,
+    "type": "text/html; charset=utf-8",
+    "size": 18854,
+    "location": "",
+    "name": "/skazka/kolobok.html"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/skazka/repka.html",
+    "status": 200,
+    "ms": 81,
+    "type": "text/html; charset=utf-8",
+    "size": 15718,
+    "location": "",
+    "name": "/skazka/repka.html"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/skazka/teremok.html",
+    "status": 200,
+    "ms": 62,
+    "type": "text/html; charset=utf-8",
+    "size": 16200,
+    "location": "",
+    "name": "/skazka/teremok.html"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/skazka/kurochka-ryaba.html",
+    "status": 200,
+    "ms": 71,
+    "type": "text/html; charset=utf-8",
+    "size": 15111,
+    "location": "",
+    "name": "/skazka/kurochka-ryaba.html"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/skazka/masha-i-medved.html",
+    "status": 200,
+    "ms": 92,
+    "type": "text/html; charset=utf-8",
+    "size": 16556,
+    "location": "",
+    "name": "/skazka/masha-i-medved.html"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/skazka/lisa-i-zhuravl.html",
+    "status": 200,
+    "ms": 71,
+    "type": "text/html; charset=utf-8",
+    "size": 15965,
+    "location": "",
+    "name": "/skazka/lisa-i-zhuravl.html"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/skazka/zayushkina-izbushka.html",
+    "status": 200,
+    "ms": 83,
+    "type": "text/html; charset=utf-8",
+    "size": 16397,
+    "location": "",
+    "name": "/skazka/zayushkina-izbushka.html"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/skazka/zhuravl-i-caplya.html",
+    "status": 200,
+    "ms": 86,
+    "type": "text/html; charset=utf-8",
+    "size": 16019,
+    "location": "",
+    "name": "/skazka/zhuravl-i-caplya.html"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/skazka/rukavichka.html",
+    "status": 200,
+    "ms": 85,
+    "type": "text/html; charset=utf-8",
+    "size": 16707,
+    "location": "",
+    "name": "/skazka/rukavichka.html"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/skazka/petushok-i-bobovoe-zernyshko.html",
+    "status": 200,
+    "ms": 66,
+    "type": "text/html; charset=utf-8",
+    "size": 16501,
+    "location": "",
+    "name": "/skazka/petushok-i-bobovoe-zernyshko.html"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/skazka/tri-medvedya.html",
+    "status": 200,
+    "ms": 71,
+    "type": "text/html; charset=utf-8",
+    "size": 17016,
+    "location": "",
+    "name": "/skazka/tri-medvedya.html"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/skazka/vershki-i-koreshki.html",
+    "status": 200,
+    "ms": 113,
+    "type": "text/html; charset=utf-8",
+    "size": 16120,
+    "location": "",
+    "name": "/skazka/vershki-i-koreshki.html"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/skazka/kasha-iz-topora.html",
+    "status": 200,
+    "ms": 86,
+    "type": "text/html; charset=utf-8",
+    "size": 16569,
+    "location": "",
+    "name": "/skazka/kasha-iz-topora.html"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/skazka/gusi-lebedi.html",
+    "status": 200,
+    "ms": 62,
+    "type": "text/html; charset=utf-8",
+    "size": 17162,
+    "location": "",
+    "name": "/skazka/gusi-lebedi.html"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/skazka/skazka-o-rybake-i-rybke.html",
+    "status": 200,
+    "ms": 77,
+    "type": "text/html; charset=utf-8",
+    "size": 25529,
+    "location": "",
+    "name": "/skazka/skazka-o-rybake-i-rybke.html"
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/skazka/strekoza-i-muravey.html",
+    "status": 200,
+    "ms": 71,
+    "type": "text/html; charset=utf-8",
+    "size": 14413,
+    "location": "",
+    "name": "/skazka/strekoza-i-muravey.html"
+   }
+  ],
+  "Закрытые служебные файлы": [
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/api/_inc/config.local.php",
+    "status": 403,
+    "ms": 85,
+    "type": "",
+    "size": 0,
+    "location": "",
+    "name": "api/_inc/config.local.php",
+    "closed": true,
+    "preview": ""
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/api/data/content.json",
+    "status": 403,
+    "ms": 66,
+    "type": "",
+    "size": 0,
+    "location": "",
+    "name": "api/data/content.json",
+    "closed": true,
+    "preview": ""
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/api/_inc/content.php",
+    "status": 403,
+    "ms": 87,
+    "type": "",
+    "size": 0,
+    "location": "",
+    "name": "api/_inc/content.php",
+    "closed": true,
+    "preview": ""
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/api/data/skazki.sqlite",
+    "status": 403,
+    "ms": 87,
+    "type": "",
+    "size": 0,
+    "location": "",
+    "name": "api/data/skazki.sqlite",
+    "closed": true,
+    "preview": ""
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/tools/.env",
+    "status": 403,
+    "ms": 98,
+    "type": "",
+    "size": 0,
+    "location": "",
+    "name": "tools/.env",
+    "closed": true,
+    "preview": ""
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/.env",
+    "status": 403,
+    "ms": 52,
+    "type": "",
+    "size": 0,
+    "location": "",
+    "name": ".env",
+    "closed": true,
+    "preview": ""
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/.git/config",
+    "status": 403,
+    "ms": 66,
+    "type": "",
+    "size": 0,
+    "location": "",
+    "name": ".git/config",
+    "closed": true,
+    "preview": ""
+   },
+   {
+    "url": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/api/admin.php?a=state",
+    "status": 401,
+    "ms": 100,
+    "type": "",
+    "size": 0,
+    "location": "",
+    "name": "api/admin.php?a=state",
+    "closed": true,
+    "preview": ""
+   }
+  ],
+  "Переадресации": [
+   {
+    "url": "http://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/",
+    "status": 301,
+    "ms": 95,
+    "type": "",
+    "size": 0,
+    "location": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/",
+    "name": "http://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/"
+   },
+   {
+    "url": "https://skazochni-domik.ru/",
+    "status": 301,
+    "ms": 140,
+    "type": "",
+    "size": 0,
+    "location": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/",
+    "name": "https://skazochni-domik.ru/"
+   },
+   {
+    "url": "http://skazochni-domik.ru/",
+    "status": 301,
+    "ms": 109,
+    "type": "",
+    "size": 0,
+    "location": "https://skazochni-domik.ru/",
+    "name": "http://skazochni-domik.ru/"
+   },
+   {
+    "url": "https://www.xn----7sbnkhdegqgke4a2gxc.xn--p1ai/",
+    "status": 301,
+    "ms": 145,
+    "type": "",
+    "size": 0,
+    "location": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/",
+    "name": "https://www.xn----7sbnkhdegqgke4a2gxc.xn--p1ai/"
+   }
+  ]
+ },
+ "version": "25",
+ "sections": {
+  "riddles": 30,
+  "alphabet": 33,
+  "numbers": 10,
+  "animals": 13,
+  "coloring": 20
+ },
+ "kinds": {
+  "tale": 19,
+  "fable": 1
+ }
+}

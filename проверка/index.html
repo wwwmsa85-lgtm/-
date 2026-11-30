@@ -1,0 +1,213 @@
+<title>Проверка Сказочного домика</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@700&family=Nunito:wght@400;600;800&display=swap">
+<style>
+/* Отчёт-вкладыш: ночное небо сайта, сводка → диаграммы → находки → скриншоты */
+:root {
+  --bg: #f4f2fb; --panel: #ffffff; --ink: #1c1a3a; --muted: #625f86; --line: #dcd8ee;
+  --amber: #c9800f; --amber-soft: #fbe9c6; --ok: #1f8a5b; --ok-soft: #dcf3e8; --warn: #b5620a; --warn-soft: #fdebd5;
+  --bad: #c0392b; --bad-soft: #fbe0dc; --bar: #6a5fd6;
+  --display: "Comfortaa", "Trebuchet MS", sans-serif; --body: "Nunito", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #12102b; --panel: #1d1a40; --ink: #f1eefe; --muted: #a9a4cf; --line: #2f2b5e;
+  --amber: #f5b041; --amber-soft: #3a2f22; --ok: #4fd39a; --ok-soft: #173a31; --warn: #f5a35a; --warn-soft: #3c2a1c;
+  --bad: #ff7b6b; --bad-soft: #3d1f27; --bar: #8f86f0; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #12102b; --panel: #1d1a40; --ink: #f1eefe; --muted: #a9a4cf; --line: #2f2b5e;
+  --amber: #f5b041; --amber-soft: #3a2f22; --ok: #4fd39a; --ok-soft: #173a31; --warn: #f5a35a; --warn-soft: #3c2a1c;
+  --bad: #ff7b6b; --bad-soft: #3d1f27; --bar: #8f86f0; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font: 16px/1.55 var(--body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 28px 60px; }
+.wrap { max-width: 1040px; margin: 0 auto; display: grid; gap: 40px; }
+h1, h2 { font-family: var(--display); text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(28px, 5vw, 40px); }
+h2 { font-size: 22px; margin-bottom: 14px; }
+.lead { color: var(--muted); max-width: 62ch; margin: 8px 0 0; }
+.meta { font-size: 13px; color: var(--muted); margin-top: 6px; font-variant-numeric: tabular-nums; }
+.verdict { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
+.chip { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; font-weight: 800; font-size: 14px; }
+.chip--ok { background: var(--ok-soft); color: var(--ok); }
+.chip--warn { background: var(--warn-soft); color: var(--warn); }
+.chip--fix { background: var(--amber-soft); color: var(--amber); }
+.dot { width: 9px; height: 9px; border-radius: 50%; background: currentColor; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 20px; min-width: 0; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.chart-title { font-weight: 800; margin: 0 0 4px; }
+.chart-sub { font-size: 13px; color: var(--muted); margin: 0 0 12px; }
+svg text { fill: var(--ink); font-family: var(--body); }
+svg .mut { fill: var(--muted); }
+.legend { display: flex; gap: 14px; font-size: 13px; color: var(--muted); margin-top: 6px; flex-wrap: wrap; }
+.sw { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+table { width: 100%; border-collapse: collapse; font-size: 15px; }
+td, th { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 800; }
+.st { font-weight: 800; white-space: nowrap; font-size: 13px; }
+.st--ok { color: var(--ok); } .st--warn { color: var(--warn); } .st--fix { color: var(--amber); }
+.scroll { overflow-x: auto; }
+.finding { display: grid; gap: 14px; }
+.find { border-left: 4px solid var(--line); padding: 4px 0 4px 16px; }
+.find--fix { border-color: var(--amber); } .find--warn { border-color: var(--warn); } .find--note { border-color: var(--line); }
+.find h3 { margin: 0 0 4px; font-size: 17px; }
+.find p { margin: 0; color: var(--muted); max-width: 70ch; }
+.ba { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 14px; max-width: 560px; }
+figure { margin: 0; display: grid; gap: 6px; min-width: 0; }
+figure img { width: 100%; border-radius: 12px; border: 1px solid var(--line); display: block; background: #12102b; }
+figcaption { font-size: 13px; color: var(--muted); }
+.shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 16px; }
+.shots figure img { aspect-ratio: 375 / 812; object-fit: cover; object-position: top; }
+.shots .wide img { aspect-ratio: 16 / 10; }
+.shots .wide { grid-column: span 2; }
+@media (max-width: 420px) { .shots .wide { grid-column: span 2; } .ba { grid-template-columns: 1fr 1fr; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Проверка «Сказочного домика»</h1>
+    <p class="lead">Живой сайт сказочный-домик.рф проверен двумя способами: программа обошла все адреса и файлы, а затем я прошёл сайт руками на экране телефона — как обычный родитель.</p>
+    <p class="meta">30 ноября 2026, 14:35 · версия сайта 25 · экран 375×812 (телефон) и 1366×800 (компьютер)</p>
+    <div class="verdict">
+      <span class="chip chip--ok"><span class="dot"></span>147 из 147 адресов в порядке</span>
+      <span class="chip chip--ok"><span class="dot"></span>21 из 23 ручных проверок без замечаний</span>
+      <span class="chip chip--fix"><span class="dot"></span>1 ошибка найдена и уже исправлена</span>
+      <span class="chip chip--warn"><span class="dot"></span>3 места требуют вашей работы</span>
+    </div>
+  </header>
+
+  <section>
+    <h2>Автоматическая проверка</h2>
+    <div class="grid2">
+      <div class="panel">
+        <p class="chart-title">Сколько проверено и сколько в порядке</p>
+        <p class="chart-sub">Каждый адрес открыт с хостинга. Для служебных файлов «в порядке» значит «закрыт от посторонних».</p>
+        <div class="scroll"><svg id="cnt" viewBox="0 0 460 300" width="100%" role="img" aria-label="Число проверенных адресов по группам"></svg></div>
+        <div class="legend"><span><span class="sw" style="background:var(--ok)"></span>в порядке</span><span><span class="sw" style="background:var(--bad)"></span>с ошибкой — нет</span></div>
+      </div>
+      <div class="panel">
+        <p class="chart-title">Скорость ответа хостинга</p>
+        <p class="chart-sub">Типичное время ответа (медиана) и самое долгое, в миллисекундах. Меньше 200 мс — быстро.</p>
+        <div class="scroll"><svg id="spd" viewBox="0 0 460 300" width="100%" role="img" aria-label="Время ответа по группам"></svg></div>
+        <div class="legend"><span><span class="sw" style="background:var(--bar)"></span>обычно</span><span><span class="sw" style="background:var(--line)"></span>самое долгое</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Что нашли</h2>
+    <div class="panel finding">
+      <div class="find find--fix">
+        <h3>Исправлено: нижнее меню на главной не нажималось</h3>
+        <p>Пока сказка не включена, спрятанный плеер лежал прямо поверх нижнего меню телефона. Кнопки «Главная», «Мои сказки», «Категории», «Подписка», «Войти» не срабатывали, а из-под края торчала кнопка ▶. Плеер теперь по-настоящему прячется. Исправление выложено (версия 25) и проверено на живом сайте: все пять кнопок нажимаются, «Категории» открываются.</p>
+        <div class="ba">
+          <figure><img src="shots/01.jpg" alt="Главная до исправления: внизу кусок плеера вместо меню"><figcaption>До: вместо меню — край плеера</figcaption></figure>
+          <figure><img src="shots/02.jpg" alt="Главная после исправления: нижнее меню видно"><figcaption>После: меню на месте</figcaption></figure>
+        </div>
+      </div>
+      <div class="find find--warn">
+        <h3>Колыбельные, потешки и 7 из 8 басен — пока без озвучки</h3>
+        <p>Тексты на месте и открываются, но вверху раздела написано «озвучка скоро появится». Озвучена только басня «Стрекоза и Муравей». Голос Яндекса «Лера» уже выбран — нужно запустить озвучку в админке.</p>
+      </div>
+      <div class="find find--warn">
+        <h3>Загадки, алфавит, цифры и голоса животных читает голос телефона</h3>
+        <p>Своих записей у карточек нет, поэтому кнопка 🔊 говорит встроенным голосом устройства. На большинстве телефонов это работает, но голос звучит по-разному, а где русского голоса нет — промолчит. Лучше озвучить карточки тем же голосом, что и сказки.</p>
+      </div>
+      <div class="find find--warn">
+        <h3>Звуки животных — словами, а не настоящими звуками</h3>
+        <p>«Корова — му-у-у» произносит голос, а не настоящая корова. Для малышей интереснее записи настоящих звуков — их можно взять из библиотек со свободной лицензией.</p>
+      </div>
+      <div class="find find--note">
+        <h3>Мелочи</h3>
+        <p>На странице басни путь вверху называется «Все сказки». В карточке алфавита значок 🔊 на кнопке «Послушать» стоит над словом, а не рядом. Цель Метрики «слушает 40 секунд» засчитывается и тогда, когда человек просто перемотал сказку вперёд. На работу сайта это не влияет.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Ручная проверка</h2>
+    <div class="panel scroll">
+      <table>
+        <thead><tr><th>Что проверял</th><th>Результат</th><th>Итог</th></tr></thead>
+        <tbody id="manual"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Скриншоты живого сайта</h2>
+    <div class="shots" id="shots"></div>
+  </section>
+</div>
+
+<script>
+const groups = [
+  ["Главные страницы и файлы", 15, 15, 86, 130],
+  ["Страницы сказок", 20, 20, 79, 131],
+  ["Аудиофайлы сказок", 20, 20, 76, 112],
+  ["Обложки", 19, 19, 68, 84],
+  ["Раскраски (PDF и картинки)", 40, 40, 67, 111],
+  ["Адреса из карты сайта", 21, 21, 71, 113],
+  ["Закрытые служебные файлы", 8, 8, 86, 100],
+  ["Переадресации", 4, 4, 124, 145],
+];
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs, text) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; return e; }
+function bars(id, max, ticks, rows) {
+  const svg = document.getElementById(id), L = 190, R = 430, top = 10, rowH = 34;
+  const x = v => L + (R - L) * v / max;
+  ticks.forEach(t => {
+    svg.append(el("line", { x1: x(t), x2: x(t), y1: top, y2: top + rowH * rows.length, stroke: "var(--line)", "stroke-width": 1 }));
+    svg.append(el("text", { x: x(t), y: top + rowH * rows.length + 16, "text-anchor": "middle", "font-size": 11, class: "mut" }, t));
+  });
+  rows.forEach((r, i) => {
+    const y = top + i * rowH;
+    svg.append(el("text", { x: L - 10, y: y + 20, "text-anchor": "end", "font-size": 12 }, r.label));
+    r.marks.forEach(m => svg.append(el("rect", { x: L, y: y + 8 + (m.dy || 0), width: Math.max(2, x(m.v) - L), height: m.h || 16, rx: 4, fill: m.fill })));
+    svg.append(el("text", { x: x(r.end) + 6, y: y + 20, "font-size": 12, "font-weight": 800 }, r.note));
+  });
+}
+bars("cnt", 40, [0, 10, 20, 30, 40], groups.map(g => ({ label: g[0], end: g[1], note: g[2] + "/" + g[1],
+  marks: [{ v: g[2], fill: "var(--ok)" }] })));
+bars("spd", 200, [0, 50, 100, 150, 200], groups.map(g => ({ label: g[0], end: g[4], note: g[3] + " мс",
+  marks: [{ v: g[4], fill: "var(--line)" }, { v: g[3], fill: "var(--bar)" }] })));
+
+const manual = [
+  ["Страница сказки из рекламы («Репка»)", "Один тап — играет через 0,25 с, адрес не меняется", "ok"],
+  ["Перемотка ±15 с и ползунком", "Вперёд на 15 с, ползунок на 75% → 0:52 из 1:08", "ok"],
+  ["Цели Метрики со страницы сказки", "Отправлены tale_play и tale_listen", "ok"],
+  ["Счётчик включений на сайте", "Запрос play → ответ 200", "ok"],
+  ["«Недавно слушали»", "Сказка записалась в историю", "ok"],
+  ["Страница басни", "Свой плеер, кнопка «Слушать басню»", "ok"],
+  ["Главная: «Слушать подряд»", "Играет «Петушок золотой гребешок»", "ok"],
+  ["Следующая сказка", "Переключилось на «Красную шапочку»", "ok"],
+  ["Таймер сна", "15 минут — пошёл отсчёт 14:59", "ok"],
+  ["Текст сказки в плеере", "Показывается и прячется", "ok"],
+  ["Поиск", "«мед» → «Маша и медведь», «Три медведя»", "ok"],
+  ["Нижнее меню на главной", "Было закрыто плеером — исправлено, версия 25", "fix"],
+  ["Категории", "Все 10 разделов открываются", "ok"],
+  ["Звуки для сна", "«Дождь» играет, таймер 30 минут", "ok"],
+  ["Раскраски", "20 картинок, 40 файлов для печати, битых нет", "ok"],
+  ["Загадки", "30 штук, отгадка открывается", "ok"],
+  ["Алфавит", "33 буквы, карточка со стишком", "ok"],
+  ["Цифры и голоса животных", "10 цифр, 13 животных", "ok"],
+  ["Колыбельные, потешки, басни", "Тексты есть, озвучки пока нет", "warn"],
+  ["Вид на компьютере", "Меню слева, без прокрутки вбок", "ok"],
+  ["Ошибки в консоли браузера", "Ни одной", "ok"],
+  ["Админка", "Открывается, «Пересобрать страницы» работает", "ok"],
+  ["Защита служебных файлов", "Пароли, база, ключи — закрыты (403/401)", "ok"],
+];
+const tag = { ok: ["st--ok", "В порядке"], fix: ["st--fix", "Исправлено"], warn: ["st--warn", "Ждёт озвучки"] };
+document.getElementById("manual").innerHTML = manual.map(([a, b, s]) =>
+  `<tr><td>${a}</td><td>${b}</td><td class="st ${tag[s][0]}">${tag[s][1]}</td></tr>`).join("");
+
+const shots = [
+  ["03", "Страница сказки — так её видит человек из рекламы"], ["04", "После одного тапа: «Пауза», сказка играет"],
+  ["17", "Страница басни"], ["05", "Плеер на главной"], ["06", "Таймер сна и текст сказки"], ["18", "Поиск"],
+  ["07", "Категории"], ["08", "Звуки для сна: «Дождь» играет"], ["09", "Раскраски"], ["10", "Загадка с отгадкой"],
+  ["11", "Алфавит: карточка буквы"], ["15", "Цифры"], ["12", "Голоса животных"], ["13", "Басни"],
+  ["14", "Потешки"], ["16", "Колыбельные"], ["19", "Главная на компьютере", true],
+];
+document.getElementById("shots").innerHTML = shots.map(([n, c, w]) =>
+  `<figure class="${w ? "wide" : ""}"><img loading="lazy" src="shots/${n}.jpg" alt="${c}"><figcaption>${c}</figcaption></figure>`).join("");
+</script>
