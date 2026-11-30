@@ -78,8 +78,8 @@ com.battle.shoot.dragon	2	0	0.00	--	--	--	--	--	--	--	--	--	--	--	--
 com.bbg.car.wash.repair.garage.games	36	2	5.94	--	--	--	--	--	--	--	--	--	--	50.00	1.00
 com.bbg.drwaonepuzzle.drawline.braingames.brainpuzzle.braintest	7	0	0.00	--	--	--	--	--	--	--	--	--	--	--	--
 com.bbq.food.sort	2	0	0.00	--	--	--	--	--	--	--	--	--	--	--	--
-com.beauchamp.Messenger.external	1	0	0.00	--	--	--	--	--	--	--	--	--	--	--	--
 com.Beauchamp.Messenger.external	1	1	1.22	--	--	--	--	--	--	--	--	--	--	100.00	1.00
+com.beauchamp.Messenger.external	1	0	0.00	--	--	--	--	--	--	--	--	--	--	--	--
 com.beauty.tiles.story.makeover.puzzle.match	7	1	0.61	--	--	--	--	--	--	--	--	--	--	--	--
 com.belkatechnologies.clockmaker	36	2	2.27	--	--	--	--	--	--	--	--	--	--	50.00	1.00
 com.bfa.battlelines	3	0	0.00	--	--	--	--	--	--	--	--	--	--	--	--
@@ -157,7 +157,7 @@ com.double.boom.lines	1	0	0.00	--	--	--	--	--	--	--	--	--	--	--	--
 com.dream.home.happy.art.jigsaw.puzzle.free.game	70	0	0.00	--	--	--	--	--	--	--	--	--	--	--	--
 com.dream.home.house.happy.paint.by.number.coloring.game	14	0	0.00	--	--	--	--	--	--	--	--	--	--	--	--
 com.dreamgames.royalkingdom	21	1	1.22	--	--	--	--	--	--	--	--	--	--	33.33	1.00
-com.dreamgames.royalmatch	279	20	27.82	--	--	--	1	--	--	--	--	--	--	48.65	1.03
+com.dreamgames.royalmatch	279	20	27.82	--	--	--	1	--	--	--	--	--	--	47.37	1.03
 com.duole.klondike.truck	19	1	1.21	--	--	--	--	--	--	--	--	--	--	100.00	1.00
 com.Earthkwak.Platformer	1	0	0.00	--	--	--	--	--	--	--	--	--	--	--	--
 com.easejoy.jigsaw.block.redmoon	3	0	0.00	--	--	--	--	--	--	--	--	--	--	--	--
@@ -216,7 +216,7 @@ com.freeplay.crazyoffice	10	0	0.00	--	--	--	--	--	--	--	--	--	--	--	--
 com.freeplay.twerk	2	0	0.00	--	--	--	--	--	--	--	--	--	--	--	--
 com.frigatestudios.durak	1	1	0.79	--	--	--	--	--	--	--	--	--	--	--	--
 com.fugo.wordmosaic	2	0	0.00	--	--	--	--	--	--	--	--	--	--	--	--
-com.fugo.wow	412	54	66.54	--	--	--	--	--	--	--	--	--	--	44.26	1.00
+com.fugo.wow	412	54	66.54	--	--	--	--	--	--	--	--	--	--	43.55	1.00
 com.fugo.wowguru	51	4	4.62	--	--	--	--	--	--	--	--	--	--	0.00	1.00
 com.fugo.wowzen	4	0	0.00	--	--	--	--	--	--	--	--	--	--	--	--
 com.fun.brain.game	5	0	0.00	--	--	--	--	--	--	--	--	--	--	--	--
@@ -267,7 +267,7 @@ com.gym.racegame	8	0	0.00	--	--	--	--	--	--	--	--	--	--	--	--
 com.h.momsim	7	0	0.00	--	--	--	--	--	--	--	--	--	--	--	--
 com.h.zoo.prank	6	0	0.00	--	--	--	--	--	--	--	--	--	--	--	--
 com.Hadiz.Pillowchase	1	0	0.00	--	--	--	--	--	--	--	--	--	--	--	--
-com.hexa.sort.puzzle.stack.color.game	73	4	3.21	--	--	--	--	--	--	--	--	--	--	66.67	1.00
+com.hexa.sort.puzzle.stack.color.game	73	4	3.21	--	--	--	--	--	--	--	--	--	--	75.00	1.00
 com.hg.arrow	8	0	0.00	--	--	--	--	--	--	--	--	--	--	--	--
 com.hg.cup.cake.maker.bakery.shop.cooking.game	8	1	0.96	--	--	--	--	--	--	--	--	--	--	100.00	1.00
 com.hidden.object.find.beauty.search.games.free	3	0	0.00	--	--	--	--	--	--	--	--	--	--	--	--
@@ -304,7 +304,7 @@ com.insbraingames.peacetile.gp	1	0	0.00	--	--	--	--	--	--	--	--	--	--	--	--
 com.inspiredsquare.blocks	4	0	0.00	--	--	--	--	--	--	--	--	--	--	--	--
 com.inspiredsquare.jupiter	56	0	0.00	--	--	--	--	--	--	--	--	--	--	--	--
 com.japanstyle.kyotocraft	7	0	0.00	--	--	--	--	--	--	--	--	--	--	--	--
-com.jewel.sort.coloring.loop.match.paint.jigsaw	54	4	2.91	--	--	--	--	--	--	--	--	--	--	66.67	1.00
+com.jewel.sort.coloring.loop.match.paint.jigsaw	54	4	2.91	--	--	--	--	--	--	--	--	--	--	50.00	1.00
 com.jewel.sort.flow	1	0	0.00	--	--	--	--	--	--	--	--	--	--	--	--
 com.jewelsblast.ivygames.Adventure.free	2	0	0.00	--	--	--	--	--	--	--	--	--	--	--	--
 com.JindoBlu.FourPlayers	12	0	0.00	--	--	--	--	--	--	--	--	--	--	--	--
@@ -405,20 +405,20 @@ com.oakever.meowdoku	13	2	2.03	--	--	--	--	--	--	--	--	--	--	100.00	1.00
 com.oakever.paintbynumber	12	0	0.00	--	--	--	--	--	--	--	--	--	--	--	--
 com.oakever.sortparade	1	0	0.00	--	--	--	--	--	--	--	--	--	--	--	--
 com.oakever.tilemahjong	1	0	0.00	--	--	--	--	--	--	--	--	--	--	--	--
-com.oakever.tiletrip	216	31	34.95	--	--	--	--	--	--	--	--	--	--	44.74	1.00
+com.oakever.tiletrip	216	31	34.95	--	--	--	--	--	--	--	--	--	--	45.57	1.00
 com.oakever.zencolor	8	0	0.00	--	--	--	--	--	--	--	--	--	--	--	--
 com.objectiveapps.communicate	3	1	0.53	--	--	--	--	--	--	--	--	--	--	0.00	1.00
 com.ocean.block.shoot	1	0	0.00	--	--	--	--	--	--	--	--	--	--	--	--
 com.oj.dailydurak	1	1	1.22	--	--	--	--	--	--	--	--	--	--	0.00	1.00
 com.onebutton.mrsuper2	2	0	0.00	--	--	--	--	--	--	--	--	--	--	--	--
-com.openmygame.android.sky.words	99	3	3.15	--	--	--	--	--	--	--	--	--	--	42.86	1.00
+com.openmygame.android.sky.words	99	3	3.15	--	--	--	--	--	--	--	--	--	--	50.00	1.00
 com.openmygame.android.word.solitaire.puzzle	207	6	4.21	--	--	--	--	--	--	--	--	--	--	33.33	1.00
 com.openmygame.games.android.arrows	15	0	0.00	--	--	--	--	--	--	--	--	--	--	100.00	--
 com.openmygame.games.android.fillwordsoffline	240	23	23.68	--	--	--	--	--	--	--	--	--	--	44.44	1.00
 com.openmygame.games.android.jigsaw.solitaire.puzzle	86	3	3.85	--	--	--	--	--	--	--	--	--	--	66.67	1.00
 com.openmygame.games.android.jigsawpuzzle	145	5	4.02	--	--	--	--	--	--	--	--	--	--	16.67	1.00
 com.openmygame.games.android.sudokumaster	22	1	0.78	--	--	--	--	--	--	--	--	--	--	0.00	1.00
-com.openmygame.games.android.wordpizza	209	12	13.41	--	--	--	--	--	--	--	--	--	--	23.53	1.00
+com.openmygame.games.android.wordpizza	209	12	13.41	--	--	--	--	--	--	--	--	--	--	22.22	1.00
 com.openmygame.games.android.wordsearchsea	8	0	0.00	--	--	--	--	--	--	--	--	--	--	--	--
 com.openmygame.games.ios.fillwordsoffline	4	0	0.00	--	--	--	--	--	--	--	--	--	--	0.00	--
 com.openmygame.games.ios.wordspizza	4	0	0.00	--	--	--	--	--	--	--	--	--	--	--	--
@@ -439,7 +439,7 @@ com.pic.blast.solitaire	51	0	0.00	--	--	--	--	--	--	--	--	--	--	--	--
 com.pig.out.move	2	0	0.00	--	--	--	--	--	--	--	--	--	--	--	--
 com.pin.screw.color.nuts.bolts.spin.free.game	66	1	1.22	--	--	--	--	--	--	--	--	--	--	100.00	1.00
 com.pixel.ants.colony	1	0	0.00	--	--	--	--	--	--	--	--	--	--	--	--
-com.pixel.art.coloring.color.number	739	20	16.14	--	--	--	--	--	--	--	--	--	--	65.22	1.00
+com.pixel.art.coloring.color.number	739	20	16.14	--	--	--	--	--	--	--	--	--	--	62.50	1.00
 com.pixonic.wwr	3	0	0.00	--	--	--	--	--	--	--	--	--	--	--	--
 com.play.merge.restyle	26	2	3.28	--	--	--	--	--	--	--	--	--	--	0.00	1.00
 com.play.merge.restyle.ru	86	11	11.74	--	--	--	--	--	--	--	--	--	--	91.67	1.00
@@ -554,7 +554,7 @@ com.veraxen.jigsaw	4	0	0.00	--	--	--	--	--	--	--	--	--	--	--	--
 com.vesna.math.crossword	1	0	0.00	--	--	--	--	--	--	--	--	--	--	--	--
 com.vigafun.funfinity.foodhunt	12	4	3.76	--	--	--	--	--	--	--	--	--	--	50.00	1.00
 com.vincentb.MobControl	3	0	0.00	--	--	--	--	--	--	--	--	--	--	100.00	--
-com.visionstudio.tilevacation	35	2	1.58	--	--	--	--	--	--	--	--	--	--	40.00	1.00
+com.visionstudio.tilevacation	35	2	1.58	--	--	--	--	--	--	--	--	--	--	33.33	1.00
 com.vitastudio.block	1	0	0.00	--	--	--	--	--	--	--	--	--	--	--	--
 com.vitastudio.mahjong	612	90	101.48	--	--	--	--	--	--	--	--	--	--	59.76	1.05
 com.vitastudio.spider	24	0	0.00	--	--	--	--	--	--	--	--	--	--	--	--
@@ -607,7 +607,7 @@ dsp-opera-exchange.yandex.ru	302	22	27.27	--	--	--	1	--	--	--	--	--	--	40.00	1.1
 dsp-unityads.yandex.ru	5	0	0.00	--	--	--	--	--	--	--	--	--	--	33.33	--
 dsp-webeye.yandex.ru	47	4	4.75	--	--	--	--	--	--	--	--	--	--	100.00	1.00
 dsp-yeahmobi.yandex.ru	738	11	11.06	--	--	--	--	--	--	--	--	--	--	50.00	1.08
-dsp.yandex.ru	428	34	44.58	--	--	--	--	--	--	--	--	--	--	58.49	1.00
+dsp.yandex.ru	429	34	44.58	--	--	--	--	--	--	--	--	--	--	58.49	1.00
 dzen.ru	15	1	0.61	--	--	--	--	--	--	--	--	--	--	--	--
 easy.sudoku.puzzle.solver.free	72	3	4.74	--	--	--	--	--	--	--	--	--	--	50.00	1.00
 find.out.hidden.objects.seek.puzzle.games.free	12	0	0.00	--	--	--	--	--	--	--	--	--	--	--	--
@@ -655,7 +655,7 @@ kidultlovin.word.zen	26	2	2.14	--	--	--	--	--	--	--	--	--	--	70.00	1.00
 kinorium.com	1	0	0.00	--	--	--	--	--	--	--	--	--	--	--	--
 libcat.ru	1	0	0.00	--	--	--	--	--	--	--	--	--	--	--	--
 linkdesks.block.puzzle.classic.puzzlegames	1	1	1.33	--	--	--	--	--	--	--	--	--	--	0.00	1.00
-linkdesks.pop.bubblegames.bubbleshooter	20	6	5.84	--	--	--	--	--	--	--	--	--	--	33.33	1.00
+linkdesks.pop.bubblegames.bubbleshooter	20	6	5.84	--	--	--	--	--	--	--	--	--	--	31.25	1.00
 linkdesks.storymatch	4	1	0.96	--	--	--	--	--	--	--	--	--	--	33.33	1.00
 llibre.ru	1	0	0.00	--	--	--	--	--	--	--	--	--	--	--	--
 loppipoppi.dominoes	15	0	0.00	--	--	--	--	--	--	--	--	--	--	0.00	--
@@ -727,7 +727,7 @@ traffic.parking.jam.escape.car3d.games	25	0	0.00	--	--	--	--	--	--	--	--	--	--	-
 triple.sorting.bubble.fish.match	11	2	1.47	--	--	--	--	--	--	--	--	--	--	100.00	1.00
 tvigle.ru	1	0	0.00	--	--	--	--	--	--	--	--	--	--	--	--
 ugo.com.play.free.farmington	6	0	0.00	--	--	--	--	--	--	--	--	--	--	--	--
-video.like	67	2	1.86	--	--	--	--	--	--	--	--	--	--	71.43	1.00
+video.like	67	2	1.86	--	--	--	--	--	--	--	--	--	--	75.00	1.00
 video.yandex.ru	32	0	0.00	--	--	--	--	--	--	--	--	--	--	--	--
 water.jam.sort.bottle.match.game	4	0	0.00	--	--	--	--	--	--	--	--	--	--	--	--
 water.sort.color.puzzle.master	2	0	0.00	--	--	--	--	--	--	--	--	--	--	--	--
