@@ -4,14 +4,57 @@
     {
       "name": "skazochny-dom",
       "runtimeExecutable": "python",
-      "runtimeArgs": ["site/tools/serve.py", "8080"],
+      "runtimeArgs": [
+        "site/tools/serve.py",
+        "8080"
+      ],
       "port": 8080
     },
     {
+      "name": "skazochny-dom-2",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "site/tools/serve.py",
+        "8094"
+      ],
+      "port": 8094,
+      "autoPort": false
+    },
+    {
       "name": "skazochny-dom-php",
-      "runtimeExecutable": "C:/Users/wwwms/AppData/Local/Temp/claude/d3524ec9c84378ff/32daab3a-0d77-4747-9a7d-0dd2734781de/scratchpad/php82/php.exe",
-      "runtimeArgs": ["-S", "localhost:8091", "-t", "site"],
+      "runtimeExecutable": "C:/Users/wwwms/Архив клод/.php82/php.exe",
+      "runtimeArgs": [
+        "-S",
+        "localhost:8091",
+        "-t",
+        "site"
+      ],
       "port": 8091
+    },
+    {
+      "name": "skazochny-admin-test",
+      "runtimeExecutable": "C:/Users/wwwms/Архив клод/.php82/php.exe",
+      "runtimeArgs": [
+        "-S",
+        "localhost:8092",
+        "-t",
+        "C:/Users/wwwms/AppData/Local/Temp/claude/d3524ec9c84378ff/65aa47a9-fd86-4fe8-9b0e-b89142f188ab/scratchpad/sitetest"
+      ],
+      "port": 8092
+    },
+    {
+      "name": "karelia-video",
+      "runtimeExecutable": "C:/Program Files/nodejs/npm.cmd",
+      "runtimeArgs": [
+        "--prefix",
+        "C:/Users/wwwms/skazki-video",
+        "run",
+        "dev",
+        "--",
+        "--port=3000",
+        "--no-open"
+      ],
+      "port": 3000
     }
   ]
 }

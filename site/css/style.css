@@ -535,3 +535,9 @@ body:has(.player.is-visible) .cookie { bottom: calc(var(--player-h) + var(--tabb
 .tp-bar .ctrl { flex: none; color: var(--ink); }
 .tp-more { font-size: 13px; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
 .tp-more:hover { color: var(--ink); }
+
+/* ===== Реклама РСЯ (js/ads.js) — спокойная рамка, без мигания; только в каталоге и на страницах сказок ===== */
+.ad-slot { margin: 28px 0; padding: 10px 12px 12px; border-radius: var(--radius); background: var(--bg-2); border: 1px solid var(--line); overflow: hidden; }
+.ad-slot__label { font-size: 12px; color: var(--muted); letter-spacing: .04em; margin: 0 0 6px 4px; }
+.ad-slot__box { min-height: 90px; max-width: 100%; }
+.ad-slot__stub { min-height: 90px; display: grid; place-items: center; border: 2px dashed var(--line); border-radius: 12px; color: var(--muted); font-size: 14px; text-align: center; padding: 10px; }

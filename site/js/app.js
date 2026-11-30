@@ -704,6 +704,7 @@
       document.querySelectorAll(".side-link").forEach(a => a.classList.toggle("is-active",
         a.dataset.view === state.view || (a.dataset.view === "cats" && state.view === "cat")));
       if (state.view === "my") renderMy();
+      window.SkazkiAds?.refresh(state.view === "cat" ? state.cat : state.view, state.view === "cat" && !$("catSoonCard").hidden);
       window.scrollTo(0, 0);
     } else {
       openFromHash();
@@ -780,6 +781,8 @@
     $("authForms").hidden = auth.available === false || logged;
     $("accountBox").hidden = !logged;
     $("accLabel").textContent = logged ? "Кабинет" : "Войти";
+    try { logged ? localStorage.setItem("skazki_noads", "1") : localStorage.removeItem("skazki_noads"); } catch {}   // вошедшим — без рекламы (js/ads.js)
+    window.SkazkiAds?.refresh(state.view === "cat" ? state.cat : state.view, state.view === "cat" && !$("catSoonCard").hidden);
     if (logged) {
       $("accEmail").textContent = auth.user.email;
       $("accSub").textContent = auth.user.subscription

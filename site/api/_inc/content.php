@@ -588,6 +588,8 @@ $metrika
 @@PLAYER@@
       <div class="tale__tags">$tags</div>
       <div class="tale__text">$text</div>
+      <aside class="ad-slot" data-ad="tale" hidden aria-label="Реклама"><div class="ad-slot__label">Реклама</div><div class="ad-slot__box"></div></aside>
+      <script src="../js/ads.js?v=$ver" defer></script>
       <section class="tale__more">
         <h2>Послушайте ещё</h2>
         <div class="stories">$more
