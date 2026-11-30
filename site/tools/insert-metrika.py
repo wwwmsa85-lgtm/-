@@ -16,7 +16,7 @@ def apply(text: str) -> str:
 
 
 def main():
-    for name in ("index.html", "politika.html"):
+    for name in ("index.html", "politika.html", "soglasie.html"):
         p = SITE / name
         old = p.read_text(encoding="utf-8")
         new = apply(old)

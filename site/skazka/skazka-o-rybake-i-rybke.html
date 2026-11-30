@@ -16,10 +16,8 @@
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="icon" href="../icons/favicon.png" type="image/png">
   <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/style.css?v=26">
+  <link rel="stylesheet" href="../css/fonts.css">
+  <link rel="stylesheet" href="../css/style.css?v=27">
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "AudioObject", "name": "Сказка о рыбаке и рыбке", "description": "Аудиосказка «Сказка о рыбаке и рыбке» (Александр Пушкин) — слушать онлайн бесплатно, 9 мин. Жил старик со своею старухой У самого синего моря; Они жили в ветхой землянке Ровно тридцать лет и три года. Старик…", "inLanguage": "ru", "contentUrl": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/audio/skazka-o-rybake-i-rybke.mp3", "encodingFormat": "audio/mpeg", "duration": "PT535S", "author": {"@type": "Person", "name": "Александр Пушкин"}, "audience": {"@type": "PeopleAudience", "suggestedMaxAge": 7}}</script>
 </head>
 <body style="padding-bottom: 20px">
@@ -43,7 +41,7 @@
     (function () {
       var KEY = "skazki_cookie_ok";
       try { if (localStorage.getItem(KEY)) return; } catch (e) {}
-      if (/politika\.html$/.test(location.pathname)) return;
+      if (/(politika|soglasie)\.html$/.test(location.pathname)) return;
       document.addEventListener("DOMContentLoaded", function () {
         var box = document.createElement("div");
         box.className = "cookie";
@@ -116,7 +114,7 @@
         </div>
         <a class="tp-more" href="../#skazka-o-rybake-i-rybke">Слушать на главной — с таймером сна и сказками подряд</a>
       </div>
-      <script src="../js/tale.js?v=26" defer></script>
+      <script src="../js/tale.js?v=27" defer></script>
       <div class="tale__tags"><span class="chip">🎈 Для детей 4–5 лет</span></div>
       <div class="tale__text"><p>Жил старик со своею старухой
 У самого синего моря;
@@ -313,7 +311,7 @@
 На пороге сидит его старуха,
 А пред нею разбитое корыто.</p></div>
       <aside class="ad-slot" data-ad="tale" hidden aria-label="Реклама"><div class="ad-slot__label">Реклама</div><div class="ad-slot__box"></div></aside>
-      <script src="../js/ads.js?v=26" defer></script>
+      <script src="../js/ads.js?v=27" defer></script>
       <section class="tale__more">
         <h2>Послушайте ещё</h2>
         <div class="stories">
@@ -335,7 +333,7 @@
         </div>
       </section>
     </article>
-    <footer class="footer">© «Сказочный домик» — аудиосказки для детей на ночь</footer>
+    <footer class="footer"><span class="age-mark" title="Для детей любого возраста">0+</span> © «Сказочный домик» — аудиосказки для детей на ночь<br><a href="../politika.html">Политика конфиденциальности</a> · <a href="../soglasie.html">Согласие на обработку данных</a></footer>
   </main>
 </body>
 </html>

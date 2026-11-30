@@ -18,7 +18,7 @@
     (function () {
       var KEY = "skazki_cookie_ok";
       try { if (localStorage.getItem(KEY)) return; } catch (e) {}
-      if (/politika\.html$/.test(location.pathname)) return;
+      if (/(politika|soglasie)\.html$/.test(location.pathname)) return;
       document.addEventListener("DOMContentLoaded", function () {
         var box = document.createElement("div");
         box.className = "cookie";

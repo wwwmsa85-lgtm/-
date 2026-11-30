@@ -13,10 +13,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>Сказочный домик — аудиосказки для детей на ночь</title>
   <meta name="description" content="«Сказочный домик» — аудиосказки для детей перед сном. Включите сказку, поставьте таймер сна — и малыш спокойно уснёт.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=26">
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="css/style.css?v=27">
 </head>
 <body>
   <!-- Yandex.Metrika counter (номер 114192297). Источник — tools/metrika.html, вставляют tools/build-pages.py и tools/insert-metrika.py -->
@@ -221,7 +219,7 @@
           <label>Почта<input type="email" name="email" required autocomplete="email" inputmode="email"></label>
           <label>Пароль <small>не короче 8 символов</small><input type="password" name="password" required autocomplete="new-password" minlength="8"></label>
           <label class="auth-check"><input type="checkbox" name="consent" required>
-            <span>Я согласен(на) на обработку персональных данных по <a href="politika.html" target="_blank">политике конфиденциальности</a></span></label>
+            <span>Я даю <a href="soglasie.html" target="_blank">согласие на обработку персональных данных</a> в соответствии с <a href="politika.html" target="_blank">политикой конфиденциальности</a></span></label>
           <button class="btn btn--main" type="submit">Зарегистрироваться</button>
         </form>
         <p class="auth-msg" id="authMsg" role="alert"></p>
@@ -299,7 +297,7 @@
       </div>
     </div>
 
-    <footer class="footer">© <span id="year"></span> «Сказочный домик» — аудиосказки для детей</footer>
+    <footer class="footer"><span class="age-mark" title="Для детей любого возраста">0+</span> © <span id="year"></span> «Сказочный домик» — аудиосказки для детей<br><a href="politika.html">Политика конфиденциальности</a> · <a href="soglasie.html">Согласие на обработку данных</a></footer>
   </main>
 
   <!-- Нижняя панель плеера -->
@@ -405,8 +403,8 @@
 
   <script src="js/data.js?v=350272ec"></script>
   <script src="audio/manifest.js?v=350272ec"></script>
-  <script src="js/sleep.js?v=26"></script>
-  <script src="js/ads.js?v=26"></script>
-  <script src="js/app.js?v=26"></script>
+  <script src="js/sleep.js?v=27"></script>
+  <script src="js/ads.js?v=27"></script>
+  <script src="js/app.js?v=27"></script>
 </body>
 </html>

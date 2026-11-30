@@ -129,9 +129,7 @@ def main():
   {og_url}{og_img}<link rel="manifest" href="../manifest.webmanifest">
   <link rel="icon" href="../icons/favicon.png" type="image/png">
   <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/fonts.css">
   <link rel="stylesheet" href="../css/style.css?v={ver}">
   <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
 </head>
@@ -189,7 +187,7 @@ def main():
         </div>
       </section>
     </article>
-    <footer class="footer">© «Сказочный домик» — аудиосказки для детей на ночь</footer>
+    <footer class="footer"><span class="age-mark" title="Для детей любого возраста">0+</span> © «Сказочный домик» — аудиосказки для детей на ночь<br><a href="../politika.html">Политика конфиденциальности</a> · <a href="../soglasie.html">Согласие на обработку данных</a></footer>
   </main>
 </body>
 </html>

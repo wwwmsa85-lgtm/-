@@ -56,7 +56,7 @@ def main():
 
     # 1. Главные страницы и служебные файлы
     ver = re.search(r'css/style\.css\?v=(\d+)', html).group(1); res["version"] = ver
-    core = ["", "index.html", "politika.html", "sitemap.xml", "robots.txt", "manifest.webmanifest", "sw.js",
+    core = ["", "index.html", "politika.html", "soglasie.html", "sitemap.xml", "robots.txt", "manifest.webmanifest", "sw.js",
             f"css/style.css?v={ver}", f"js/app.js?v={ver}", f"js/tale.js?v={ver}", f"js/sleep.js?v={ver}", data_url, man_url,
             "admin/", "api/index.php?a=me"]
     with ThreadPoolExecutor(8) as ex:
