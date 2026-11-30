@@ -521,3 +521,16 @@ body:has(.player.is-visible) .cookie { bottom: calc(var(--player-h) + var(--tabb
   .abc-grid--animals { grid-template-columns: repeat(2, 1fr); }
   .snd-grid, .color-grid { grid-template-columns: 1fr 1fr; } .snd { padding: 12px; } .snd__sub { display: none; }
 }
+
+/* ===== Плеер на странице сказки ===== */
+.tp { flex-direction: column; align-items: center; gap: 12px; width: 100%; max-width: 520px; margin: 0 auto 26px; }
+.tp-play { min-width: 240px; min-height: 60px; font-size: 19px; justify-content: center; }
+.tp-play .tp-i-pause { display: none; }
+.tp.is-playing .tp-play .tp-i-play { display: none; }
+.tp.is-playing .tp-play .tp-i-pause { display: inline; }
+.tp-bar { display: flex; align-items: center; gap: 8px; width: 100%; }
+.tp-seek { flex: 1; }
+.tp-time { font-size: 13px; color: var(--muted); min-width: 36px; text-align: center; font-variant-numeric: tabular-nums; }
+.tp-bar .ctrl { flex: none; color: var(--ink); }
+.tp-more { font-size: 13px; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
+.tp-more:hover { color: var(--ink); }

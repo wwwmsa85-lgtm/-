@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/style.css?v=23">
+  <link rel="stylesheet" href="../css/style.css?v=24">
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "AudioObject", "name": "Каша из топора", "description": "Аудиосказка «Каша из топора» (русская народная сказка) — слушать онлайн бесплатно, 2 мин. Шёл солдат домой со службы. Устал в дороге, проголодался. Пришёл в деревню, постучался в крайнюю избу: «Пустите,…", "inLanguage": "ru", "contentUrl": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/audio/kasha-iz-topora.mp3", "encodingFormat": "audio/mpeg", "duration": "PT109S", "author": {"@type": "Organization", "name": "Русская народная сказка"}, "audience": {"@type": "PeopleAudience", "suggestedMaxAge": 7}}</script>
 </head>
 <body style="padding-bottom: 20px">
@@ -101,12 +101,22 @@
       <div class="tale__cover bg-4">🍲</div>
       <h1>Каша из топора</h1>
       <p class="tale__meta">Русская народная сказка · 2 мин · аудиосказка</p>
-      <div class="tale__listen">
-        <a class="btn btn--main" href="../#kasha-iz-topora">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>
-          Слушать сказку
-        </a>
+      <div class="tale__listen tp" id="tp" data-id="kasha-iz-topora" data-title="Каша из топора" data-sec="109" data-art="https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/icons/icon-512.png">
+        <audio id="tpAudio" src="../audio/kasha-iz-topora.mp3" preload="auto"></audio>
+        <button class="btn btn--main tp-play" id="tpPlay" type="button" aria-label="Слушать">
+          <svg class="tp-i-play" width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg><svg class="tp-i-pause" width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+          <span id="tpLabel">Слушать сказку</span>
+        </button>
+        <div class="tp-bar">
+          <button class="ctrl" id="tpBack" type="button" aria-label="Назад 15 секунд"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><text x="12" y="15.5" font-size="7" fill="currentColor" stroke="none" text-anchor="middle" font-family="Nunito" font-weight="800">15</text></svg></button>
+          <span class="tp-time" id="tpCur">0:00</span>
+          <input class="seek tp-seek" id="tpSeek" type="range" min="0" max="1000" value="0" aria-label="Перемотка">
+          <span class="tp-time" id="tpDur">1:49</span>
+          <button class="ctrl" id="tpFwd" type="button" aria-label="Вперёд 15 секунд"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/><text x="12" y="15.5" font-size="7" fill="currentColor" stroke="none" text-anchor="middle" font-family="Nunito" font-weight="800">15</text></svg></button>
+        </div>
+        <a class="tp-more" href="../#kasha-iz-topora">Слушать на главной — с таймером сна и сказками подряд</a>
       </div>
+      <script src="../js/tale.js?v=24" defer></script>
       <div class="tale__tags"><span class="chip">🎈 Для детей 4–5 лет</span><span class="chip">🌙 Сказки на ночь</span></div>
       <div class="tale__text"><p>Шёл солдат домой со службы. Устал в дороге, проголодался. Пришёл в деревню, постучался в крайнюю избу: «Пустите, хозяюшка, отдохнуть путнику». Открыла дверь старушка: «Заходи, служивый».</p><p>«А нет ли у тебя, бабушка, чего перекусить?» А старушка была скуповатая: «Ох, сынок, сама сегодня ещё ничего не ела. Нечем угостить».</p><p>Огляделся солдат, увидел под лавкой топор и говорит: «Ну, раз нечего, сварим кашу из топора!» Удивилась старушка: «Как это — из топора?» — «А вот так. Дай-ка котелок».</p><p>Положил солдат топор в котелок, налил воды и поставил на огонь. Варит, помешивает, пробует. «Хороша каша, — говорит, — только бы её посолить». Принесла бабушка соли.</p><p>Попробовал солдат снова: «Совсем была бы хороша, да крупки бы горсточку». Принесла старушка крупы. Потом солдат попросил маслица — для вкуса. Принесла бабушка и масла.</p><p>Сварилась каша. Солдат топор вынул, а кашу разложил по мискам. Сели они за стол и ели вдвоём да нахваливали. «Вот уж не думала, что из топора такую вкусную кашу сварить можно!» — радуется старушка.</p><p>Поблагодарил солдат бабушку за угощение, отдохнул и пошёл дальше своей дорогой. А старушка с тех пор всех гостей кашей угощала — и уже без всякого топора.</p></div>
       <section class="tale__more">

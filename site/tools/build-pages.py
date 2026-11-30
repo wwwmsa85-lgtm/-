@@ -35,6 +35,25 @@ def load_js_json(path, var, end=None):
     return json.loads(m.group(1))
 
 
+# Плеер прямо на странице сказки (как в api/_inc/content.php → tale_player)
+PLAYER = '''      <div class="tale__listen tp" id="tp" data-id="{sid}" data-title="{title}" data-sec="{sec}" data-art="{art}">
+        <audio id="tpAudio" src="../{file}" preload="auto"></audio>
+        <button class="btn btn--main tp-play" id="tpPlay" type="button" aria-label="Слушать">
+          <svg class="tp-i-play" width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg><svg class="tp-i-pause" width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+          <span id="tpLabel">{listen}</span>
+        </button>
+        <div class="tp-bar">
+          <button class="ctrl" id="tpBack" type="button" aria-label="Назад 15 секунд"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><text x="12" y="15.5" font-size="7" fill="currentColor" stroke="none" text-anchor="middle" font-family="Nunito" font-weight="800">15</text></svg></button>
+          <span class="tp-time" id="tpCur">0:00</span>
+          <input class="seek tp-seek" id="tpSeek" type="range" min="0" max="1000" value="0" aria-label="Перемотка">
+          <span class="tp-time" id="tpDur">{dur}</span>
+          <button class="ctrl" id="tpFwd" type="button" aria-label="Вперёд 15 секунд"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/><text x="12" y="15.5" font-size="7" fill="currentColor" stroke="none" text-anchor="middle" font-family="Nunito" font-weight="800">15</text></svg></button>
+        </div>
+        <a class="tp-more" href="../#{sid}">Слушать на главной — с таймером сна и сказками подряд</a>
+      </div>
+      <script src="../js/tale.js?v={ver}" defer></script>'''
+
+
 def main():
     stories = load_js_json("js/data.js", "STORIES", "// END STORIES")
     collections = {c["id"]: c for c in load_js_json("js/data.js", "COLLECTIONS")}
@@ -91,6 +110,10 @@ def main():
             "author": {"@type": "Organization" if s["author"].startswith(("Русская", "Украинская")) else "Person", "name": s["author"]},
             "audience": {"@type": "PeopleAudience", "suggestedMaxAge": 7},
         }
+        sec = int(audio[sid].get("seconds") or 0)
+        player = PLAYER.format(sid=esc(sid), title=esc(s["title"]), file=esc(audio[sid]["file"]), sec=sec,
+                               dur=f"{sec // 60}:{sec % 60:02d}", art=esc(f"{base}/icons/icon-512.png" if base else "../icons/icon-512.png"),
+                               listen="Слушать сказку", ver=ver)
         page = f"""<!DOCTYPE html>
 <!-- Эта страница создана автоматически скриптом tools/build-pages.py — правьте js/data.js, а не этот файл. -->
 <html lang="ru">
@@ -155,12 +178,7 @@ def main():
       {cover(s, "tale__cover")}
       <h1>{esc(s['title'])}</h1>
       <p class="tale__meta">{esc(s['author'])}{f' · {mins} мин' if mins else ''} · аудиосказка</p>
-      <div class="tale__listen">
-        <a class="btn btn--main" href="../#{sid}">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>
-          Слушать сказку
-        </a>
-      </div>
+{player}
       <div class="tale__tags">{tags}</div>
       <div class="tale__text">{text}</div>
       <section class="tale__more">

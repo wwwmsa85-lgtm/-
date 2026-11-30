@@ -420,6 +420,33 @@ function cover_html(array $s, string $class, string $prefix): string {
     return '<div class="' . $class . ' ' . h($s['bg']) . '">' . h($s['emoji']) . '</div>';
 }
 
+// Плеер прямо на странице сказки: один тап — и сказка играет здесь же (js/tale.js)
+function tale_player(string $sid, string $title, array $a, string $listen, string $ver, string $base): string {
+    $sec = (int)($a['seconds'] ?? 0);
+    $dur = sprintf('%d:%02d', intdiv($sec, 60), $sec % 60);
+    $art = $base ? "$base/icons/icon-512.png" : '../icons/icon-512.png';
+    $html = <<<'HTML'
+      <div class="tale__listen tp" id="tp" data-id="{sid}" data-title="{title}" data-sec="{sec}" data-art="{art}">
+        <audio id="tpAudio" src="../{file}" preload="auto"></audio>
+        <button class="btn btn--main tp-play" id="tpPlay" type="button" aria-label="Слушать">
+          <svg class="tp-i-play" width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg><svg class="tp-i-pause" width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+          <span id="tpLabel">{listen}</span>
+        </button>
+        <div class="tp-bar">
+          <button class="ctrl" id="tpBack" type="button" aria-label="Назад 15 секунд"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><text x="12" y="15.5" font-size="7" fill="currentColor" stroke="none" text-anchor="middle" font-family="Nunito" font-weight="800">15</text></svg></button>
+          <span class="tp-time" id="tpCur">0:00</span>
+          <input class="seek tp-seek" id="tpSeek" type="range" min="0" max="1000" value="0" aria-label="Перемотка">
+          <span class="tp-time" id="tpDur">{dur}</span>
+          <button class="ctrl" id="tpFwd" type="button" aria-label="Вперёд 15 секунд"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/><text x="12" y="15.5" font-size="7" fill="currentColor" stroke="none" text-anchor="middle" font-family="Nunito" font-weight="800">15</text></svg></button>
+        </div>
+        <a class="tp-more" href="../#{sid}">Слушать на главной — с таймером сна и сказками подряд</a>
+      </div>
+      <script src="../js/tale.js?v={ver}" defer></script>
+HTML;
+    return strtr($html, ['{sid}' => h($sid), '{title}' => h($title), '{file}' => h($a['file']), '{sec}' => $sec, '{dur}' => $dur,
+                         '{art}' => h($art), '{listen}' => h($listen), '{ver}' => h($ver)]);
+}
+
 function site_build(array $c): array {
     $cfg = cfg();
     $base = rtrim((string)($cfg['base_url'] ?? ''), '/');
@@ -558,12 +585,7 @@ $metrika
       @@COVER@@
       <h1>$title</h1>
       <p class="tale__meta">@@META@@</p>
-      <div class="tale__listen">
-        <a class="btn btn--main" href="../#$sid">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>
-          $listen
-        </a>
-      </div>
+@@PLAYER@@
       <div class="tale__tags">$tags</div>
       <div class="tale__text">$text</div>
       <section class="tale__more">
@@ -581,6 +603,7 @@ HTML;
         $page = strtr($page, [
             '@@DESC@@' => h($desc),
             '@@COVER@@' => cover_html($s, 'tale__cover', '../'),
+            '@@PLAYER@@' => tale_player($sid, $s['title'], $audio[$sid], $listen, $ver, $base),
             '@@META@@' => h($s['author']) . ($m_ ? " · $m_ мин" : '') . " · $kw3",
         ]);
         write_atomic("$dir/$sid.html", $page);

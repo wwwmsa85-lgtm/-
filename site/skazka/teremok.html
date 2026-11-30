@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/style.css?v=23">
+  <link rel="stylesheet" href="../css/style.css?v=24">
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "AudioObject", "name": "Теремок", "description": "Аудиосказка «Теремок» (русская народная сказка) — слушать онлайн бесплатно, 2 мин. Стоит в поле теремок. Он не низок, не высок. Бежит мимо мышка-норушка. Увидела теремок, остановилась и спрашивает:…", "inLanguage": "ru", "contentUrl": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/audio/teremok.mp3", "encodingFormat": "audio/mpeg", "duration": "PT102S", "author": {"@type": "Organization", "name": "Русская народная сказка"}, "audience": {"@type": "PeopleAudience", "suggestedMaxAge": 7}}</script>
 </head>
 <body style="padding-bottom: 20px">
@@ -101,12 +101,22 @@
       <div class="tale__cover bg-1">🏠</div>
       <h1>Теремок</h1>
       <p class="tale__meta">Русская народная сказка · 2 мин · аудиосказка</p>
-      <div class="tale__listen">
-        <a class="btn btn--main" href="../#teremok">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>
-          Слушать сказку
-        </a>
+      <div class="tale__listen tp" id="tp" data-id="teremok" data-title="Теремок" data-sec="102" data-art="https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/icons/icon-512.png">
+        <audio id="tpAudio" src="../audio/teremok.mp3" preload="auto"></audio>
+        <button class="btn btn--main tp-play" id="tpPlay" type="button" aria-label="Слушать">
+          <svg class="tp-i-play" width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg><svg class="tp-i-pause" width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+          <span id="tpLabel">Слушать сказку</span>
+        </button>
+        <div class="tp-bar">
+          <button class="ctrl" id="tpBack" type="button" aria-label="Назад 15 секунд"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><text x="12" y="15.5" font-size="7" fill="currentColor" stroke="none" text-anchor="middle" font-family="Nunito" font-weight="800">15</text></svg></button>
+          <span class="tp-time" id="tpCur">0:00</span>
+          <input class="seek tp-seek" id="tpSeek" type="range" min="0" max="1000" value="0" aria-label="Перемотка">
+          <span class="tp-time" id="tpDur">1:42</span>
+          <button class="ctrl" id="tpFwd" type="button" aria-label="Вперёд 15 секунд"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/><text x="12" y="15.5" font-size="7" fill="currentColor" stroke="none" text-anchor="middle" font-family="Nunito" font-weight="800">15</text></svg></button>
+        </div>
+        <a class="tp-more" href="../#teremok">Слушать на главной — с таймером сна и сказками подряд</a>
       </div>
+      <script src="../js/tale.js?v=24" defer></script>
       <div class="tale__tags"><span class="chip">🧸 Для малышей 2–3 лет</span><span class="chip">🦊 Про животных</span><span class="chip">🌙 Сказки на ночь</span></div>
       <div class="tale__text"><p>Стоит в поле теремок. Он не низок, не высок. Бежит мимо мышка-норушка. Увидела теремок, остановилась и спрашивает: «Терем-теремок! Кто в тереме живёт?» Никто не отзывается. Вошла мышка в теремок и стала в нём жить.</p><p>Прискакала к терему лягушка-квакушка: «Терем-теремок! Кто в тереме живёт?» — «Я, мышка-норушка! А ты кто?» — «А я лягушка-квакушка». — «Иди ко мне жить!» Стали они жить вдвоём.</p><p>Потом прибежал зайчик-побегайчик, за ним лисичка-сестричка, а следом и волчок — серый бочок. Всех пускали в теремок, и жили они дружно: мышка пекла пироги, лягушка пела песни, зайчик плясал, лисичка вышивала, волчок дом сторожил.</p><p>Вдруг идёт медведь косолапый. Увидел теремок, заревел: «Терем-теремок! Кто в тереме живёт?» Отозвались все звери и позвали его к себе. А медведь говорит: «Я лучше к вам на крышу залезу». Полез — теремок затрещал, накренился да и развалился.</p><p>Еле-еле звери выскочить успели. Погоревали немножко, а потом принялись брёвна носить, доски пилить — и построили новый теремок, лучше прежнего. И медведю в нём место нашлось.</p></div>
       <section class="tale__more">

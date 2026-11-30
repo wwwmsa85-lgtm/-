@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/style.css?v=23">
+  <link rel="stylesheet" href="../css/style.css?v=24">
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "AudioObject", "name": "Гуси-лебеди", "description": "Аудиосказка «Гуси-лебеди» (русская народная сказка) — слушать онлайн бесплатно, 2 мин. Жили-были мужик да баба, и были у них дочка Машенька и маленький сынок Ванюшка. Собрались как-то отец с матерью на…", "inLanguage": "ru", "contentUrl": "https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/audio/gusi-lebedi.mp3", "encodingFormat": "audio/mpeg", "duration": "PT138S", "author": {"@type": "Organization", "name": "Русская народная сказка"}, "audience": {"@type": "PeopleAudience", "suggestedMaxAge": 7}}</script>
 </head>
 <body style="padding-bottom: 20px">
@@ -101,12 +101,22 @@
       <div class="tale__cover bg-5">🦢</div>
       <h1>Гуси-лебеди</h1>
       <p class="tale__meta">Русская народная сказка · 2 мин · аудиосказка</p>
-      <div class="tale__listen">
-        <a class="btn btn--main" href="../#gusi-lebedi">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>
-          Слушать сказку
-        </a>
+      <div class="tale__listen tp" id="tp" data-id="gusi-lebedi" data-title="Гуси-лебеди" data-sec="138" data-art="https://xn----7sbnkhdegqgke4a2gxc.xn--p1ai/icons/icon-512.png">
+        <audio id="tpAudio" src="../audio/gusi-lebedi.mp3" preload="auto"></audio>
+        <button class="btn btn--main tp-play" id="tpPlay" type="button" aria-label="Слушать">
+          <svg class="tp-i-play" width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg><svg class="tp-i-pause" width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+          <span id="tpLabel">Слушать сказку</span>
+        </button>
+        <div class="tp-bar">
+          <button class="ctrl" id="tpBack" type="button" aria-label="Назад 15 секунд"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><text x="12" y="15.5" font-size="7" fill="currentColor" stroke="none" text-anchor="middle" font-family="Nunito" font-weight="800">15</text></svg></button>
+          <span class="tp-time" id="tpCur">0:00</span>
+          <input class="seek tp-seek" id="tpSeek" type="range" min="0" max="1000" value="0" aria-label="Перемотка">
+          <span class="tp-time" id="tpDur">2:18</span>
+          <button class="ctrl" id="tpFwd" type="button" aria-label="Вперёд 15 секунд"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/><text x="12" y="15.5" font-size="7" fill="currentColor" stroke="none" text-anchor="middle" font-family="Nunito" font-weight="800">15</text></svg></button>
+        </div>
+        <a class="tp-more" href="../#gusi-lebedi">Слушать на главной — с таймером сна и сказками подряд</a>
       </div>
+      <script src="../js/tale.js?v=24" defer></script>
       <div class="tale__tags"><span class="chip">🎈 Для детей 4–5 лет</span></div>
       <div class="tale__text"><p>Жили-были мужик да баба, и были у них дочка Машенька и маленький сынок Ванюшка. Собрались как-то отец с матерью на ярмарку и говорят: «Дочка, береги братца, не уходи со двора. Будешь умницей — привезём тебе платочек».</p><p>Уехали родители. Посадила Машенька братца на травку под окошком, а сама заигралась с подружками и убежала на улицу. Тут налетели гуси-лебеди, подхватили Ванюшку и унесли на своих крыльях.</p><p>Вернулась девочка — нет братца! Ахнула, кинулась искать. Видит — вдали мелькнули гуси-лебеди и скрылись за тёмным лесом. Побежала Машенька за ними.</p><p>Бежит она, а навстречу печка. «Печка, печка, скажи, куда гуси-лебеди полетели?» — «Съешь моего ржаного пирожка — скажу». Съела Машенька пирожок, поблагодарила, и печка показала дорогу.</p><p>Дальше — яблонька: «Яблонька, скажи, куда гуси полетели?» — «Съешь моего лесного яблочка — скажу». Съела девочка яблочко. Потом встретила молочную речку с кисельными берегами и попробовала её угощения. И каждая показала ей путь.</p><p>Привела дорога к избушке на курьих ножках. В избушке дремала Баба-яга, а Ванюшка сидел на лавке и играл серебряными яблочками. Схватила Машенька братца на руки — и бегом домой.</p><p>Проснулась Баба-яга и послала гусей-лебедей в погоню. Прибежала Машенька к речке: «Речка, спрячь нас!» Речка укрыла их под своим бережком. Потом спрятала их яблонька ветвями, а печка — за своей заслонкой. Не нашли их гуси, покружили и улетели ни с чем.</p><p>Прибежала Машенька с братцем домой как раз перед тем, как вернулись отец с матерью. И с тех пор Машенька никогда не оставляла братца одного.</p></div>
       <section class="tale__more">
