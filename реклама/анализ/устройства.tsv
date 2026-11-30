@@ -1,0 +1,10 @@
+Device	MobilePlatform	Impressions	Clicks	Cost	Conversions_709427224_AUTO	Conversions_709427236_AUTO	Conversions_709427243_AUTO	Conversions_709427253_AUTO	Conversions_709427248_AUTO	Conversions_709427260_AUTO	Conversions_709427267_AUTO	Conversions_709427295_AUTO	Conversions_709427322_AUTO	Conversions_709427329_AUTO	BounceRate	AvgPageviews
+DESKTOP	OTHER	40	0	0.00	--	--	--	--	--	--	--	--	--	--	--	--
+MOBILE	ANDROID	10786	575	560.64	--	--	--	--	--	--	--	--	--	--	62.59	1.02
+MOBILE	IOS	2597	238	331.43	--	--	--	2	--	--	--	--	--	--	42.32	1.02
+MOBILE	OTHER	19	5	7.52	--	--	--	--	--	--	--	--	--	--	100.00	1.00
+SMART_TV	ANDROID	5	0	0.00	--	--	--	--	--	--	--	--	--	--	--	--
+SMART_TV	OTHER	1	0	0.00	--	--	--	--	--	--	--	--	--	--	--	--
+TABLET	ANDROID	1513	48	43.12	--	--	--	--	--	--	--	--	--	--	78.95	1.00
+TABLET	IOS	383	19	23.14	--	--	--	--	--	--	--	--	--	--	40.91	1.05
+TABLET	OTHER	144	11	10.15	--	--	--	--	--	--	--	--	--	--	25.00	1.00

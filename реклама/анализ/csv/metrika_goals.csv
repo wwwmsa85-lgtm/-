@@ -1,0 +1,16 @@
+goal,name,reaches
+tale_play,Сказка: включил,0
+tale_listen,Сказка: слушает 40+ секунд,0
+tale_complete,Сказка: дослушал до конца,0
+sleep_timer,Таймер сна: включил,0
+sleep_sound,Звуки для сна: включил,24
+favorite_add,Добавил в любимые,0
+tale_download,Скачал сказку,0
+tale_download_all,Скачал все сказки,0
+app_install_click,Нажал «Установить приложение»,0
+app_install,Установил приложение,0
+register,Регистрация в кабинете,0
+login,Вход в кабинет,0
+riddle_answer,Загадки: открыл отгадку,0
+card_open,Азбука/цифры/животные: открыл карточку,0
+coloring,Раскраски: распечатал или скачал,0
