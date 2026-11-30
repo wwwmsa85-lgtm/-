@@ -34,6 +34,25 @@ def run(cmd, **kw):
     return subprocess.run(cmd, check=True, **kw)
 
 
+def check_ssh():
+    """Timeweb не отвечает по SSH на зарубежные адреса (VPN, например Happ): соединение висит без «баннера».
+    Проверяем заранее и объясняем по-русски, а не падаем с непонятной ошибкой."""
+    r = subprocess.run(SSH[:-1] + ["-o", "ConnectTimeout=15", HOST, "echo ok"], capture_output=True, text=True)
+    if r.returncode == 0:
+        return
+    country = "?"
+    try:
+        import json
+        info = json.load(urllib.request.urlopen("https://ipinfo.io/json", timeout=10))
+        country = f"{info.get('country')} ({info.get('ip')}, {info.get('org', '')})"
+    except Exception:
+        pass
+    sys.exit("Нет доступа к хостингу по SSH: " + (r.stderr.strip() or "без ответа") + "\n"
+             f"Выход в интернет сейчас из страны: {country}.\n"
+             "Если это не RU — включён VPN (Happ). Выключите его на время выкладки или добавьте в Happ\n"
+             "прямое подключение для vh474.timeweb.ru / 92.53.96.212 (или «Россия — напрямую»). На сервере ничего не изменено.")
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     full = "--full" in sys.argv
@@ -43,6 +62,7 @@ def main():
         run([sys.executable, os.path.join(ROOT, "site", "tools", "make-upload-zip.py")] + ([] if full else ["--code"]))
     if not os.path.exists(zpath):
         sys.exit("Нет архива " + zpath)
+    check_ssh()
     run(SSH + ["mkdir -p ~/backups && cd ~/public_html && tar czf ~/backups/before-deploy-$(date +%Y%m%d-%H%M%S).tgz "
                "--exclude=./audio . && ls -1t ~/backups | tail -n +11 | sed 's|^|~/backups/|' | xargs -r rm -f "
                "&& echo 'резервная копия готова'"])
