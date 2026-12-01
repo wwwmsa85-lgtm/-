@@ -21,6 +21,8 @@ SITE_TLD = {"ru", "com", "net", "org", "рф", "su", "info", "me", "tv", "kz", "
 REVERSE = {"com", "ru", "io", "net", "org", "air", "me", "app", "de", "jp", "co", "games", "mobi", "fun", "ai", "and",
            "ios", "at", "tv", "game", "puzzle", "cct", "thalassa", "yay", "vh", "video", "pdf", "pedometer",
            "steptracker", "alldocumentreader", "musicplayer", "my"}
+# игры, которые владелец разрешил оставить (давали слушателей)
+KEEP = {"com.fugo.wow"}  # словесная головоломка, 01.12.2026
 # приложения, которые не игры — не запрещаем
 NOT_GAMES = re.compile(
     r"FREEWIFI|speakmaster|^video\.like$|^ru\.ok\.android$|pdf|imoim|changdu|Messenger|^vh\.one$|musicplayer|ficbook|"
@@ -48,13 +50,13 @@ def main():
     games, cost = [], 0.0
     for r in rows[1:]:
         p = r[0]
-        if is_app(p) and not NOT_GAMES.search(p):
+        if is_app(p) and not NOT_GAMES.search(p) and p.lower() not in KEEP:
             games.append(p)
             cost += float(r[h.index("Cost")])
     cur = v5("campaigns", "get", {"SelectionCriteria": {"Ids": [CID]}, "FieldNames": ["ExcludedSites"]})
     have = ((cur["Campaigns"][0].get("ExcludedSites") or {}).get("Items")) or []
     seen, items = set(), []
-    for x in have + games:  # Директ сравнивает без учёта регистра
+    for x in [h_ for h_ in have if h_.lower() not in KEEP] + games:  # Директ сравнивает без учёта регистра
         if x.lower() not in seen:
             seen.add(x.lower())
             items.append(x)
