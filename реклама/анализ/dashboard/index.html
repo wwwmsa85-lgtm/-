@@ -1,209 +1,209 @@
 <meta name="dash-one-writer">
-<meta name="dash-form" content="freeform">
+<meta name="dash-form" content="dashboard">
 <style>
-  .r { display: flex; flex-direction: column; gap: var(--cds-gap-xl); font-family: var(--font-anthropic-sans); color: var(--color-fg); }
-  .r h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; text-wrap: balance; }
-  .r h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0; text-wrap: balance; }
-  .r p { margin: 0; line-height: 1.55; max-width: 70ch; }
-  .r-muted { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
-  .r-lead { font-size: var(--cds-font-size-body); }
-  .r-head { display: flex; flex-direction: column; gap: var(--cds-gap-sm); }
-  .r-sec { display: flex; flex-direction: column; gap: var(--cds-gap-md); }
-  .r-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: flex; flex-direction: column; gap: var(--cds-gap-md); min-width: 0; }
-  .r-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--cds-gap-md); }
-  .r-tile { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-md) var(--cds-pad-lg); display: flex; flex-direction: column; gap: var(--cds-gap-xs); min-width: 0; }
-  .r-tile__label { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
-  .r-tile__num { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; }
-  .r-tile--bad .r-tile__num { color: var(--color-bad); }
-  .r-grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: var(--cds-gap-md); }
-  .r-alert { border-left: 3px solid var(--color-bad); padding: var(--cds-pad-sm) var(--cds-pad-md); background: var(--color-panel); border-radius: var(--cds-radius); display: flex; flex-direction: column; gap: var(--cds-gap-xs); }
-  .r-chart { position: relative; min-height: 120px; }
-  .r-bars { display: flex; flex-direction: column; gap: 6px; }
-  .r-bar { display: grid; grid-template-columns: minmax(0, 15rem) minmax(40px, 1fr) 4.5rem 5.2rem; align-items: center; gap: var(--cds-gap-sm); font-size: var(--cds-font-size-caption); border-radius: 4px; outline: none; }
-  .r-bar:focus-visible { box-shadow: 0 0 0 2px var(--cds-border); }
-  .r-bar__label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .r-bar__track { height: 14px; background: var(--cds-chart-grid); border-radius: 3px; overflow: hidden; }
-  .r-bar__fill { height: 100%; border-radius: 3px; }
-  .r-bar__val { text-align: right; font-variant-numeric: tabular-nums; }
-  .r-pill { justify-self: start; font-size: 11px; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--color-border-line); color: var(--color-fg-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
-  .r-pill--ok { border-color: var(--color-ok); color: var(--color-ok); font-weight: var(--cds-font-weight-medium); }
-  @media (max-width: 560px) {
-    .r-bar { grid-template-columns: minmax(40px, 1fr) 4.2rem 4.8rem; row-gap: 2px; }
-    .r-bar__label { grid-column: 1 / -1; white-space: normal; }
-  }
-  .r-tip { position: absolute; z-index: 5; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: 8px 10px; font-size: var(--cds-font-size-caption); max-width: 280px; display: flex; flex-direction: column; gap: 2px; }
-  .r-tip b { font-weight: var(--cds-font-weight-medium); }
-  .r-tip span { color: var(--cds-text-secondary); }
-  .r-cols { display: flex; align-items: flex-end; gap: 4px; height: 180px; padding-top: 18px; }
-  .r-col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; height: 100%; min-width: 0; }
-  .r-col__bar { width: 100%; border-radius: 3px 3px 0 0; min-height: 1px; }
-  .r-col__num { font-size: 11px; font-variant-numeric: tabular-nums; }
-  .r-col__lab { font-size: 10px; color: var(--cds-text-secondary); text-align: center; line-height: 1.15; min-height: 2.3em; }
-  .r-heat { display: grid; grid-template-columns: 6.5rem repeat(3, minmax(0, 1fr)); gap: 4px; font-size: var(--cds-font-size-caption); }
-  .r-heat__h { color: var(--color-fg-muted); padding: 2px 4px; }
-  .r-heat__c { border-radius: 4px; padding: 6px; display: flex; flex-direction: column; gap: 1px; font-variant-numeric: tabular-nums; min-width: 0; border: 1px solid var(--color-border-line); }
-  .r-heat__c b { font-weight: var(--cds-font-weight-medium); }
-  .r-tbl-wrap { overflow: auto; max-height: 460px; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); }
-  .r-tbl { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
-  .r-tbl th { position: sticky; top: 0; background: var(--color-panel); text-align: left; font-weight: var(--cds-font-weight-medium); padding: 6px 8px; border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
-  .r-tbl td { padding: 5px 8px; border-bottom: 1px solid var(--color-border-line); }
-  .r-tbl td.n, .r-tbl th.n { text-align: right; }
-  .r-ctl { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm); align-items: center; }
-  .r-ideas { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--cds-gap-md); }
-  .r-idea { border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-md); display: flex; flex-direction: column; gap: var(--cds-gap-xs); }
-  .r-idea h3 { margin: 0; font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); }
-  .r-idea p { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
-  .r ol { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 6px; line-height: 1.5; max-width: 75ch; }
+  .d { display: flex; flex-direction: column; gap: var(--cds-gap-lg); font-family: var(--font-anthropic-sans); color: var(--color-fg); }
+  .d h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; text-wrap: balance; }
+  .d h2 { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin: 0; }
+  .d p { margin: 0; line-height: 1.5; }
+  .d-muted { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+  .d-head { display: flex; flex-direction: column; gap: var(--cds-gap-xs); }
+  .d-lead { max-width: 75ch; }
+  .d-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: var(--cds-gap-sm); }
+  .d-kpi { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-md); display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .d-kpi__l { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+  .d-kpi__n { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .d-kpi--bad .d-kpi__n { color: var(--color-bad); }
+  .d-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: var(--cds-gap-md); }
+  .d-grid--3 { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+  .d-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: flex; flex-direction: column; gap: var(--cds-gap-sm); min-width: 0; }
+  .d-card--wide { grid-column: 1 / -1; }
+  .d-card__top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--cds-gap-sm); }
+  .d-ctl { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm); align-items: center; }
+  .d-chart { position: relative; min-height: 160px; }
+  .d-chart--tall { min-height: 300px; }
+  .d-chart svg { display: block; width: 100%; overflow: visible; }
+  .d-chart svg text { fill: var(--cds-text-secondary); font-size: 11px; font-family: var(--font-anthropic-sans); }
+  .d-chart .tick line { stroke: var(--cds-chart-grid); }
+  .d-chart .domain { stroke: var(--cds-chart-axis); }
+  .d-tip { position: absolute; z-index: 5; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: 8px 10px; font-size: var(--cds-font-size-caption); max-width: 260px; display: flex; flex-direction: column; gap: 2px; }
+  .d-tip b { font-weight: var(--cds-font-weight-medium); word-break: break-all; }
+  .d-tip span { color: var(--cds-text-secondary); }
+  .d-hb { display: flex; flex-direction: column; gap: 5px; }
+  .d-hb__row { display: grid; grid-template-columns: minmax(0, 11rem) minmax(30px, 1fr) auto; align-items: center; gap: var(--cds-gap-sm); font-size: var(--cds-font-size-caption); border-radius: 4px; }
+  .d-hb__row:focus-visible { outline: 2px solid var(--cds-border); }
+  .d-hb__lab { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .d-hb__track { height: 12px; background: var(--cds-chart-grid); border-radius: 3px; overflow: hidden; }
+  .d-hb__fill { height: 100%; border-radius: 3px; }
+  .d-hb__val { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .d-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; vertical-align: baseline; }
+  .d-legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .d-stack { display: flex; height: 28px; border-radius: 4px; overflow: hidden; }
+  .d-stack > div { min-width: 2px; }
+  .d-stack-leg { display: flex; flex-direction: column; gap: 6px; font-size: var(--cds-font-size-caption); }
+  .d-stack-leg > div { display: grid; grid-template-columns: 1fr auto auto; gap: var(--cds-gap-md); font-variant-numeric: tabular-nums; }
+  .d-heat { display: grid; grid-template-columns: 6rem repeat(3, minmax(0, 1fr)); gap: 3px; font-size: var(--cds-font-size-caption); }
+  .d-heat__h { color: var(--color-fg-muted); padding: 2px 4px; }
+  .d-heat__c { border-radius: 4px; padding: 5px 6px; display: flex; flex-direction: column; font-variant-numeric: tabular-nums; border: 1px solid var(--color-border-line); min-width: 0; }
+  .d-heat__c b { font-weight: var(--cds-font-weight-medium); }
+  .d-heat__c span { color: var(--color-fg-muted); font-size: 11px; }
+  .d-tbl-wrap { overflow: auto; max-height: 420px; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); }
+  .d-tbl { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+  .d-tbl th { position: sticky; top: 0; background: var(--color-panel); text-align: left; font-weight: var(--cds-font-weight-medium); padding: 6px 8px; border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
+  .d-tbl td { padding: 5px 8px; border-bottom: 1px solid var(--color-border-line); }
+  .d-tbl .n { text-align: right; }
+  .d-note { border-left: 3px solid var(--color-bad); padding: var(--cds-pad-sm) var(--cds-pad-md); background: var(--color-panel); border-radius: var(--cds-radius); display: flex; flex-direction: column; gap: var(--cds-gap-xs); }
+  .d ol { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 6px; line-height: 1.5; max-width: 80ch; }
+  @media (max-width: 520px) { .d-hb__row { grid-template-columns: minmax(0, 1fr) 4.4rem; } .d-hb__track { grid-column: 1 / -1; grid-row: 2; } }
 </style>
 
-<div class="r">
-  <header class="r-head" id="top">
-    <h1>Разбор РСЯ-1: куда ушёл бюджет</h1>
-    <p class="r-lead">Потрачено <b data-draw="t-cost" data-source="totals" data-field="cost" data-row="0" class="dash-skeleton">—</b> ₽ за <b data-draw="t-clicks" data-source="totals" data-field="clicks" data-row="0" class="dash-skeleton">—</b> кликов. <b data-draw="t-appshare" data-source="ptypes" data-field="share" data-where="type=Мобильные приложения" class="dash-skeleton">—</b>% денег ушло в мобильные приложения, в основном игры. Включили сказку из рекламы: <b data-draw="t-play" data-source="metrika_goals" data-field="reaches" data-where="goal=tale_play" class="dash-skeleton">—</b> человек.</p>
-    <p class="r-muted">Кампания «РСЯ-1 Сказочный домик — родители (сети)», 29–30 ноября 2026. Данные: отчёты API Директа и Яндекс Метрика (визиты из рекламы). Цены с НДС.</p>
+<div class="d">
+  <header class="d-head" id="top">
+    <h1>РСЯ-1: расход и результат</h1>
+    <p class="d-lead">Потрачено <b data-draw="t-cost" data-source="totals" data-field="cost" data-row="0" class="dash-skeleton">—</b> ₽ за <b data-draw="t-clicks" data-source="totals" data-field="clicks" data-row="0" class="dash-skeleton">—</b> кликов; <b data-draw="t-appshare" data-source="ptypes" data-field="share" data-where="type=Мобильные приложения" class="dash-skeleton">—</b>% денег ушло в мобильные приложения. Включили сказку из рекламы: <b data-draw="t-play" data-source="metrika_goals" data-field="reaches" data-where="goal=tale_play" class="dash-skeleton">—</b>.</p>
+    <p class="d-muted">29 ноября — 1 декабря 2026, за всё время кампании. Вечером 30.11 кампания пересобрана на 16 фраз, а на странице сказки появился плеер. Отчёты API Директа и Яндекс Метрика (визиты из рекламы), цены с НДС.</p>
   </header>
 
-  <section class="r-tiles" id="kpi">
-    <div class="r-tile"><span class="r-tile__label">Расход, ₽</span><span class="r-tile__num dash-skeleton" data-draw="k-cost" data-source="totals" data-field="cost" data-row="0">—</span></div>
-    <div class="r-tile"><span class="r-tile__label">Клики</span><span class="r-tile__num dash-skeleton" data-draw="k-clicks" data-source="totals" data-field="clicks" data-row="0">—</span></div>
-    <div class="r-tile"><span class="r-tile__label">Средняя цена клика, ₽</span><span class="r-tile__num dash-skeleton" data-draw="k-cpc" data-source="totals" data-field="cpc" data-row="0">—</span></div>
-    <div class="r-tile"><span class="r-tile__label">Визиты из рекламы (Метрика)</span><span class="r-tile__num dash-skeleton" data-draw="k-visits" data-source="metrika_total" data-field="visits" data-row="0">—</span></div>
-    <div class="r-tile"><span class="r-tile__label">Отказы, %</span><span class="r-tile__num dash-skeleton" data-draw="k-bounce" data-source="metrika_total" data-field="bounce" data-row="0">—</span></div>
-    <div class="r-tile r-tile--bad"><span class="r-tile__label">Целевые действия (по Директу)</span><span class="r-tile__num dash-skeleton" data-draw="k-goals" data-source="totals" data-field="goals" data-row="0">—</span></div>
+  <section class="d-card d-card--wide" id="after">
+    <h2>После пересборки на 16 фраз</h2>
+    <p class="d-muted">Деньги, пополненные вечером 30.11: разница статистики фраз со снимком на момент пересборки.</p>
+    <div class="d-kpis">
+      <div class="d-kpi"><span class="d-kpi__l">Расход, ₽</span><span class="d-kpi__n dash-skeleton" data-draw="a-cost" data-source="after_sum" data-field="cost" data-row="0">—</span></div>
+      <div class="d-kpi"><span class="d-kpi__l">Клики</span><span class="d-kpi__n dash-skeleton" data-draw="a-clicks" data-source="after_sum" data-field="clicks" data-row="0">—</span></div>
+      <div class="d-kpi"><span class="d-kpi__l">Включили сказку</span><span class="d-kpi__n dash-skeleton" data-draw="a-play" data-source="after_sum" data-field="tale_play" data-row="0">—</span></div>
+      <div class="d-kpi"><span class="d-kpi__l">Слушали 40+ секунд</span><span class="d-kpi__n dash-skeleton" data-draw="a-listen" data-source="after_sum" data-field="tale_listen" data-row="0">—</span></div>
+      <div class="d-kpi"><span class="d-kpi__l">Цена слушателя, ₽</span><span class="d-kpi__n dash-skeleton" data-draw="a-cpl" data-source="after_sum" data-field="cost_per_listener" data-row="0">—</span></div>
+    </div>
+    <div class="d-chart dash-skeleton" data-draw="a-chart" data-source="after_rebuild"></div>
+    <p class="d-muted">Полоса — расход фразы, справа — слушатели (40+ секунд). Зелёная — фраза привела слушателя. До пересборки 976 ₽ не дали ни одного включения сказки.</p>
   </section>
 
-  <div class="r-alert" id="diagnosis">
-    <b>Главная причина</b>
-    <p>При цене клика 1 ₽ Директ покупает самые дешёвые показы. Это баннеры внутри мобильных игр, где по рекламе часто попадают случайно. Вторая проблема на сайте: реклама ведёт на текстовую страницу сказки, где нет плеера. Чтобы послушать, нужно нажать «Слушать сказку» и перейти в приложение. Глубина просмотра <b data-draw="t-depth" data-source="metrika_total" data-field="depth" data-row="0">—</b> страницы на визит: почти никто дальше первой страницы не пошёл.</p>
+  <section class="d-kpis" id="kpi">
+    <div class="d-kpi"><span class="d-kpi__l">Расход, ₽</span><span class="d-kpi__n dash-skeleton" data-draw="k-cost" data-source="totals" data-field="cost" data-row="0">—</span></div>
+    <div class="d-kpi"><span class="d-kpi__l">Клики</span><span class="d-kpi__n dash-skeleton" data-draw="k-clicks" data-source="totals" data-field="clicks" data-row="0">—</span></div>
+    <div class="d-kpi"><span class="d-kpi__l">Цена клика, ₽</span><span class="d-kpi__n dash-skeleton" data-draw="k-cpc" data-source="totals" data-field="cpc" data-row="0">—</span></div>
+    <div class="d-kpi"><span class="d-kpi__l">Визиты из рекламы</span><span class="d-kpi__n dash-skeleton" data-draw="k-visits" data-source="metrika_total" data-field="visits" data-row="0">—</span></div>
+    <div class="d-kpi"><span class="d-kpi__l">Отказы, %</span><span class="d-kpi__n dash-skeleton" data-draw="k-bounce" data-source="metrika_total" data-field="bounce" data-row="0">—</span></div>
+    <div class="d-kpi"><span class="d-kpi__l">Глубина, стр./визит</span><span class="d-kpi__n dash-skeleton" data-draw="k-depth" data-source="metrika_total" data-field="depth" data-row="0">—</span></div>
+    <div class="d-kpi d-kpi--bad"><span class="d-kpi__l">Цели по Директу</span><span class="d-kpi__n dash-skeleton" data-draw="k-goals" data-source="totals" data-field="goals" data-row="0">—</span></div>
+  </section>
+
+  <div class="d-grid" id="row-money">
+    <div class="d-card" id="ptype-card">
+      <h2>Куда ушли деньги: тип площадки</h2>
+      <div class="d-chart dash-skeleton" data-draw="pt-stack" data-source="ptypes"></div>
+      <p class="d-muted">Биржи — сторонние сети, через которые Яндекс докупает показы; обычно это тоже приложения.</p>
+    </div>
+    <div class="d-card" id="days-card">
+      <h2>Расход и клики по дням</h2>
+      <div class="d-chart dash-skeleton" data-draw="day-chart" data-source="days"></div>
+    </div>
   </div>
 
-  <section class="r-sec" id="keywords">
-    <h2>Расход по ключевым фразам и достижение целей</h2>
-    <p class="r-muted">Длина полосы — расход. Справа — сколько целевых действий принесла фраза (любые цели Метрики: включил сказку, слушает 40+ с, звуки для сна и др.). Зелёная полоса — фраза дала хотя бы одну цель. Наведите на строку, чтобы увидеть детали.</p>
-    <div class="r-card">
-      <div class="r-ctl">
-        <label for="kw-group" class="r-muted">Группа</label>
-        <select class="dash-select" id="kw-group" data-draw="kw-group" data-source="keywords" aria-label="Группа объявлений"></select>
-        <label for="kw-top" class="r-muted">Показать</label>
-        <select class="dash-select" id="kw-top" aria-label="Сколько фраз показать">
-          <option value="30">30 самых дорогих</option>
-          <option value="60">60 самых дорогих</option>
-          <option value="9999">все фразы</option>
-        </select>
+  <div class="d-card d-card--wide" id="placements">
+    <div class="d-card__top">
+      <h2>Площадки: расход и отказы</h2>
+      <div class="d-ctl">
+        <label for="pl-type" class="d-muted">Тип</label>
+        <select class="dash-select" id="pl-type" data-draw="pl-type" data-source="placements" aria-label="Тип площадки"></select>
       </div>
-      <div class="r-chart dash-skeleton" id="kw-chart" data-draw="kw-chart" data-source="keywords"></div>
     </div>
-    <details class="r-card" id="kw-details">
-      <summary>Таблица всех фраз с показами</summary>
-      <div class="r-tbl-wrap">
-        <table class="r-tbl" data-source="keywords" data-row-key="group,keyword">
-          <thead><tr>
-            <th data-field="group">Группа</th><th data-field="keyword">Фраза</th>
-            <th class="n" data-field="impressions">Показы</th><th class="n" data-field="clicks">Клики</th>
-            <th class="n" data-field="cost">Расход, ₽</th><th class="n" data-field="cpc">Цена клика</th>
-            <th class="n" data-field="goals">Цели</th><th class="n" data-field="bounce">Отказы, %</th>
-          </tr></thead>
-          <tbody data-draw="kw-table"></tbody>
-        </table>
-      </div>
-    </details>
-  </section>
+    <p class="d-muted">Каждая точка — площадка, потратившая больше 1 ₽. Справа — дороже, вверху — больше отказов. Зелёная — была цель. Наведите на точку, чтобы увидеть название.</p>
+    <div class="d-chart d-chart--tall dash-skeleton" data-draw="pl-scatter" data-source="placements"></div>
+    <div class="d-legend"><span><span class="d-dot" style="background: var(--color-ok)"></span>была цель</span><span><span class="d-dot" style="background: var(--cds-chart-muted)"></span>целей нет</span></div>
+  </div>
 
-  <section class="r-sec" id="placements">
-    <h2>Где показывалась реклама</h2>
-    <div class="r-grid2">
-      <div class="r-card">
-        <b>Расход по типу площадки</b>
-        <div class="r-chart dash-skeleton" data-draw="pt-chart" data-source="ptypes"></div>
-        <p class="r-muted">Биржи — сторонние рекламные сети, через которые Яндекс докупает показы. Обычно это тоже приложения.</p>
+  <div class="d-grid" id="row-kw">
+    <div class="d-card" id="kw-card">
+      <div class="d-card__top">
+        <h2>Фразы с наибольшим расходом</h2>
+        <div class="d-ctl">
+          <label for="kw-group" class="d-muted">Группа</label>
+          <select class="dash-select" id="kw-group" data-draw="kw-group" data-source="keywords" aria-label="Группа объявлений"></select>
+        </div>
       </div>
-      <div class="r-card">
-        <b>15 площадок с наибольшим расходом</b>
-        <div class="r-chart dash-skeleton" data-draw="pl-chart" data-source="placements"></div>
-      </div>
+      <div class="d-chart dash-skeleton" data-draw="kw-chart" data-source="keywords"></div>
+      <p class="d-muted">Зелёная полоса — фраза дала хотя бы одну цель Метрики.</p>
     </div>
-  </section>
+    <div class="d-card" id="groups-card">
+      <h2>Расход по группам объявлений</h2>
+      <div class="d-chart dash-skeleton" data-draw="gr-chart" data-source="groups"></div>
+    </div>
+  </div>
 
-  <section class="r-sec" id="behaviour">
-    <h2>Что люди делали на сайте</h2>
-    <div class="r-grid2">
-      <div class="r-card">
-        <b>Длительность визитов из рекламы</b>
-        <div class="r-chart dash-skeleton" data-draw="dur-chart" data-source="visit_duration"></div>
-        <p class="r-muted">Больше половины уходит сразу. Долгие визиты, скорее всего, вкладки, оставленные открытыми после игры: глубина просмотра — одна страница, сказку из них никто не включил.</p>
-      </div>
-      <div class="r-card">
-        <b>Цели Метрики у посетителей из рекламы</b>
-        <div class="r-chart dash-skeleton" data-draw="goal-chart" data-source="metrika_goals"></div>
-      </div>
+  <div class="d-grid d-grid--3" id="row-audience">
+    <div class="d-card" id="demo-card">
+      <h2>Возраст и пол</h2>
+      <div class="d-chart dash-skeleton" data-draw="demo-heat" data-source="demography"></div>
+      <p class="d-muted">Цвет — расход. Корректировки −50% для 55+ и −20% для 45–54 эти возрасты не убрали.</p>
     </div>
-    <div class="r-card">
-      <b>Страницы входа</b>
-      <div class="r-tbl-wrap">
-        <table class="r-tbl" data-source="landing" data-row-key="page">
-          <thead><tr><th data-field="page">Страница</th><th class="n" data-field="visits">Визиты</th><th class="n" data-field="avg_seconds">Среднее время, с</th><th class="n" data-field="bounce">Отказы, %</th><th class="n" data-field="depth">Глубина</th></tr></thead>
-          <tbody data-draw="lp-table"></tbody>
-        </table>
-      </div>
+    <div class="d-card" id="dev-card">
+      <h2>Устройства</h2>
+      <div class="d-chart dash-skeleton" data-draw="dev-chart" data-source="devices"></div>
     </div>
-  </section>
+    <div class="d-card" id="reg-card">
+      <h2>Регионы, топ-10 по расходу</h2>
+      <div class="d-chart dash-skeleton" data-draw="reg-chart" data-source="regions"></div>
+    </div>
+  </div>
 
-  <section class="r-sec" id="audience">
-    <h2>Группы, аудитория, устройства, регионы</h2>
-    <div class="r-grid2">
-      <div class="r-card">
-        <b>Расход по группам объявлений</b>
-        <div class="r-chart dash-skeleton" data-draw="gr-chart" data-source="groups"></div>
-      </div>
-      <div class="r-card">
-        <b>Возраст и пол: расход, клики, цели</b>
-        <div class="r-chart dash-skeleton" data-draw="demo-heat" data-source="demography"></div>
-        <p class="r-muted">Цвет ячейки — расход. Корректировки −50% для 55+ и −20% для 45–54 не убрали эти возрасты.</p>
-      </div>
-      <div class="r-card">
-        <b>Устройства и системы</b>
-        <div class="r-chart dash-skeleton" data-draw="dev-chart" data-source="devices"></div>
-      </div>
-      <div class="r-card">
-        <b>15 регионов с наибольшим расходом</b>
-        <div class="r-chart dash-skeleton" data-draw="reg-chart" data-source="regions"></div>
-      </div>
+  <div class="d-grid" id="row-site">
+    <div class="d-card" id="dur-card">
+      <h2>Сколько длились визиты из рекламы</h2>
+      <div class="d-chart dash-skeleton" data-draw="dur-chart" data-source="visit_duration"></div>
+      <p class="d-muted">Красный столбец — уход сразу (отказ).</p>
     </div>
-    <div class="r-card">
-      <b>По дням</b>
-      <div class="r-tbl-wrap">
-        <table class="r-tbl" data-source="days" data-row-key="date">
-          <thead><tr><th data-field="date">Дата</th><th class="n" data-field="impressions">Показы</th><th class="n" data-field="clicks">Клики</th><th class="n" data-field="cost">Расход, ₽</th><th class="n" data-field="cpc">Цена клика</th><th class="n" data-field="goals">Цели</th><th class="n" data-field="bounce">Отказы, %</th></tr></thead>
-          <tbody data-draw="day-table"></tbody>
-        </table>
-      </div>
+    <div class="d-card" id="goals-card">
+      <h2>Цели Метрики у посетителей из рекламы</h2>
+      <div class="d-chart dash-skeleton" data-draw="goal-chart" data-source="metrika_goals"></div>
     </div>
-  </section>
+  </div>
 
-  <section class="r-sec" id="fix">
-    <h2>Что сделать</h2>
+  <div class="d-note" id="diagnosis">
+    <b>Главная причина</b>
+    <p>При цене клика 1 ₽ Директ покупает самые дешёвые показы — баннеры в мобильных играх, где по рекламе часто нажимают случайно. До 30.11 реклама вела на текстовую страницу сказки без плеера: чтобы послушать, нужно было перейти на главную и нажать ещё раз. После пересборки на 16 фраз и плеера на странице сказки появились первые слушатели. 01.12 мобильные игры запрещены, кроме трёх, откуда пришли слушатели.</p>
+  </div>
+
+  <details class="d-card" id="kw-table-card">
+    <summary>Таблица всех фраз с показами</summary>
+    <div class="d-tbl-wrap">
+      <table class="d-tbl" data-source="keywords" data-row-key="group,keyword">
+        <thead><tr>
+          <th data-field="group">Группа</th><th data-field="keyword">Фраза</th>
+          <th class="n" data-field="impressions">Показы</th><th class="n" data-field="clicks">Клики</th>
+          <th class="n" data-field="cost">Расход, ₽</th><th class="n" data-field="cpc">Цена клика</th>
+          <th class="n" data-field="goals">Цели</th><th class="n" data-field="bounce">Отказы, %</th>
+        </tr></thead>
+        <tbody data-draw="kw-table"></tbody>
+      </table>
+    </div>
+  </details>
+
+  <details class="d-card" id="lp-card">
+    <summary>Страницы входа и дни</summary>
+    <div class="d-tbl-wrap">
+      <table class="d-tbl" data-source="landing" data-row-key="page">
+        <thead><tr><th data-field="page">Страница</th><th class="n" data-field="visits">Визиты</th><th class="n" data-field="avg_seconds">Среднее время, с</th><th class="n" data-field="bounce">Отказы, %</th><th class="n" data-field="depth">Глубина</th></tr></thead>
+        <tbody data-draw="lp-table"></tbody>
+      </table>
+    </div>
+    <div class="d-tbl-wrap">
+      <table class="d-tbl" data-source="days" data-row-key="date">
+        <thead><tr><th data-field="date">Дата</th><th class="n" data-field="impressions">Показы</th><th class="n" data-field="clicks">Клики</th><th class="n" data-field="cost">Расход, ₽</th><th class="n" data-field="cpc">Цена клика</th><th class="n" data-field="goals">Цели</th><th class="n" data-field="bounce">Отказы, %</th></tr></thead>
+        <tbody data-draw="day-table"></tbody>
+      </table>
+    </div>
+  </details>
+
+  <details class="d-card" id="fix">
+    <summary>Что было предложено сделать</summary>
     <ol>
-      <li>Убрать показы в мобильных приложениях-играх: запретить площадки в настройках кампании («Запрещённые площадки»), начиная с самых дорогих из списка выше.</li>
-      <li>Вернуть оплату за конверсии (платим только за тех, кто слушает 40+ секунд) или поднять цену клика: при 1 ₽ доступен только самый дешёвый и случайный трафик.</li>
-      <li>Поставить плеер прямо на страницу сказки, чтобы сказка включалась в один тап без перехода в приложение.</li>
-      <li>Проверить, что цель «Сказка: включил» срабатывает: включить сказку на сайте самому и посмотреть цель в Метрике.</li>
-      <li>Ограничить недельный бюджет на время проверки, чтобы не тратить деньги, пока цели не начнут приходить.</li>
+      <li>Запретить показы в мобильных играх («Запрещённые площадки»).</li>
+      <li>Вернуть оплату за конверсии или поднять цену клика: при 1 ₽ доступен самый дешёвый и случайный трафик.</li>
+      <li>Поставить плеер прямо на страницу сказки, чтобы сказка включалась в один тап.</li>
+      <li>Оставить только фразы с целями и низкими отказами.</li>
+      <li>Ограничить недельный бюджет на время проверки.</li>
     </ol>
-  </section>
-
-  <section class="r-sec" id="ideas">
-    <h2>Какие ещё графики помогут оценить кампанию</h2>
-    <div class="r-ideas">
-      <div class="r-idea"><h3>Воронка от показа до прослушивания</h3><p>Показы → клики → визиты → нажали «Слушать» → включили → слушали 40+ с → дослушали. Сразу видно, на каком шаге теряются люди: в рекламе, на странице или в плеере.</p></div>
-      <div class="r-idea"><h3>Площадки: расход против целей</h3><p>Точечный график: каждая площадка — точка, по горизонтали расход, по вертикали цели. Площадки справа внизу (дорого и без целей) — первые кандидаты на запрет.</p></div>
-      <div class="r-idea"><h3>Доля «случайных» кликов по площадкам</h3><p>Процент визитов короче 10 секунд для каждой площадки. Больше 80% — признак случайных нажатий в играх.</p></div>
-      <div class="r-idea"><h3>Часы и дни недели</h3><p>Тепловая карта «день × час». Для сказок на ночь ожидаем пик вечером, 19–22 часа. Если цели приходят только вечером, показы днём можно урезать.</p></div>
-      <div class="r-idea"><h3>Картинки и заголовки</h3><p>Отчёт по вариантам комбинаторных объявлений: какая обложка и какой заголовок дают больше кликов и целей. Слабые варианты заменить.</p></div>
-      <div class="r-idea"><h3>Динамика цены цели</h3><p>Линия по дням: расход, цели и цена одной цели. После смены стратегии или запрета площадок видно, стало ли лучше.</p></div>
-      <div class="r-idea"><h3>Карта регионов</h3><p>Расход и цели на карте России. Помогает понять, где родители реально слушают, и задать корректировки по регионам.</p></div>
-      <div class="r-idea"><h3>Возвраты посетителей</h3><p>Сколько людей из рекламы вернулись на сайт через 1, 3, 7 дней. Для сайта сказок на ночь это главный признак ценного трафика.</p></div>
-    </div>
-  </section>
+  </details>
 </div>
 
 <script>
@@ -234,11 +234,21 @@
     },
   });
 
-  window.rFmt = d3.formatLocale({ decimal: ',', thousands: ' ', grouping: [3], currency: ['', ' ₽'] });
-  window.rState = window.rState || { group: '', top: 30 };
+  dash.calc('after_sum', {
+    title: 'Итог после пересборки',
+    description: 'Сумма по 16 фразам после пересборки: расход, клики, слушатели и цена одного слушателя (40+ секунд).',
+    inputs: ['after_rebuild'],
+    fn: (after_rebuild) => {
+      const s = (k) => after_rebuild.reduce((a, r) => a + (+r[k] || 0), 0);
+      const cost = s('cost'), listen = s('tale_listen');
+      return [{ cost: Math.round(cost), clicks: s('clicks'), tale_play: s('tale_play'), tale_listen: listen, cost_per_listener: listen ? Math.round(cost / listen) : 0 }];
+    },
+  });
 
-  // Готов ли источник; если нет — заглушка в элементе
-  window.rReady = function (el, id) {
+  window.dFmt = d3.formatLocale({ decimal: ',', thousands: ' ', grouping: [3], currency: ['', ' ₽'] });
+  window.dState = window.dState || { group: '', ptype: '' };
+
+  window.dReady = function (el, id) {
     const s = dash.data(id);
     if (s.status === 'ok') { el.classList.remove('dash-skeleton'); return s.data; }
     if (s.status === 'loading') { el.classList.add('dash-skeleton'); el.replaceChildren(); return null; }
@@ -247,50 +257,44 @@
     return null;
   };
 
-  // Горизонтальные полосы с подсказкой
-  window.rBars = function (el, items, opt) {
-    const f = rFmt.format(opt.fmt || ',.0f');
+  window.dTipLines = function (r) {
+    const f0 = dFmt.format(',.0f'), f2 = dFmt.format(',.2f');
+    return ['Показы: ' + f0(num(r.impressions)) + ' · клики: ' + f0(num(r.clicks)),
+      'Расход: ' + f2(num(r.cost)) + ' ₽ · клик: ' + (r.cpc ? f2(num(r.cpc)) + ' ₽' : '—'),
+      'Цели: ' + num(r.goals) + ' · отказы: ' + (r.bounce ? r.bounce + '%' : '—')];
+  };
+
+  window.dShowTip = function (el, tip, title, lines, x, y) {
+    tip.replaceChildren();
+    const b = document.createElement('b'); b.textContent = title; tip.append(b);
+    for (const t of lines) { const s = document.createElement('span'); s.textContent = t; tip.append(s); }
+    tip.hidden = false;
+    const left = Math.min(Math.max(0, x + 10), Math.max(0, el.clientWidth - tip.offsetWidth));
+    tip.style.left = left + 'px'; tip.style.top = (y + 12) + 'px';
+  };
+
+  // Горизонтальные полосы: значение справа, зелёная — есть цель
+  window.dBars = function (el, items, opt) {
+    const f = dFmt.format(opt.fmt || ',.0f');
     const max = d3.max(items, (d) => d.value) || 1;
-    const wrap = document.createElement('div'); wrap.className = 'r-bars';
-    const tip = document.createElement('div'); tip.className = 'r-tip'; tip.hidden = true;
+    const wrap = document.createElement('div'); wrap.className = 'd-hb';
+    const tip = document.createElement('div'); tip.className = 'd-tip'; tip.hidden = true;
     for (const d of items) {
-      const row = document.createElement('div'); row.className = 'r-bar'; row.tabIndex = 0;
-      const lab = document.createElement('div'); lab.className = 'r-bar__label'; lab.textContent = d.label;
-      const tr = document.createElement('div'); tr.className = 'r-bar__track';
-      const fi = document.createElement('div'); fi.className = 'r-bar__fill';
+      const row = document.createElement('div'); row.className = 'd-hb__row'; row.tabIndex = 0;
+      const lab = document.createElement('div'); lab.className = 'd-hb__lab'; lab.textContent = d.label;
+      const tr = document.createElement('div'); tr.className = 'd-hb__track';
+      const fi = document.createElement('div'); fi.className = 'd-hb__fill';
       fi.style.width = Math.max(1, (100 * d.value) / max) + '%';
       fi.style.background = d.good ? 'var(--color-ok)' : dash.colors[0];
       tr.append(fi);
-      const v = document.createElement('div'); v.className = 'r-bar__val'; v.textContent = f(d.value) + (opt.unit || '');
+      const v = document.createElement('div'); v.className = 'd-hb__val'; v.textContent = f(d.value) + (opt.unit || '') + (opt.extra && opt.extra(d.extra) ? ' · ' + opt.extra(d.extra) : '');
       row.append(lab, tr, v);
-      if (opt.goals !== false) {
-        const p = document.createElement('span'); p.className = 'r-pill' + (d.goals > 0 ? ' r-pill--ok' : '');
-        p.textContent = d.goals > 0 ? 'целей: ' + d.goals : 'нет целей';
-        row.append(p);
-      } else row.append(document.createElement('span'));
-      const show = () => {
-        tip.replaceChildren();
-        const b = document.createElement('b'); b.textContent = d.label; tip.append(b);
-        for (const t of d.tip || []) { const s = document.createElement('span'); s.textContent = t; tip.append(s); }
-        tip.hidden = false;
-        const er = el.getBoundingClientRect(), rr = row.getBoundingClientRect();
-        let top = rr.bottom - er.top + 4; tip.style.left = '0px'; tip.style.top = top + 'px';
-        const left = Math.min(Math.max(0, rr.left - er.left + rr.width * 0.3), Math.max(0, el.clientWidth - tip.offsetWidth));
-        tip.style.left = left + 'px';
-      };
+      const show = () => { const er = el.getBoundingClientRect(), rr = row.getBoundingClientRect(); dShowTip(el, tip, d.label, d.tip || [], rr.left - er.left + rr.width * 0.3, rr.bottom - er.top - 8); };
       row.addEventListener('mouseenter', show); row.addEventListener('focus', show);
       row.addEventListener('mouseleave', () => (tip.hidden = true)); row.addEventListener('blur', () => (tip.hidden = true));
       wrap.append(row);
     }
     el.replaceChildren(wrap, tip);
-  };
-
-  window.rTip = function (r) {
-    const f0 = rFmt.format(',.0f'), f2 = rFmt.format(',.2f');
-    return ['Показы: ' + f0(num(r.impressions)) + ' · клики: ' + f0(num(r.clicks)),
-      'Расход: ' + f2(num(r.cost)) + ' ₽ · цена клика: ' + (r.cpc ? f2(num(r.cpc)) + ' ₽' : '—'),
-      'Цели: ' + num(r.goals) + (num(r.sleep_sound) ? ' (звуки для сна: ' + num(r.sleep_sound) + ')' : ''),
-      'Отказы: ' + (r.bounce ? r.bounce + '%' : '—')];
   };
 </script>
 
@@ -300,54 +304,133 @@
     const s = dash.data(id);
     if (s.status !== 'ok' || !s.data.length) { if (s.status !== 'loading') { el.classList.remove('dash-skeleton'); el.textContent = '—'; } return; }
     el.classList.remove('dash-skeleton');
-    el.textContent = rFmt.format(fmt)(+s.data[0][field]);
+    el.textContent = dFmt.format(fmt)(+s.data[0][field]);
   };
   const where = (id, key, val, field, fmt) => (el) => {
     const s = dash.data(id);
     if (s.status !== 'ok') { if (s.status !== 'loading') { el.classList.remove('dash-skeleton'); el.textContent = '—'; } return; }
     const r = s.data.find((x) => x[key] === val);
     el.classList.remove('dash-skeleton');
-    el.textContent = r ? rFmt.format(fmt)(+r[field]) : '—';
+    el.textContent = r ? dFmt.format(fmt)(+r[field]) : '—';
   };
   dash.draw('t-cost', one('totals', 'cost', ',.0f'));
   dash.draw('t-clicks', one('totals', 'clicks', ',.0f'));
   dash.draw('t-appshare', where('ptypes', 'type', 'Мобильные приложения', 'share', '.0f'));
   dash.draw('t-play', where('metrika_goals', 'goal', 'tale_play', 'reaches', '.0f'));
-  dash.draw('t-depth', one('metrika_total', 'depth', ',.2f'));
   dash.draw('k-cost', one('totals', 'cost', ',.0f'));
   dash.draw('k-clicks', one('totals', 'clicks', ',.0f'));
   dash.draw('k-cpc', one('totals', 'cpc', ',.2f'));
   dash.draw('k-visits', one('metrika_total', 'visits', ',.0f'));
   dash.draw('k-bounce', one('metrika_total', 'bounce', ',.1f'));
+  dash.draw('k-depth', one('metrika_total', 'depth', ',.2f'));
   dash.draw('k-goals', one('totals', 'goals', ',.0f'));
+  dash.draw('a-cost', one('after_sum', 'cost', ',.0f'));
+  dash.draw('a-clicks', one('after_sum', 'clicks', ',.0f'));
+  dash.draw('a-play', one('after_sum', 'tale_play', ',.0f'));
+  dash.draw('a-listen', one('after_sum', 'tale_listen', ',.0f'));
+  dash.draw('a-cpl', one('after_sum', 'cost_per_listener', ',.0f'));
+  dash.draw('a-chart', (el) => {
+    const data = dReady(el, 'after_rebuild'); if (!data) return;
+    const rows = [...data].sort((a, b) => num(b.cost) - num(a.cost));
+    dBars(el, rows.map((r) => ({ label: r.keyword, value: num(r.cost), good: num(r.tale_listen) > 0,
+      tip: [r.group, 'Клики: ' + num(r.clicks) + ' · отказы ≈ ' + (r.bounce === '' ? '—' : r.bounce + '%'), 'Включили: ' + num(r.tale_play) + ' · слушали 40+ с: ' + num(r.tale_listen) + ' · дослушали: ' + num(r.tale_complete)],
+      extra: num(r.tale_listen) })), { fmt: ',.2f', unit: ' ₽', extra: (n) => (n ? 'слуш.: ' + n : '') });
+  });
 </script>
 
 <script>
-  // Ключевые фразы
-  const topSel = document.querySelectorAll('#kw-top');
-  topSel.forEach((s) => { s.value = String(rState.top); s.addEventListener('change', () => { rState.top = +s.value; dash.draw('kw-chart'); }); });
+  // Тип площадки: одна полоса 100% и легенда
+  dash.draw('pt-stack', (el) => {
+    const data = dReady(el, 'ptypes'); if (!data) return;
+    const f0 = dFmt.format(',.0f');
+    const bar = document.createElement('div'); bar.className = 'd-stack';
+    bar.setAttribute('role', 'img'); bar.setAttribute('aria-label', 'Доля расхода по типу площадки');
+    const leg = document.createElement('div'); leg.className = 'd-stack-leg';
+    data.forEach((r, i) => {
+      const c = dash.colors[i % dash.colors.length];
+      const seg = document.createElement('div'); seg.style.width = Math.max(0.5, r.share) + '%'; seg.style.background = c; bar.append(seg);
+      const line = document.createElement('div');
+      const n = document.createElement('span'); const dot = document.createElement('span'); dot.className = 'd-dot'; dot.style.background = c;
+      n.append(dot, document.createTextNode(r.type + ' (' + r.count + ')'));
+      const v = document.createElement('span'); v.textContent = f0(r.cost) + ' ₽';
+      const p = document.createElement('b'); p.textContent = r.share + '%';
+      line.append(n, v, p); leg.append(line);
+    });
+    el.replaceChildren(bar, leg);
+  });
 
+  // По дням: столбцы расхода, подпись кликов
+  dash.draw('day-chart', (el) => {
+    const data = dReady(el, 'days'); if (!data) return;
+    const rows = [...data].sort((a, b) => (a.date < b.date ? -1 : 1));
+    const W = el.clientWidth || 320, H = 170, m = { t: 18, r: 8, b: 22, l: 8 };
+    const x = d3.scaleBand().domain(rows.map((r) => r.date)).range([m.l, W - m.r]).padding(0.35);
+    const y = d3.scaleLinear().domain([0, d3.max(rows, (r) => num(r.cost)) || 1]).range([H - m.b, m.t]);
+    const fd = (s) => { const [Y, M, D] = s.split('-'); return D + '.' + M; };
+    const svg = d3.create('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img').attr('aria-label', 'Расход по дням');
+    svg.append('g').selectAll('rect').data(rows).join('rect')
+      .attr('x', (r) => x(r.date)).attr('width', x.bandwidth()).attr('y', (r) => y(num(r.cost))).attr('height', (r) => y(0) - y(num(r.cost)))
+      .attr('rx', 3).style('fill', dash.colors[0]);
+    svg.append('g').selectAll('text').data(rows).join('text')
+      .attr('x', (r) => x(r.date) + x.bandwidth() / 2).attr('y', (r) => y(num(r.cost)) - 5).attr('text-anchor', 'middle')
+      .text((r) => dFmt.format(',.0f')(num(r.cost)) + ' ₽ · ' + num(r.clicks) + ' кл.');
+    svg.append('g').selectAll('text').data(rows).join('text')
+      .attr('x', (r) => x(r.date) + x.bandwidth() / 2).attr('y', H - 6).attr('text-anchor', 'middle').text((r) => fd(r.date));
+    el.replaceChildren(svg.node());
+  });
+
+  // Площадки: выбор типа
+  dash.draw('pl-type', (sel) => {
+    const s = dash.data('placements');
+    const types = s.status === 'ok' ? [...new Set(s.data.map((r) => r.type))] : [];
+    sel.replaceChildren(new Option('Все типы', ''), ...types.map((t) => new Option(t, t)));
+    sel.value = dState.ptype;
+    sel.onchange = () => { dState.ptype = sel.value; dash.draw('pl-scatter'); };
+  });
+
+  // Площадки: точечный график расход × отказы
+  dash.draw('pl-scatter', (el) => {
+    const data = dReady(el, 'placements'); if (!data) return;
+    const rows = data.filter((r) => num(r.cost) > 1 && (!dState.ptype || r.type === dState.ptype));
+    if (!rows.length) { el.textContent = 'Нет площадок с расходом больше 1 ₽.'; return; }
+    const W = el.clientWidth || 360, H = 300, m = { t: 10, r: 14, b: 34, l: 40 };
+    const x = d3.scaleSqrt().domain([0, d3.max(rows, (r) => num(r.cost)) || 1]).nice().range([m.l, W - m.r]);
+    const y = d3.scaleLinear().domain([0, 100]).range([H - m.b, m.t]);
+    const svg = d3.create('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img').attr('aria-label', 'Площадки: расход по горизонтали, процент отказов по вертикали');
+    svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(Math.max(3, Math.floor(W / 90))).tickFormat((v) => v + ' ₽'));
+    svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat((v) => v + '%').tickSize(-(W - m.l - m.r))).call((g) => g.select('.domain').remove());
+    svg.append('text').attr('x', W - m.r).attr('y', H - 4).attr('text-anchor', 'end').text('расход');
+    const tip = document.createElement('div'); tip.className = 'd-tip'; tip.hidden = true;
+    svg.append('g').selectAll('circle').data(rows.sort((a, b) => num(a.goals) - num(b.goals))).join('circle')
+      .attr('cx', (r) => x(num(r.cost))).attr('cy', (r) => y(num(r.bounce))).attr('r', (r) => 3 + Math.min(6, Math.sqrt(num(r.clicks)) / 1.5))
+      .style('fill', (r) => (num(r.goals) > 0 ? 'var(--color-ok)' : 'var(--cds-chart-muted)')).style('fill-opacity', 0.75)
+      .style('stroke', 'var(--color-bg)').style('stroke-width', 1)
+      .on('mouseenter', (ev, r) => dShowTip(el, tip, r.placement, [r.type, ...dTipLines(r)], x(num(r.cost)), y(num(r.bounce))))
+      .on('mouseleave', () => (tip.hidden = true));
+    el.replaceChildren(svg.node(), tip);
+  });
+</script>
+
+<script>
+  // Фразы и группы
   dash.draw('kw-group', (sel) => {
     const s = dash.data('keywords');
     const groups = s.status === 'ok' ? [...new Set(s.data.map((r) => r.group))] : [];
     sel.replaceChildren(new Option('Все группы', ''), ...groups.map((g) => new Option(g, g)));
-    sel.value = rState.group;
-    sel.onchange = () => { rState.group = sel.value; dash.draw('kw-chart'); dash.draw('kw-table'); };
+    sel.value = dState.group;
+    sel.onchange = () => { dState.group = sel.value; dash.draw('kw-chart'); dash.draw('kw-table'); };
   });
-
-  const kwRows = (data) => data.filter((r) => !rState.group || r.group === rState.group).sort((a, b) => num(b.cost) - num(a.cost));
-
+  const kwRows = (data) => data.filter((r) => !dState.group || r.group === dState.group).sort((a, b) => num(b.cost) - num(a.cost));
   dash.draw('kw-chart', (el) => {
-    const data = rReady(el, 'keywords'); if (!data) return;
-    const rows = kwRows(data).filter((r) => num(r.cost) > 0).slice(0, rState.top);
+    const data = dReady(el, 'keywords'); if (!data) return;
+    const rows = kwRows(data).filter((r) => num(r.cost) > 0).slice(0, 15);
     if (!rows.length) { el.textContent = 'В этой группе фразы не тратили деньги.'; return; }
-    rBars(el, rows.map((r) => ({ label: (rState.group ? '' : r.group + ' · ') + r.keyword, value: num(r.cost), goals: num(r.goals), good: num(r.goals) > 0, tip: rTip(r) })), { fmt: ',.2f', unit: ' ₽' });
+    dBars(el, rows.map((r) => ({ label: r.keyword, value: num(r.cost), good: num(r.goals) > 0, tip: [r.group, ...dTipLines(r)] })), { fmt: ',.2f', unit: ' ₽' });
   });
-
   dash.draw('kw-table', (tb) => {
     const s = dash.data('keywords');
     if (s.status !== 'ok') { tb.replaceChildren(); return; }
-    const f2 = rFmt.format(',.2f'), f0 = rFmt.format(',.0f');
+    const f2 = dFmt.format(',.2f'), f0 = dFmt.format(',.0f');
     tb.replaceChildren(...kwRows(s.data).map((r) => {
       const tr = document.createElement('tr');
       tr.dataset.key = encodeURIComponent(r.group) + ',' + encodeURIComponent(r.keyword);
@@ -357,81 +440,68 @@
       return tr;
     }));
   });
+  dash.draw('gr-chart', (el) => {
+    const data = dReady(el, 'groups'); if (!data) return;
+    const rows = [...data].filter((r) => num(r.cost) > 0).sort((a, b) => num(b.cost) - num(a.cost)).slice(0, 12);
+    dBars(el, rows.map((r) => ({ label: r.group.replace('Сказка: ', ''), value: num(r.cost), good: num(r.goals) > 0, tip: dTipLines(r) })), { fmt: ',.0f', unit: ' ₽' });
+  });
 </script>
 
 <script>
-  // Площадки, поведение, аудитория
-  dash.draw('pt-chart', (el) => {
-    const data = rReady(el, 'ptypes'); if (!data) return;
-    rBars(el, data.map((r) => ({ label: r.type + ' · ' + r.share + '%', value: r.cost, goals: r.goals, good: false,
-      tip: ['Площадок: ' + r.count, 'Клики: ' + r.clicks, 'Расход: ' + r.cost + ' ₽', 'Цели: ' + r.goals] })), { fmt: ',.0f', unit: ' ₽' });
-  });
-  dash.draw('pl-chart', (el) => {
-    const data = rReady(el, 'placements'); if (!data) return;
-    const rows = [...data].sort((a, b) => num(b.cost) - num(a.cost)).slice(0, 15);
-    rBars(el, rows.map((r) => ({ label: r.placement, value: num(r.cost), goals: num(r.goals), good: num(r.goals) > 0, tip: [r.type, ...rTip(r)] })), { fmt: ',.2f', unit: ' ₽' });
-  });
-  dash.draw('gr-chart', (el) => {
-    const data = rReady(el, 'groups'); if (!data) return;
-    const rows = [...data].filter((r) => num(r.cost) > 0).sort((a, b) => num(b.cost) - num(a.cost));
-    rBars(el, rows.map((r) => ({ label: r.group.replace('Сказка: ', ''), value: num(r.cost), goals: num(r.goals), good: num(r.goals) > 0, tip: rTip(r) })), { fmt: ',.2f', unit: ' ₽' });
-  });
-  dash.draw('dev-chart', (el) => {
-    const data = rReady(el, 'devices'); if (!data) return;
-    const rows = [...data].filter((r) => num(r.impressions) > 0).sort((a, b) => num(b.cost) - num(a.cost));
-    rBars(el, rows.map((r) => ({ label: r.device + ' · ' + r.os, value: num(r.cost), goals: num(r.goals), good: num(r.goals) > 0, tip: rTip(r) })), { fmt: ',.2f', unit: ' ₽' });
-  });
-  dash.draw('reg-chart', (el) => {
-    const data = rReady(el, 'regions'); if (!data) return;
-    const rows = [...data].sort((a, b) => num(b.cost) - num(a.cost)).slice(0, 15);
-    rBars(el, rows.map((r) => ({ label: r.region, value: num(r.cost), goals: num(r.goals), good: num(r.goals) > 0, tip: rTip(r) })), { fmt: ',.2f', unit: ' ₽' });
-  });
-  dash.draw('goal-chart', (el) => {
-    const data = rReady(el, 'metrika_goals'); if (!data) return;
-    rBars(el, data.map((r) => ({ label: r.name, value: num(r.reaches), good: num(r.reaches) > 0, tip: ['Достижений цели: ' + num(r.reaches)] })), { fmt: ',.0f', goals: false });
-  });
-
-  dash.draw('dur-chart', (el) => {
-    const data = rReady(el, 'visit_duration'); if (!data) return;
-    const rows = [...data].sort((a, b) => num(a.step) - num(b.step));
-    const max = d3.max(rows, (r) => num(r.visits)) || 1;
-    const box = document.createElement('div'); box.className = 'r-cols';
-    box.setAttribute('role', 'img'); box.setAttribute('aria-label', 'Распределение визитов из рекламы по длительности');
-    for (const r of rows) {
-      const c = document.createElement('div'); c.className = 'r-col';
-      const n = document.createElement('div'); n.className = 'r-col__num'; n.textContent = rFmt.format(',.0f')(num(r.visits));
-      const b = document.createElement('div'); b.className = 'r-col__bar';
-      b.style.height = (100 * num(r.visits)) / max * 0.8 + '%';
-      b.style.background = num(r.step) === 1 ? 'var(--cds-chart-status-critical)' : dash.colors[0];
-      const l = document.createElement('div'); l.className = 'r-col__lab'; l.textContent = r.duration;
-      c.append(n, b, l); box.append(c);
-    }
-    el.replaceChildren(box);
-  });
-
+  // Аудитория и поведение
   dash.draw('demo-heat', (el) => {
-    const data = rReady(el, 'demography'); if (!data) return;
+    const data = dReady(el, 'demography'); if (!data) return;
     const ages = ['18–24', '25–34', '35–44', '45–54', '55+', 'не определён'];
     const sexes = ['женщины', 'мужчины', 'не определён'];
     const max = d3.max(data, (r) => num(r.cost)) || 1;
-    const g = document.createElement('div'); g.className = 'r-heat';
-    const h0 = document.createElement('div'); g.append(h0);
-    for (const s of sexes) { const h = document.createElement('div'); h.className = 'r-heat__h'; h.textContent = s; g.append(h); }
+    const g = document.createElement('div'); g.className = 'd-heat';
+    g.append(document.createElement('div'));
+    for (const s of ['жен.', 'муж.', '?']) { const h = document.createElement('div'); h.className = 'd-heat__h'; h.textContent = s; g.append(h); }
     for (const a of ages) {
-      const h = document.createElement('div'); h.className = 'r-heat__h'; h.textContent = a; g.append(h);
+      const h = document.createElement('div'); h.className = 'd-heat__h'; h.textContent = a; g.append(h);
       for (const s of sexes) {
         const r = data.find((x) => x.age === a && x.gender === s);
-        const c = document.createElement('div'); c.className = 'r-heat__c';
-        const k = r ? num(r.cost) / max : 0;
-        c.style.background = 'color-mix(in srgb, ' + dash.colors[0] + ' ' + Math.round(k * 70) + '%, transparent)';
-        const b = document.createElement('b'); b.textContent = r ? rFmt.format(',.0f')(num(r.cost)) + ' ₽' : '—';
+        const c = document.createElement('div'); c.className = 'd-heat__c';
+        c.style.background = 'color-mix(in srgb, ' + dash.colors[0] + ' ' + Math.round((r ? num(r.cost) / max : 0) * 70) + '%, transparent)';
+        const b = document.createElement('b'); b.textContent = r ? dFmt.format(',.0f')(num(r.cost)) + ' ₽' : '—';
         const sm = document.createElement('span'); sm.textContent = r ? num(r.clicks) + ' кл. · ' + num(r.goals) + ' цел.' : '';
         c.append(b, sm); g.append(c);
       }
     }
     el.replaceChildren(g);
   });
-
+  dash.draw('dev-chart', (el) => {
+    const data = dReady(el, 'devices'); if (!data) return;
+    const rows = [...data].filter((r) => num(r.impressions) > 0).sort((a, b) => num(b.cost) - num(a.cost));
+    dBars(el, rows.map((r) => ({ label: r.device + ' · ' + r.os, value: num(r.cost), good: num(r.goals) > 0, tip: dTipLines(r) })), { fmt: ',.0f', unit: ' ₽' });
+  });
+  dash.draw('reg-chart', (el) => {
+    const data = dReady(el, 'regions'); if (!data) return;
+    const rows = [...data].sort((a, b) => num(b.cost) - num(a.cost)).slice(0, 10);
+    dBars(el, rows.map((r) => ({ label: r.region, value: num(r.cost), good: num(r.goals) > 0, tip: dTipLines(r) })), { fmt: ',.0f', unit: ' ₽' });
+  });
+  dash.draw('goal-chart', (el) => {
+    const data = dReady(el, 'metrika_goals'); if (!data) return;
+    const rows = [...data].sort((a, b) => num(b.reaches) - num(a.reaches));
+    dBars(el, rows.map((r) => ({ label: r.name, value: num(r.reaches), good: num(r.reaches) > 0, tip: ['Достижений: ' + num(r.reaches)] })), { fmt: ',.0f' });
+  });
+  dash.draw('dur-chart', (el) => {
+    const data = dReady(el, 'visit_duration'); if (!data) return;
+    const rows = [...data].sort((a, b) => num(a.step) - num(b.step));
+    const W = el.clientWidth || 320, H = 190, m = { t: 16, r: 4, b: 40, l: 4 };
+    const x = d3.scaleBand().domain(rows.map((r) => r.duration)).range([m.l, W - m.r]).padding(0.2);
+    const y = d3.scaleLinear().domain([0, d3.max(rows, (r) => num(r.visits)) || 1]).range([H - m.b, m.t]);
+    const svg = d3.create('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img').attr('aria-label', 'Визиты из рекламы по длительности');
+    svg.append('g').selectAll('rect').data(rows).join('rect')
+      .attr('x', (r) => x(r.duration)).attr('width', x.bandwidth()).attr('y', (r) => y(num(r.visits))).attr('height', (r) => y(0) - y(num(r.visits))).attr('rx', 2)
+      .style('fill', (r) => (num(r.step) === 1 ? 'var(--cds-chart-status-critical)' : dash.colors[0]));
+    svg.append('g').selectAll('text').data(rows).join('text')
+      .attr('x', (r) => x(r.duration) + x.bandwidth() / 2).attr('y', (r) => y(num(r.visits)) - 4).attr('text-anchor', 'middle').text((r) => num(r.visits));
+    const every = Math.ceil(rows.length / Math.max(2, Math.floor(W / 60)));
+    svg.append('g').selectAll('text').data(rows.filter((r, i) => i % every === 0)).join('text')
+      .attr('x', (r) => x(r.duration) + x.bandwidth() / 2).attr('y', H - 24).attr('text-anchor', 'middle').text((r) => r.duration.replace(' (отказ)', ''));
+    el.replaceChildren(svg.node());
+  });
   dash.draw('lp-table', (tb) => {
     const s = dash.data('landing');
     if (s.status !== 'ok') { tb.replaceChildren(); return; }
@@ -446,7 +516,7 @@
   dash.draw('day-table', (tb) => {
     const s = dash.data('days');
     if (s.status !== 'ok') { tb.replaceChildren(); return; }
-    const f2 = rFmt.format(',.2f'), f0 = rFmt.format(',.0f');
+    const f2 = dFmt.format(',.2f'), f0 = dFmt.format(',.0f');
     tb.replaceChildren(...s.data.map((r) => {
       const tr = document.createElement('tr');
       for (const [v, n] of [[r.date], [f0(num(r.impressions)), 1], [f0(num(r.clicks)), 1], [f2(num(r.cost)), 1], [r.cpc ? f2(num(r.cpc)) : '—', 1], [f0(num(r.goals)), 1], [r.bounce || '—', 1]]) {

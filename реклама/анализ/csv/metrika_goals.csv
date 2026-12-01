@@ -1,7 +1,7 @@
 goal,name,reaches
-tale_play,Сказка: включил,0
-tale_listen,Сказка: слушает 40+ секунд,0
-tale_complete,Сказка: дослушал до конца,0
+tale_play,Сказка: включил,11
+tale_listen,Сказка: слушает 40+ секунд,8
+tale_complete,Сказка: дослушал до конца,6
 sleep_timer,Таймер сна: включил,0
 sleep_sound,Звуки для сна: включил,24
 favorite_add,Добавил в любимые,0
