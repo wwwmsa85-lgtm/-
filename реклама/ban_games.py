@@ -22,7 +22,9 @@ REVERSE = {"com", "ru", "io", "net", "org", "air", "me", "app", "de", "jp", "co"
            "ios", "at", "tv", "game", "puzzle", "cct", "thalassa", "yay", "vh", "video", "pdf", "pedometer",
            "steptracker", "alldocumentreader", "musicplayer", "my"}
 # игры, которые владелец разрешил оставить (давали слушателей)
-KEEP = {"com.fugo.wow"}  # словесная головоломка, 01.12.2026
+KEEP = {"com.fugo.wow",  # словесная головоломка, 01.12.2026
+        "com.fc.goods.sort.matching.puzzle.triplemaster",  # сортировка товаров, 01.12.2026
+        "com.sh.fidget.toys.mini.relaxing.antistress.games"}  # антистресс, 01.12.2026
 # приложения, которые не игры — не запрещаем
 NOT_GAMES = re.compile(
     r"FREEWIFI|speakmaster|^video\.like$|^ru\.ok\.android$|pdf|imoim|changdu|Messenger|^vh\.one$|musicplayer|ficbook|"
